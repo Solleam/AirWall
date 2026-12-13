@@ -320,9 +320,17 @@
   }
 
   .shortcuts-grid {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
     gap: 14px;
+  }
+
+  body.is-dragging-shortcut,
+  body.is-dragging-shortcut * {
+    cursor: grabbing !important;
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   .shortcut-card {
@@ -341,12 +349,24 @@
     box-shadow: var(--aw-shadow-glass);
     text-decoration: none;
     color: var(--aw-text);
-    transition: transform 0.2s ease, background-color 0.2s ease;
+    cursor: grab;
+    touch-action: manipulation;
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
   }
 
-  .shortcut-card:hover {
+  .shortcut-card:hover:not(.is-dragging) {
     transform: translateY(-3px);
     background: var(--aw-surface-hover);
+  }
+
+  .shortcut-card.is-dragging {
+    z-index: 30;
+    pointer-events: none;
+    background: var(--aw-surface-glass-strong);
+    border-color: var(--aw-accent);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.34), var(--aw-focus-ring);
+    scale: 1.04;
+    transition: background-color 0.16s ease, box-shadow 0.16s ease;
   }
 
   .shortcut-badge {

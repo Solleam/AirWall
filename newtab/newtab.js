@@ -20,6 +20,9 @@ let editingShortcutId = null;
 let toastTimer = null;
 
 const systemDarkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+const reducedMotionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
+let activeDrag = null;
+let suppressNextCardClick = false;
 
 // DOM refs
 const wallpaperEl = document.getElementById('wallpaper');
@@ -48,6 +51,7 @@ const searchSubmitBtn = document.getElementById('search-submit-btn');
 
 const shortcutsSection = document.getElementById('shortcuts-section');
 const shortcutsGrid = document.getElementById('shortcuts-grid');
+const shortcutsLiveStatus = document.getElementById('shortcuts-live-status');
 
 const focusSection = document.getElementById('focus-section');
 const focusTagLabel = document.getElementById('focus-tag-label');
@@ -311,14 +315,108 @@ function renderPresets() {
   }
 }
 
+function getShortcutCards() {
+  return [...shortcutsGrid.querySelectorAll('.shortcut-card')];
+}
+
+function shortcutsMatchDom() {
+  const cards = getShortcutCards();
+  if (cards.length !== settings.shortcuts.length) return false;
+  return cards.every((card, idx) => {
+    const item = settings.shortcuts[idx];
+    const titleEl = card.querySelector('.shortcut-title');
+    return (
+      card.dataset.shortcutId === item.id &&
+      card.getAttribute('href') === item.url &&
+      titleEl?.textContent === item.title
+    );
+  });
+}
+
+function moveNodeBefore(parent, node, referenceNode) {
+  if (typeof parent.moveBefore === 'function') {
+    try {
+      parent.moveBefore(node, referenceNode);
+      return;
+    } catch {
+      // Fall back to insertBefore if moveBefore rejects.
+    }
+  }
+  parent.insertBefore(node, referenceNode);
+}
+
+function captureCardRects(cards, excludeCard = null) {
+  const map = new Map();
+  for (const card of cards) {
+    if (card === excludeCard) continue;
+    card.getAnimations().forEach((anim) => anim.finish());
+    map.set(card, card.getBoundingClientRect());
+  }
+  return map;
+}
+
+function playFlipForCards(beforeRects) {
+  if (reducedMotionMedia.matches) return;
+  for (const [card, oldRect] of beforeRects.entries()) {
+    const newRect = card.getBoundingClientRect();
+    const dx = oldRect.left - newRect.left;
+    const dy = oldRect.top - newRect.top;
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
+    card.animate(
+      [
+        { translate: `${dx}px ${dy}px` },
+        { translate: '0px 0px' }
+      ],
+      {
+        duration: 210,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+      }
+    );
+  }
+}
+
+async function persistDomShortcutOrder(announceToast = true) {
+  const byId = new Map(settings.shortcuts.map((item) => [item.id, item]));
+  const nextShortcuts = getShortcutCards()
+    .map((card) => byId.get(card.dataset.shortcutId))
+    .filter(Boolean);
+
+  if (nextShortcuts.length !== settings.shortcuts.length) return;
+  const changed = nextShortcuts.some((item, idx) => item.id !== settings.shortcuts[idx]?.id);
+  if (!changed) return;
+
+  settings = await saveSettings({ shortcuts: nextShortcuts });
+  if (announceToast) showToast(t('toastShortcutsReordered'));
+}
+
 function renderShortcuts() {
+  if (activeDrag) return;
+  if (shortcutsMatchDom()) {
+    const cards = getShortcutCards();
+    cards.forEach((card, idx) => {
+      const editBtn = card.querySelector('.shortcut-edit-btn');
+      const item = settings.shortcuts[idx];
+      if (editBtn && item) {
+        editBtn.setAttribute('aria-label', t('editShortcutAria', { title: item.title }));
+      }
+    });
+    const addBtn = shortcutsGrid.querySelector('.shortcut-add-btn');
+    if (addBtn) {
+      addBtn.setAttribute('aria-label', t('addShortcutAria'));
+      const addLabel = addBtn.querySelector('.shortcut-title');
+      if (addLabel) addLabel.textContent = t('addShortcut');
+    }
+    return;
+  }
   shortcutsGrid.replaceChildren();
 
   for (const item of settings.shortcuts) {
     const card = document.createElement('a');
     card.className = 'shortcut-card';
+    card.dataset.shortcutId = item.id;
     card.href = item.url;
     card.rel = 'noopener noreferrer';
+    card.draggable = false;
 
     const badge = document.createElement('span');
     badge.className = 'shortcut-badge';
@@ -760,6 +858,248 @@ function bindEvents() {
     if (areaName !== 'local' || !changes[STORAGE_KEY]) return;
     settings = mergeWithDefaults(changes[STORAGE_KEY].newValue);
     applyAll();
+  });
+
+  setupShortcutReordering();
+}
+
+function setupShortcutReordering() {
+  const DRAG_THRESHOLD_PX = 6;
+
+  function findDropTarget(cards, draggedCard, clientX, clientY) {
+    const gridRect = shortcutsGrid.getBoundingClientRect();
+    let bestCard = null;
+    let bestDist = Infinity;
+
+    for (const card of cards) {
+      if (card === draggedCard) continue;
+      const left = gridRect.left + card.offsetLeft;
+      const top = gridRect.top + card.offsetTop;
+      const right = left + card.offsetWidth;
+      const bottom = top + card.offsetHeight;
+
+      if (clientX >= left && clientX <= right && clientY >= top && clientY <= bottom) {
+        return card;
+      }
+
+      const cx = (left + right) / 2;
+      const cy = (top + bottom) / 2;
+      const dist = Math.hypot(clientX - cx, clientY - cy);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestCard = card;
+      }
+    }
+
+    // Also allow dropping smoothly when dragging past edges of the grid
+    if (bestCard) {
+      const outOfBounds =
+        clientX < gridRect.left ||
+        clientX > gridRect.right ||
+        clientY < gridRect.top ||
+        clientY > gridRect.bottom;
+      if (outOfBounds && bestDist < 180) return bestCard;
+    }
+    return null;
+  }
+
+  function updateDragTranslation(state, clientX, clientY) {
+    const tx = clientX - state.startX + (state.startOffsetLeft - state.card.offsetLeft);
+    const ty = clientY - state.startY + (state.startOffsetTop - state.card.offsetTop);
+    state.tx = tx;
+    state.ty = ty;
+    state.card.style.translate = `${tx.toFixed(1)}px ${ty.toFixed(1)}px`;
+  }
+
+  function swapCardToward(state, targetCard) {
+    const cards = getShortcutCards();
+    const fromIdx = cards.indexOf(state.card);
+    const toIdx = cards.indexOf(targetCard);
+    if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
+
+    const beforeRects = captureCardRects(cards, state.card);
+    const referenceNode = fromIdx < toIdx ? targetCard.nextElementSibling : targetCard;
+    state.isMovingDom = true;
+    moveNodeBefore(shortcutsGrid, state.card, referenceNode);
+    if (!state.card.hasPointerCapture?.(state.pointerId)) {
+      try {
+        state.card.setPointerCapture(state.pointerId);
+      } catch {
+        // Ignore if pointer is no longer active.
+      }
+    }
+    state.isMovingDom = false;
+    playFlipForCards(beforeRects);
+  }
+
+  function finishDrag(cancelled = false) {
+    const state = activeDrag;
+    if (!state) return;
+    activeDrag = null;
+
+    document.body.classList.remove('is-dragging-shortcut');
+
+    if (cancelled && state.didDrag) {
+      const cards = getShortcutCards();
+      const beforeRects = captureCardRects(cards, state.card);
+      const addBtn = shortcutsGrid.querySelector('.shortcut-add-btn');
+      const nonDragged = cards.filter((c) => c !== state.card);
+      const refNode = nonDragged[state.initialIndex] || addBtn || null;
+      moveNodeBefore(shortcutsGrid, state.card, refNode);
+      playFlipForCards(beforeRects);
+      showToast(t('toastReorderCancelled'));
+    }
+
+    const fromX = state.tx || 0;
+    const fromY = state.ty || 0;
+    const wasDragging = state.didDrag;
+    state.card.classList.remove('is-dragging');
+    state.card.style.translate = '';
+
+    if (wasDragging) {
+      suppressNextCardClick = true;
+      setTimeout(() => {
+        suppressNextCardClick = false;
+      }, 60);
+
+      if (!reducedMotionMedia.matches && (Math.abs(fromX) > 1 || Math.abs(fromY) > 1)) {
+        state.card.animate(
+          [
+            { translate: `${fromX.toFixed(1)}px ${fromY.toFixed(1)}px`, scale: '1.04' },
+            { translate: '0px 0px', scale: '1' }
+          ],
+          { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        );
+      }
+
+      if (!cancelled) {
+        persistDomShortcutOrder(true);
+      }
+    }
+  }
+
+  shortcutsGrid.addEventListener('dragstart', (event) => {
+    if (event.target.closest('.shortcut-card')) {
+      event.preventDefault();
+    }
+  });
+
+  shortcutsGrid.addEventListener('click', (event) => {
+    if (suppressNextCardClick && event.target.closest('.shortcut-card')) {
+      event.preventDefault();
+      event.stopPropagation();
+      suppressNextCardClick = false;
+    }
+  }, true);
+
+  shortcutsGrid.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || activeDrag) return;
+    if (event.target.closest('.shortcut-edit-btn')) return;
+    const card = event.target.closest('.shortcut-card');
+    if (!card) return;
+
+    card.getAnimations().forEach((anim) => anim.finish());
+    const cards = getShortcutCards();
+    activeDrag = {
+      pointerId: event.pointerId,
+      card,
+      initialIndex: cards.indexOf(card),
+      startX: event.clientX,
+      startY: event.clientY,
+      startOffsetLeft: card.offsetLeft,
+      startOffsetTop: card.offsetTop,
+      tx: 0,
+      ty: 0,
+      didDrag: false
+    };
+
+    try {
+      card.setPointerCapture(event.pointerId);
+    } catch {
+      // Ignore capture errors on synthetic events.
+    }
+  });
+
+  shortcutsGrid.addEventListener('pointermove', (event) => {
+    if (!activeDrag || event.pointerId !== activeDrag.pointerId) return;
+    const dx = event.clientX - activeDrag.startX;
+    const dy = event.clientY - activeDrag.startY;
+
+    if (!activeDrag.didDrag) {
+      if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+      activeDrag.didDrag = true;
+      activeDrag.card.classList.add('is-dragging');
+      document.body.classList.add('is-dragging-shortcut');
+    }
+
+    const cards = getShortcutCards();
+    const targetCard = findDropTarget(cards, activeDrag.card, event.clientX, event.clientY);
+    if (targetCard) {
+      swapCardToward(activeDrag, targetCard);
+    }
+    updateDragTranslation(activeDrag, event.clientX, event.clientY);
+  });
+
+  const endHandler = (event) => {
+    if (!activeDrag || event.pointerId !== activeDrag.pointerId) return;
+    finishDrag(event.type === 'pointercancel');
+  };
+
+  shortcutsGrid.addEventListener('pointerup', endHandler);
+  shortcutsGrid.addEventListener('pointercancel', endHandler);
+  shortcutsGrid.addEventListener('lostpointercapture', (event) => {
+    if (!activeDrag || event.pointerId !== activeDrag.pointerId) return;
+    if (activeDrag.isMovingDom) return;
+    finishDrag(false);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && activeDrag) {
+      event.preventDefault();
+      finishDrag(true);
+    }
+  });
+
+  // Keyboard reordering: Alt + Arrow keys on a focused shortcut card
+  shortcutsGrid.addEventListener('keydown', async (event) => {
+    if (!event.altKey || activeDrag) return;
+    const card = event.target.closest('.shortcut-card');
+    if (!card || event.target.closest('.shortcut-edit-btn')) return;
+
+    const cards = getShortcutCards();
+    const idx = cards.indexOf(card);
+    if (idx < 0) return;
+
+    let step = 0;
+    if (event.key === 'ArrowLeft') step = -1;
+    else if (event.key === 'ArrowRight') step = 1;
+    else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      const cols = Math.max(1, Math.round(shortcutsGrid.clientWidth / (card.offsetWidth + 14)));
+      step = event.key === 'ArrowUp' ? -cols : cols;
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+    const nextIdx = Math.min(cards.length - 1, Math.max(0, idx + step));
+    if (nextIdx === idx) return;
+
+    const beforeRects = captureCardRects(cards);
+    const targetCard = cards[nextIdx];
+    const refNode = idx < nextIdx ? targetCard.nextElementSibling : targetCard;
+    moveNodeBefore(shortcutsGrid, card, refNode);
+    playFlipForCards(beforeRects);
+    card.focus({ preventScroll: true });
+
+    await persistDomShortcutOrder(false);
+    if (shortcutsLiveStatus) {
+      const title = card.querySelector('.shortcut-title')?.textContent || '';
+      shortcutsLiveStatus.textContent = t('announceShortcutMoved', {
+        title,
+        pos: nextIdx + 1,
+        total: cards.length
+      });
+    }
   });
 }
 
