@@ -252,8 +252,12 @@ export function mergeWithDefaults(raw) {
 
 export async function loadSettings() {
   try {
-    const result = await chrome.storage.local.get(STORAGE_KEY);
-    return mergeWithDefaults(result[STORAGE_KEY]);
+    if (globalThis.chrome?.storage?.local) {
+      const result = await chrome.storage.local.get(STORAGE_KEY);
+      return mergeWithDefaults(result[STORAGE_KEY]);
+    }
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return mergeWithDefaults(raw ? JSON.parse(raw) : null);
   } catch (error) {
     console.error('Failed to load AirWall settings:', error);
     return mergeWithDefaults(null);
@@ -263,7 +267,15 @@ export async function loadSettings() {
 export async function saveSettings(patch) {
   const current = await loadSettings();
   const next = mergeWithDefaults({ ...current, ...patch });
-  await chrome.storage.local.set({ [STORAGE_KEY]: next });
+  if (globalThis.chrome?.storage?.local) {
+    await chrome.storage.local.set({ [STORAGE_KEY]: next });
+  } else {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage fallback errors outside extension context.
+    }
+  }
   syncColorSchemePreference(next.colorScheme);
   return next;
 }

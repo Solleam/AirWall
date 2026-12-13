@@ -77,8 +77,12 @@ async function updateAndApply(patch) {
 
 function bindEvents() {
   openNewtabBtn.addEventListener('click', async () => {
-    await chrome.tabs.create({ url: 'chrome://newtab' });
-    window.close();
+    if (globalThis.chrome?.tabs?.create) {
+      await chrome.tabs.create({ url: 'chrome://newtab' });
+      window.close();
+    } else {
+      window.open('../newtab/newtab.html', '_blank', 'noopener');
+    }
   });
 
   for (const btn of schemeButtons) {
@@ -103,7 +107,7 @@ function bindEvents() {
     });
   }
 
-  chrome.storage.onChanged.addListener((changes, areaName) => {
+  globalThis.chrome?.storage?.onChanged?.addListener((changes, areaName) => {
     if (areaName !== 'local' || !changes[STORAGE_KEY]) return;
     settings = mergeWithDefaults(changes[STORAGE_KEY].newValue);
     render();

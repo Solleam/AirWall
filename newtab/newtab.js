@@ -571,8 +571,7 @@ function bindEvents() {
       const text = await file.text();
       const parsed = JSON.parse(text);
       const merged = mergeWithDefaults(parsed);
-      await chrome.storage.local.set({ [STORAGE_KEY]: merged });
-      settings = merged;
+      settings = await saveSettings(merged);
       applyAll();
       showToast('已成功导入主题配置');
     } catch {
@@ -581,14 +580,13 @@ function bindEvents() {
   });
 
   resetConfigBtn.addEventListener('click', async () => {
-    settings = mergeWithDefaults(DEFAULT_SETTINGS);
-    await chrome.storage.local.set({ [STORAGE_KEY]: settings });
+    settings = await saveSettings(DEFAULT_SETTINGS);
     applyAll();
     showToast('已恢复 AirWall 默认主题');
   });
 
   // Cross-tab / Popup live sync via chrome.storage.onChanged
-  chrome.storage.onChanged.addListener((changes, areaName) => {
+  globalThis.chrome?.storage?.onChanged?.addListener((changes, areaName) => {
     if (areaName !== 'local' || !changes[STORAGE_KEY]) return;
     settings = mergeWithDefaults(changes[STORAGE_KEY].newValue);
     applyAll();
