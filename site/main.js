@@ -314,7 +314,7 @@ async function setupGitHubStars() {
 
   try {
     const cached = JSON.parse(localStorage.getItem(STARS_CACHE_KEY) || 'null');
-    if (cached && Date.now() - cached.ts < 3600_000) {
+    if (cached && Date.now() - cached.ts < 300_000) {
       paint(cached.count);
       return;
     }

@@ -222,6 +222,13 @@
     text-decoration: none;
   }
 
+  .aw-nav-stars {
+    margin-inline-start: 5px;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.82;
+  }
+
   .aw-nav-actions {
     display: flex;
     align-items: center;
