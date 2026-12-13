@@ -1,6 +1,7 @@
 const FAVICON_CACHE_KEY = 'airwall_favicon_cache';
 const CACHE_TTL_MS = 12 * 60 * 60 * 1000; // Revalidate every 12 hours for icon updates
 const SAMPLE_SIZE = 24;
+const COLOR_VERSION = 2;
 
 let memoryCache = null;
 
@@ -192,20 +193,46 @@ export function computeDominantColorFromImage(imgEl) {
   let outG = Math.round((mixW > 0 ? mixG / mixW : baseG));
   let outB = Math.round((mixW > 0 ? mixB / mixW : baseB));
 
-  // Keep monochrome black/white icons tasteful instead of dead mud or flat grey
+  // Keep monochrome black/white icons tasteful instead of heavy mud or flat grey
   const outMax = Math.max(outR, outG, outB);
   const outMin = Math.min(outR, outG, outB);
-  if (outMax < 36) {
-    outR = 30;
-    outG = 41;
-    outB = 59;
+  if (outMax < 42) {
+    outR = 71;
+    outG = 85;
+    outB = 105;
   } else if (outMin > 234) {
-    outR = 203;
-    outG = 213;
-    outB = 225;
+    outR = 148;
+    outG = 163;
+    outB = 184;
   }
 
   return `rgb(${outR}, ${outG}, ${outB})`;
+}
+
+async function fetchImageForCanvas(src, timeoutMs = 3500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let objectUrl = '';
+  try {
+    const res = await fetch(src, { credentials: 'omit', signal: controller.signal });
+    if (!res.ok) return null;
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (contentType.includes('text/html')) return null;
+    let blob = await res.blob();
+    if (!blob || blob.size === 0) return null;
+    if (!blob.type && src.toLowerCase().includes('.svg')) {
+      blob = new Blob([blob], { type: 'image/svg+xml' });
+    }
+    objectUrl = URL.createObjectURL(blob);
+    const img = await loadImageForCanvas(objectUrl, false, timeoutMs);
+    if (!img) return null;
+    return computeDominantColorFromImage(img);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }
 }
 
 function loadImageForCanvas(src, useCors, timeoutMs = 2800) {
@@ -238,8 +265,11 @@ async function resolveIconColor(pageUrl, src, loadedImgEl) {
     if (color) return color;
   }
 
-  // 2. Load offscreen image (same-origin directly or CORS-enabled cross-origin)
+  // 2. Fetch raw image bytes as same-origin Blob (works with extension host_permissions or CORS)
   if (src) {
+    const fetchedColor = await fetchImageForCanvas(src);
+    if (fetchedColor) return fetchedColor;
+
     const sameOrigin = isSameOriginUrl(src);
     const corsImg = await loadImageForCanvas(src, !sameOrigin);
     if (corsImg) {
@@ -357,8 +387,9 @@ export async function applyShortcutFavicon(pageUrl, imgEl, badgeEl, forceRefresh
   const cached = !forceRefresh ? cache[origin] : null;
   const now = Date.now();
   const isFresh = cached && typeof cached.src === 'string' && now - cached.ts < CACHE_TTL_MS;
+  const hasCurrentColor = Boolean(cached && typeof cached.color === 'string' && cached.v === COLOR_VERSION);
 
-  if (cached && typeof cached.color === 'string') {
+  if (hasCurrentColor) {
     applyCardTint(cached.color);
   }
 
@@ -380,7 +411,7 @@ export async function applyShortcutFavicon(pageUrl, imgEl, badgeEl, forceRefresh
               applyCardTint(color);
               const latest = await readCache();
               if (latest[origin] && latest[origin].src === src) {
-                latest[origin] = { ...latest[origin], color };
+                latest[origin] = { ...latest[origin], color, v: COLOR_VERSION };
                 await writeCache(latest);
               }
             }
@@ -398,14 +429,14 @@ export async function applyShortcutFavicon(pageUrl, imgEl, badgeEl, forceRefresh
     });
 
   if (cached && typeof cached.src === 'string') {
-    await setLoadedImage(cached.src, cached.color || null);
-    if (isFresh && cached.color) return;
-    if (isFresh && !cached.color) {
+    await setLoadedImage(cached.src, hasCurrentColor ? cached.color : null);
+    if (isFresh && hasCurrentColor) return;
+    if (isFresh && !hasCurrentColor) {
       const upgradedColor = await resolveIconColor(pageUrl, cached.src, imgEl);
       if (upgradedColor) {
         applyCardTint(upgradedColor);
         const latest = await readCache();
-        latest[origin] = { ...cached, color: upgradedColor };
+        latest[origin] = { ...cached, color: upgradedColor, v: COLOR_VERSION };
         await writeCache(latest);
       }
       return;
@@ -419,7 +450,7 @@ export async function applyShortcutFavicon(pageUrl, imgEl, badgeEl, forceRefresh
   if (resolved) {
     const color = await resolveIconColor(pageUrl, resolved, null);
     const latest = await readCache();
-    latest[origin] = { src: resolved, color: color || null, ts: Date.now() };
+    latest[origin] = { src: resolved, color: color || null, v: COLOR_VERSION, ts: Date.now() };
     await writeCache(latest);
     if (!cached || cached.src !== resolved || forceRefresh) {
       await setLoadedImage(resolved, color || null);

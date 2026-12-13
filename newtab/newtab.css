@@ -362,12 +362,12 @@
 
   .shortcut-card.has-icon-tint {
     background: light-dark(
-      color-mix(in oklab, var(--aw-card-tint) 16%, var(--aw-surface-glass)),
-      color-mix(in oklab, var(--aw-card-tint) 22%, var(--aw-surface-glass))
+      color-mix(in oklab, var(--aw-card-tint) 22%, var(--aw-surface-glass)),
+      color-mix(in oklab, var(--aw-card-tint) 26%, var(--aw-surface-glass))
     );
     border-color: light-dark(
-      color-mix(in oklab, var(--aw-card-tint) 28%, var(--aw-border-glass)),
-      color-mix(in oklab, var(--aw-card-tint) 34%, var(--aw-border-glass))
+      color-mix(in oklab, var(--aw-card-tint) 34%, var(--aw-border-glass)),
+      color-mix(in oklab, var(--aw-card-tint) 38%, var(--aw-border-glass))
     );
   }
 
@@ -378,12 +378,12 @@
 
   .shortcut-card.has-icon-tint:hover:not(.is-dragging) {
     background: light-dark(
-      color-mix(in oklab, var(--aw-card-tint) 25%, var(--aw-surface-hover)),
-      color-mix(in oklab, var(--aw-card-tint) 32%, var(--aw-surface-hover))
+      color-mix(in oklab, var(--aw-card-tint) 30%, var(--aw-surface-hover)),
+      color-mix(in oklab, var(--aw-card-tint) 36%, var(--aw-surface-hover))
     );
     border-color: light-dark(
-      color-mix(in oklab, var(--aw-card-tint) 38%, var(--aw-border-glass)),
-      color-mix(in oklab, var(--aw-card-tint) 44%, var(--aw-border-glass))
+      color-mix(in oklab, var(--aw-card-tint) 44%, var(--aw-border-glass)),
+      color-mix(in oklab, var(--aw-card-tint) 48%, var(--aw-border-glass))
     );
   }
 
