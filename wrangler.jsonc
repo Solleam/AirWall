@@ -1,6 +1,7 @@
 {
   "name": "airwall",
-  "compatibility_date": "2026-12-13",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
   "assets": {
     "directory": "./site",
     "html_handling": "auto-trailing-slash",
