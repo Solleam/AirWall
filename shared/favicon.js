@@ -1,5 +1,6 @@
 const FAVICON_CACHE_KEY = 'airwall_favicon_cache';
 const CACHE_TTL_MS = 12 * 60 * 60 * 1000; // Revalidate every 12 hours for icon updates
+const SAMPLE_SIZE = 24;
 
 let memoryCache = null;
 
@@ -54,6 +55,212 @@ function isPublicHostname(hostname) {
   return true;
 }
 
+function isSameOriginUrl(url) {
+  try {
+    return new URL(url, globalThis.location?.href).origin === globalThis.location?.origin;
+  } catch {
+    return false;
+  }
+}
+
+function getChromeFaviconUrl(pageUrl) {
+  if (globalThis.chrome?.runtime?.id && typeof chrome.runtime.getURL === 'function') {
+    const chromeFav = new URL(chrome.runtime.getURL('/_favicon/'));
+    chromeFav.searchParams.set('pageUrl', pageUrl);
+    chromeFav.searchParams.set('size', '64');
+    return chromeFav.toString();
+  }
+  return null;
+}
+
+export function computeDominantColorFromImage(imgEl) {
+  const width = imgEl?.naturalWidth || imgEl?.width || 0;
+  const height = imgEl?.naturalHeight || imgEl?.height || 0;
+  if (width < 4 || height < 4) return null;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = SAMPLE_SIZE;
+  canvas.height = SAMPLE_SIZE;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+
+  ctx.clearRect(0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
+  ctx.drawImage(imgEl, 0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
+
+  let data;
+  try {
+    data = ctx.getImageData(0, 0, SAMPLE_SIZE, SAMPLE_SIZE).data;
+  } catch {
+    // Tainted cross-origin canvas
+    return null;
+  }
+
+  const buckets = new Map();
+  let chromaticCount = 0;
+
+  for (let y = 0; y < SAMPLE_SIZE; y++) {
+    const isCenter = y >= 2 && y <= SAMPLE_SIZE - 3;
+    for (let x = 0; x < SAMPLE_SIZE; x++) {
+      const idx = (y * SAMPLE_SIZE + x) * 4;
+      const a = data[idx + 3];
+      if (a < 96) continue;
+
+      const r = data[idx];
+      const g = data[idx + 1];
+      const b = data[idx + 2];
+
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const chroma = max - min;
+      const lightness = (max + min) / 510;
+
+      if (chroma >= 26) chromaticCount++;
+
+      // De-emphasize near-white backdrop & pure black edges while prioritizing brand chroma
+      let weight = a / 255;
+      if (chroma >= 26) {
+        weight *= 1 + (chroma / 255) * 4.5;
+      } else if (lightness > 0.88) {
+        weight *= 0.08;
+      } else if (lightness < 0.14) {
+        weight *= 0.65;
+      } else {
+        weight *= 0.45;
+      }
+
+      if (isCenter && x >= 2 && x <= SAMPLE_SIZE - 3) {
+        weight *= 1.25;
+      }
+
+      const key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+      let entry = buckets.get(key);
+      if (!entry) {
+        entry = { rSum: 0, gSum: 0, bSum: 0, wSum: 0, chromaSum: 0 };
+        buckets.set(key, entry);
+      }
+      entry.rSum += r * weight;
+      entry.gSum += g * weight;
+      entry.bSum += b * weight;
+      entry.wSum += weight;
+      entry.chromaSum += chroma * weight;
+    }
+  }
+
+  if (buckets.size === 0) return null;
+
+  // Pick dominant cluster; prefer chromatic clusters when the icon has color
+  let best = null;
+  let bestScore = -1;
+  for (const entry of buckets.values()) {
+    const avgChroma = entry.chromaSum / entry.wSum;
+    const score =
+      chromaticCount >= 6 && avgChroma < 18
+        ? entry.wSum * 0.25
+        : entry.wSum * (1 + avgChroma / 140);
+    if (score > bestScore) {
+      bestScore = score;
+      best = entry;
+    }
+  }
+  if (!best) return null;
+
+  const baseR = best.rSum / best.wSum;
+  const baseG = best.gSum / best.wSum;
+  const baseB = best.bSum / best.wSum;
+
+  // Synthesize neighboring shades around the dominant cluster into a cohesive tone
+  let mixR = 0;
+  let mixG = 0;
+  let mixB = 0;
+  let mixW = 0;
+  const maxDistSq = 42 * 42;
+
+  for (const entry of buckets.values()) {
+    const er = entry.rSum / entry.wSum;
+    const eg = entry.gSum / entry.wSum;
+    const eb = entry.bSum / entry.wSum;
+    const distSq = (er - baseR) ** 2 + (eg - baseG) ** 2 + (eb - baseB) ** 2;
+    if (distSq <= maxDistSq) {
+      mixR += entry.rSum;
+      mixG += entry.gSum;
+      mixB += entry.bSum;
+      mixW += entry.wSum;
+    }
+  }
+
+  let outR = Math.round((mixW > 0 ? mixR / mixW : baseR));
+  let outG = Math.round((mixW > 0 ? mixG / mixW : baseG));
+  let outB = Math.round((mixW > 0 ? mixB / mixW : baseB));
+
+  // Keep monochrome black/white icons tasteful instead of dead mud or flat grey
+  const outMax = Math.max(outR, outG, outB);
+  const outMin = Math.min(outR, outG, outB);
+  if (outMax < 36) {
+    outR = 30;
+    outG = 41;
+    outB = 59;
+  } else if (outMin > 234) {
+    outR = 203;
+    outG = 213;
+    outB = 225;
+  }
+
+  return `rgb(${outR}, ${outG}, ${outB})`;
+}
+
+function loadImageForCanvas(src, useCors, timeoutMs = 2800) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    let done = false;
+    const finish = (result) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      img.onload = null;
+      img.onerror = null;
+      resolve(result);
+    };
+    const timer = setTimeout(() => finish(null), timeoutMs);
+    if (useCors) {
+      img.crossOrigin = 'anonymous';
+      img.referrerPolicy = 'no-referrer';
+    }
+    img.onload = () => finish(img.naturalWidth >= 8 && img.naturalHeight >= 8 ? img : null);
+    img.onerror = () => finish(null);
+    img.src = src;
+  });
+}
+
+async function resolveIconColor(pageUrl, src, loadedImgEl) {
+  // 1. Direct read if loaded image is already same-origin
+  if (loadedImgEl?.complete && loadedImgEl.naturalWidth >= 8 && isSameOriginUrl(loadedImgEl.currentSrc || src)) {
+    const color = computeDominantColorFromImage(loadedImgEl);
+    if (color) return color;
+  }
+
+  // 2. Load offscreen image (same-origin directly or CORS-enabled cross-origin)
+  if (src) {
+    const sameOrigin = isSameOriginUrl(src);
+    const corsImg = await loadImageForCanvas(src, !sameOrigin);
+    if (corsImg) {
+      const color = computeDominantColorFromImage(corsImg);
+      if (color) return color;
+    }
+  }
+
+  // 3. Fallback to Chrome's same-origin extension favicon database
+  const chromeFavUrl = getChromeFaviconUrl(pageUrl);
+  if (chromeFavUrl && chromeFavUrl !== src) {
+    const chromeImg = await loadImageForCanvas(chromeFavUrl, false);
+    if (chromeImg) {
+      const color = computeDominantColorFromImage(chromeImg);
+      if (color) return color;
+    }
+  }
+
+  return null;
+}
+
 export function buildFaviconCandidates(pageUrl, cacheToken = '') {
   let parsed;
   try {
@@ -71,11 +278,9 @@ export function buildFaviconCandidates(pageUrl, cacheToken = '') {
   });
 
   // Chrome built-in favicon database (for sites using custom <link rel="icon"> URLs)
-  if (globalThis.chrome?.runtime?.id && typeof chrome.runtime.getURL === 'function') {
-    const chromeFav = new URL(chrome.runtime.getURL('/_favicon/'));
-    chromeFav.searchParams.set('pageUrl', pageUrl);
-    chromeFav.searchParams.set('size', '64');
-    candidates.push(chromeFav.toString());
+  const chromeFav = getChromeFaviconUrl(pageUrl);
+  if (chromeFav) {
+    candidates.push(chromeFav);
   }
 
   // Public icon resolvers as final network fallbacks (skip localhost / raw IPs)
@@ -120,8 +325,9 @@ async function resolveFirstWorkingUrl(candidates) {
 }
 
 /**
- * Resolves a fresh favicon for a shortcut card and updates the DOM element when ready.
- * Uses cached source immediately while revalidating stale entries in the background.
+ * Resolves a fresh favicon for a shortcut card, extracts a dominant tint color,
+ * and updates the DOM element when ready. Uses cached values immediately while
+ * revalidating stale entries or missing tints in the background.
  */
 export async function applyShortcutFavicon(pageUrl, imgEl, badgeEl, forceRefresh = false) {
   let origin;
@@ -131,28 +337,79 @@ export async function applyShortcutFavicon(pageUrl, imgEl, badgeEl, forceRefresh
     return;
   }
 
+  const applyCardTint = (color) => {
+    const cardEl = badgeEl?.closest?.('.shortcut-card') || null;
+    if (!cardEl || !cardEl.isConnected) return;
+    if (color) {
+      cardEl.style.setProperty('--aw-card-tint', color);
+      cardEl.classList.add('has-icon-tint');
+    } else {
+      cardEl.style.removeProperty('--aw-card-tint');
+      cardEl.classList.remove('has-icon-tint');
+    }
+  };
+
+  if (forceRefresh) {
+    applyCardTint(null);
+  }
+
   const cache = await readCache();
   const cached = !forceRefresh ? cache[origin] : null;
   const now = Date.now();
   const isFresh = cached && typeof cached.src === 'string' && now - cached.ts < CACHE_TTL_MS;
 
-  const setLoadedImage = (src) => {
-    if (!imgEl.isConnected) return;
-    imgEl.onload = () => {
-      if (imgEl.naturalWidth >= 8 && imgEl.naturalHeight >= 8) {
-        badgeEl.classList.add('has-favicon');
+  if (cached && typeof cached.color === 'string') {
+    applyCardTint(cached.color);
+  }
+
+  const setLoadedImage = (src, knownColor = null) =>
+    new Promise((resolve) => {
+      if (!imgEl.isConnected) {
+        resolve(false);
+        return;
       }
-    };
-    imgEl.onerror = () => {
-      badgeEl.classList.remove('has-favicon');
-      imgEl.removeAttribute('src');
-    };
-    imgEl.src = src;
-  };
+      imgEl.onload = async () => {
+        const valid = imgEl.naturalWidth >= 8 && imgEl.naturalHeight >= 8;
+        if (valid) {
+          badgeEl.classList.add('has-favicon');
+          if (knownColor) {
+            applyCardTint(knownColor);
+          } else {
+            const color = await resolveIconColor(pageUrl, src, imgEl);
+            if (color) {
+              applyCardTint(color);
+              const latest = await readCache();
+              if (latest[origin] && latest[origin].src === src) {
+                latest[origin] = { ...latest[origin], color };
+                await writeCache(latest);
+              }
+            }
+          }
+        }
+        resolve(valid);
+      };
+      imgEl.onerror = () => {
+        badgeEl.classList.remove('has-favicon');
+        imgEl.removeAttribute('src');
+        applyCardTint(null);
+        resolve(false);
+      };
+      imgEl.src = src;
+    });
 
   if (cached && typeof cached.src === 'string') {
-    setLoadedImage(cached.src);
-    if (isFresh) return;
+    await setLoadedImage(cached.src, cached.color || null);
+    if (isFresh && cached.color) return;
+    if (isFresh && !cached.color) {
+      const upgradedColor = await resolveIconColor(pageUrl, cached.src, imgEl);
+      if (upgradedColor) {
+        applyCardTint(upgradedColor);
+        const latest = await readCache();
+        latest[origin] = { ...cached, color: upgradedColor };
+        await writeCache(latest);
+      }
+      return;
+    }
   }
 
   const token = forceRefresh ? now : Math.floor(now / CACHE_TTL_MS);
@@ -160,11 +417,14 @@ export async function applyShortcutFavicon(pageUrl, imgEl, badgeEl, forceRefresh
   const resolved = await resolveFirstWorkingUrl(candidates);
 
   if (resolved) {
+    const color = await resolveIconColor(pageUrl, resolved, null);
     const latest = await readCache();
-    latest[origin] = { src: resolved, ts: Date.now() };
+    latest[origin] = { src: resolved, color: color || null, ts: Date.now() };
     await writeCache(latest);
     if (!cached || cached.src !== resolved || forceRefresh) {
-      setLoadedImage(resolved);
+      await setLoadedImage(resolved, color || null);
+    } else if (color) {
+      applyCardTint(color);
     }
   }
 }

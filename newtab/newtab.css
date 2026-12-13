@@ -357,12 +357,34 @@
     color: var(--aw-text);
     cursor: grab;
     touch-action: manipulation;
-    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s ease, background-color 0.24s ease, border-color 0.24s ease, box-shadow 0.2s ease;
+  }
+
+  .shortcut-card.has-icon-tint {
+    background: light-dark(
+      color-mix(in oklab, var(--aw-card-tint) 16%, var(--aw-surface-glass)),
+      color-mix(in oklab, var(--aw-card-tint) 22%, var(--aw-surface-glass))
+    );
+    border-color: light-dark(
+      color-mix(in oklab, var(--aw-card-tint) 28%, var(--aw-border-glass)),
+      color-mix(in oklab, var(--aw-card-tint) 34%, var(--aw-border-glass))
+    );
   }
 
   .shortcut-card:hover:not(.is-dragging) {
     transform: translateY(-3px);
     background: var(--aw-surface-hover);
+  }
+
+  .shortcut-card.has-icon-tint:hover:not(.is-dragging) {
+    background: light-dark(
+      color-mix(in oklab, var(--aw-card-tint) 25%, var(--aw-surface-hover)),
+      color-mix(in oklab, var(--aw-card-tint) 32%, var(--aw-surface-hover))
+    );
+    border-color: light-dark(
+      color-mix(in oklab, var(--aw-card-tint) 38%, var(--aw-border-glass)),
+      color-mix(in oklab, var(--aw-card-tint) 44%, var(--aw-border-glass))
+    );
   }
 
   .shortcut-card.is-dragging {
@@ -394,6 +416,17 @@
   .shortcut-badge.has-favicon {
     background: light-dark(rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.1));
     border-color: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.14));
+  }
+
+  .shortcut-card.has-icon-tint .shortcut-badge.has-favicon {
+    background: light-dark(
+      rgba(255, 255, 255, 0.88),
+      color-mix(in oklab, var(--aw-card-tint) 16%, rgba(255, 255, 255, 0.12))
+    );
+    border-color: light-dark(
+      color-mix(in oklab, var(--aw-card-tint) 18%, rgba(255, 255, 255, 0.92)),
+      color-mix(in oklab, var(--aw-card-tint) 28%, rgba(255, 255, 255, 0.16))
+    );
   }
 
   .shortcut-badge-letter {
