@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>
+    // Open the page in the browser's language unless the visitor explicitly switched.
+    (function () {
+      if (/bot|crawl|spider|slurp/i.test(navigator.userAgent)) return;
+      var saved;
+      try { saved = localStorage.getItem('airwall-site-lang'); } catch (e) {}
+      var lang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+      if (saved ? saved === 'en' : !/^zh/i.test(lang)) {
+        location.replace('en/' + location.hash);
+      }
+    })();
+  </script>
+  <title>AirWall · 轻盈通透的玻璃拟态 Chrome 新标签页</title>
+  <meta name="description" content="基于 Chrome Manifest V3 的开源新标签页壁纸与主题扩展。空气感玻璃拟态设计、浅深色无闪屏自适应、6 套动态壁纸、本地壁纸压缩上传、中英双语切换与零隐私追踪。">
+  <meta property="og:title" content="AirWall · 轻盈通透的玻璃拟态 Chrome 新标签页">
+  <meta property="og:description" content="没有推荐流和冗余打扰，只有呼吸感渐变、玻璃质感组件与本地离线隐私。">
+  <meta property="og:image" content="img/preview-light.png">
+  <meta name="theme-color" content="#000000">
+  <link rel="alternate" hreflang="zh-CN" href="https://airwall.solleam.com/">
+  <link rel="alternate" hreflang="en" href="https://airwall.solleam.com/en/">
+  <link rel="alternate" hreflang="x-default" href="https://airwall.solleam.com/en/">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="AirWall">
+      <img src="img/logo.png" width="24" height="24" alt="" aria-hidden="true">
+      AirWall
+    </a>
+    <div class="links">
+      <a href="#features">特性</a>
+      <a href="#presets">壁纸主题</a>
+      <a href="#architecture">隐私架构</a>
+      <a href="#install">安装</a>
+      <a href="#faq">常见问题</a>
+      <a href="https://github.com/Solleam/AirWall">GitHub<span class="stars" hidden></span></a>
+    </div>
+    <a class="gh" href="https://github.com/Solleam/AirWall" aria-label="GitHub">
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+      </svg>
+      <span class="stars" hidden></span>
+    </a>
+    <a class="lang" href="en/" data-lang="en" hreflang="en" lang="en">English</a>
+    <a class="cta" href="#install">安装</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="eyebrow">开源 · 免费 · 100% 本地隐私</p>
+    <h1>AirWall</h1>
+    <p class="lede">
+      给浏览器的一块轻盈玻璃桌面。<strong>没有广告，没有推荐流</strong>，只有空气感动态壁纸、自适应浅深色与高效工作台。
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="#install">立即安装</a>
+      <a class="btn ghost" href="https://github.com/Solleam/AirWall">在 GitHub 查看 ›</a>
+    </div>
+
+    <div class="showcase reveal">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="browser-chrome">
+        <div class="browser-bar" aria-hidden="true">
+          <div class="traffic-lights"><span></span><span></span><span></span></div>
+          <div class="omnibox-pill">chrome://newtab · AirWall</div>
+        </div>
+        <div
+          class="screen compare"
+          id="compare"
+          role="slider"
+          tabindex="0"
+          aria-label="对比 AirWall 浅色模式与深色模式，左右拖动滑块查看"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <img
+            class="before"
+            src="img/preview-dark.png"
+            alt="AirWall 深色模式：极光轻纱动态渐变与通透玻璃组件"
+            width="2560"
+            height="1600"
+          >
+          <div class="after">
+            <img
+              src="img/preview-light.png"
+              alt="AirWall 浅色模式：晴空微风柔和渐变与轻盈玻璃卡片"
+              width="2560"
+              height="1600"
+            >
+          </div>
+          <div class="divider" aria-hidden="true">
+            <span class="knob">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="compare-legend">
+        <button type="button" class="replay">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/>
+          </svg>
+          再看一遍
+        </button>
+        <span class="compare-hint">在画面上左右移动鼠标，对比晴空浅色与极光深色</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <div class="head reveal">
+      <h2>通透，<br>是最耐看的桌面。</h2>
+      <p>打开新标签页的一刻，只留光影、时间和你真正要用的工具。</p>
+    </div>
+
+    <div class="feature reveal">
+      <div class="shot">
+        <img
+          src="img/preview-dark-drawer.png"
+          alt="AirWall 右侧滑出主题定制抽屉，实时调节语言、外观、壁纸预设与玻璃模糊参数"
+          loading="lazy"
+          width="2560"
+          height="1600"
+        >
+      </div>
+      <div>
+        <p class="kicker">主题定制</p>
+        <h3>每一层玻璃，<br>都能按手感微调。</h3>
+        <p>点击右上角「主题定制」唤出侧滑玻璃抽屉，<strong>背景模糊度（4–40px）</strong>、<strong>玻璃通透度</strong>与<strong>遮罩浓度</strong>拖动即预览，无需刷新页面。</p>
+        <p>基于原生 <code>color-scheme: light dark</code> 与 <code>light-dark()</code> 令牌，并在首屏同步注入状态，彻底告别切换深浅色时的白屏闪烁。</p>
+      </div>
+    </div>
+
+    <div class="feature flip reveal">
+      <div class="popup-stage">
+        <div class="popup-frame">
+          <img
+            src="img/preview-popup.png"
+            alt="AirWall Chrome 工具栏快捷控制弹窗，支持语言、浅深色与组件开关"
+            loading="lazy"
+            width="712"
+            height="1040"
+          >
+        </div>
+      </div>
+      <div>
+        <p class="kicker">工具栏弹窗</p>
+        <h3>随手一点，<br>所有标签页实时同步。</h3>
+        <p>浏览任意网页时，点开浏览器右上角 <strong>AirWall</strong> 图标，即可一键切换语言（English / 简体中文）、外观模式、6 套壁纸与组件显隐。</p>
+        <p>底层通过 <code>chrome.storage.onChanged</code> 联动，已打开的所有新标签页会毫秒级同步更新。</p>
+      </div>
+    </div>
+
+    <div class="feature reveal">
+      <div class="shot">
+        <img
+          src="img/preview-light.png"
+          alt="AirWall 晴空浅色新标签页，包含问候语、等宽数字时钟、聚合搜索与快捷导航"
+          loading="lazy"
+          width="2560"
+          height="1600"
+        >
+      </div>
+      <div>
+        <p class="kicker">专注工作台</p>
+        <h3>中文输入法友好，<br>细节刚刚好。</h3>
+        <p>聚合搜索支持 Google、Bing、DuckDuckGo、百度与 GitHub 切换，按 <code>/</code> 即可快速聚焦；专门针对中文 IME 做了防误触处理，拼音选词回车不会提前提交。</p>
+        <p>搭配可增删改的快捷导航卡片、12/24 小时等宽时钟与自动防抖保存的「今日聚焦」便签，够用却毫不臃肿。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="presets">
+  <div class="wrap">
+    <div class="head reveal">
+      <h2>6 套空气感壁纸，<br>或者你自己的照片。</h2>
+      <p>纯 CSS 渐变与慢速漂移光斑渲染，无需联网请求图库，冷启动零等待。</p>
+    </div>
+
+    <div class="preset-stage reveal">
+      <div class="preset-canvas" id="preset-canvas">
+        <div class="preset-mock-clock">14:28</div>
+        <div class="preset-mock-pill" id="preset-mock-pill">晴空微风</div>
+      </div>
+
+      <div class="preset-controls">
+        <div class="preset-mode-row">
+          <span class="preset-mode-title">在线试色</span>
+          <div class="mode-pills" role="group" aria-label="预览浅深色模式">
+            <button type="button" data-mode="light" aria-pressed="false">浅色</button>
+            <button type="button" data-mode="dark" aria-pressed="true">深色</button>
+          </div>
+        </div>
+
+        <div class="swatch-grid">
+          <button type="button" class="swatch-btn" data-preset="ether-mist" data-label="晴空微风 · Ether Mist" aria-pressed="true">
+            <span class="swatch-dot" style="background:linear-gradient(135deg,#bae6fd,#0369a1)"></span>
+            <span>晴空微风</span>
+          </button>
+          <button type="button" class="swatch-btn" data-preset="aurora-silk" data-label="极光轻纱 · Aurora Silk" aria-pressed="false">
+            <span class="swatch-dot" style="background:linear-gradient(135deg,#a7f3d0,#047857)"></span>
+            <span>极光轻纱</span>
+          </button>
+          <button type="button" class="swatch-btn" data-preset="peach-cloud" data-label="暮色云岚 · Sunset Cloud" aria-pressed="false">
+            <span class="swatch-dot" style="background:linear-gradient(135deg,#fed7aa,#be185d)"></span>
+            <span>暮色云岚</span>
+          </button>
+          <button type="button" class="swatch-btn" data-preset="glacier-glass" data-label="冰川棱镜 · Glacier Prism" aria-pressed="false">
+            <span class="swatch-dot" style="background:linear-gradient(135deg,#cbd5e1,#1d4ed8)"></span>
+            <span>冰川棱镜</span>
+          </button>
+          <button type="button" class="swatch-btn" data-preset="forest-dew" data-label="森氧晨露 · Forest Dew" aria-pressed="false">
+            <span class="swatch-dot" style="background:linear-gradient(135deg,#bbf7d0,#15803d)"></span>
+            <span>森氧晨露</span>
+          </button>
+          <button type="button" class="swatch-btn" data-preset="obsidian-air" data-label="曜石微澜 · Obsidian Air" aria-pressed="false">
+            <span class="swatch-dot" style="background:linear-gradient(135deg,#ddd6fe,#4338ca)"></span>
+            <span>曜石微澜</span>
+          </button>
+        </div>
+
+        <p class="note" style="margin:0">
+          在扩展内还可以上传任意本地图片，浏览器端自动压缩为 WebP/JPEG 后离线保存；左上角支持随时暂停背景动态微风。
+        </p>
+      </div>
+    </div>
+
+    <div class="gallery reveal" style="margin-top:42px">
+      <figure>
+        <div class="shot">
+          <img src="img/preview-en-light.png" alt="AirWall 英文界面浅色模式预览" loading="lazy" width="2560" height="1600">
+        </div>
+        <figcaption>原生支持 English / 简体中文，面向全球用户</figcaption>
+      </figure>
+      <figure>
+        <div class="shot">
+          <img src="img/preview-en-dark-drawer.png" alt="AirWall 英文界面 AirWall Studio 抽屉" loading="lazy" width="2560" height="1600">
+        </div>
+        <figcaption>集成 Chrome _locales 清单与一键语言切换</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="wrap">
+    <div class="head reveal">
+      <h2>原生构建。<br>只申请你看得见的权限。</h2>
+      <p>零前端框架打包，零第三方服务器通信，所有数据永远留在你的浏览器里。</p>
+    </div>
+
+    <div class="grid3 reveal">
+      <div class="tile">
+        <div class="ic">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h4>仅需 storage 权限</h4>
+        <p>不申请历史记录、书签或任意网页注入权限，彻底杜绝越权读取与隐私泄露风险。</p>
+      </div>
+      <div class="tile">
+        <div class="ic">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <h4>Manifest V3 原生性能</h4>
+        <p>原生 HTML / CSS / ES Modules 构建，无臃肿构建产物；壁纸光斑动画仅作用于合成层。</p>
+      </div>
+      <div class="tile">
+        <div class="ic">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+        </div>
+        <h4>双语与无障碍友好</h4>
+        <p>支持系统 <code>prefers-reduced-motion</code> 与高对比度模式，提供 JSON 配置导入/导出备份。</p>
+      </div>
+    </div>
+
+    <div class="chips reveal">
+      <span class="chip"><b>Manifest V3</b> · 标准扩展架构</span>
+      <span class="chip"><b>Chrome / Edge</b> · Chromium 内核通用</span>
+      <span class="chip"><b>_locales</b> · EN / 简体中文自适应</span>
+      <span class="chip"><b>JSON 备份</b> · 配置一键导入导出</span>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="install">
+  <div class="wrap">
+    <div class="head reveal">
+      <h2>一分钟装好。</h2>
+      <p>开源免费，随时加载体验。</p>
+    </div>
+
+    <div class="install reveal">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-tab="chrome">Chrome 加载步骤</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="git">Git 克隆源码</button>
+      </div>
+
+      <div class="panel on" data-panel="chrome">
+        <h3 class="step"><span>1</span>获取项目源码</h3>
+        <p>从 GitHub 克隆仓库，或直接下载仓库压缩包并解压到本地目录。</p>
+        <div class="code">
+          <button type="button" class="copy" data-copy="clone-cmd">复制</button>
+          <pre id="clone-cmd">git clone git@github.com:Solleam/AirWall.git</pre>
+        </div>
+
+        <h3 class="step"><span>2</span>在 Chrome 中加载已解压的扩展程序</h3>
+        <ol>
+          <li>在 Chrome 地址栏打开 <code>chrome://extensions/</code>。</li>
+          <li>打开页面右上角的 <b>开发者模式</b>（Developer mode）。</li>
+          <li>点击左上角 <b>加载已解压的扩展程序</b>，选择刚才的 <code>AirWall</code> 根目录（包含 <code>manifest.json</code>）。</li>
+          <li>按 <code>Cmd + T</code> / <code>Ctrl + T</code> 新建标签页即可使用，建议在右上角拼图菜单中固定 AirWall 图标。</li>
+        </ol>
+      </div>
+
+      <div class="panel" data-panel="git">
+        <h3 class="step"><span>1</span>使用 HTTPS 或 SSH 克隆</h3>
+        <p>如果你平时主要使用 HTTPS 方式拉取公开仓库，也可以使用以下命令：</p>
+        <div class="code">
+          <button type="button" class="copy" data-copy="https-cmd">复制</button>
+          <pre id="https-cmd">git clone https://github.com/Solleam/AirWall.git</pre>
+        </div>
+        <p class="note">仓库包含 <code>site/</code> 静态官网源码与扩展本体代码，加载扩展时直接选择项目根目录即可。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap" style="max-width:860px">
+    <div class="head reveal" style="margin-bottom:24px">
+      <h2>常见问题</h2>
+    </div>
+    <div class="reveal">
+      <details>
+        <summary>上传的自定义壁纸会上传到云端吗？</summary>
+        <p>不会。图片完全在你的浏览器本地通过 Canvas 压缩裁剪后保存至 <code>chrome.storage.local</code>，不会经过任何外部服务器。</p>
+      </details>
+      <details>
+        <summary>支持哪些浏览器？</summary>
+        <p>支持所有基于 Chromium 的现代桌面浏览器，包括 Google Chrome、Microsoft Edge、Arc、Brave 等（需支持 Manifest V3）。</p>
+      </details>
+      <details>
+        <summary>背景动画会消耗很多 CPU 或电量吗？</summary>
+        <p>不会。背景光斑仅动画化 <code>transform</code> 合成层属性，如果你使用笔记本追求极致省电或对动态敏感，可随时点击新标签页左上角的「暂停」按钮，系统开启「减弱动态效果」时也会自动静止。</p>
+      </details>
+      <details>
+        <summary>如何备份或迁移我的快捷导航与主题参数？</summary>
+        <p>打开新标签页右上角「主题定制」，滑到底部点击「导出配置」即可保存 <code>airwall-config.json</code>，在另一台电脑通过「导入配置」即可恢复全部主题和快捷方式。</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      AirWall 是由 <a href="https://github.com/Solleam">Solleam</a> 开源维护的 Chrome 新标签页扩展。<br>
+      部署域名：<code>airwall.solleam.com</code> · 100% 本地运行，无任何广告或数据收集。
+    </div>
+    <div>
+      <a href="https://github.com/Solleam/AirWall">GitHub</a> ·
+      <a href="https://github.com/Solleam/AirWall/issues">问题反馈</a> ·
+      <a href="en/" data-lang="en" lang="en">English</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  window.AIRWALL_SITE = {
+    copy: '复制',
+    copied: '已复制',
+    stars: (n) => `${n} 个 GitHub 星标`
+  };
+</script>
+<script src="app.js"></script>
+</body>
+</html>
