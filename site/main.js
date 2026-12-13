@@ -49,14 +49,146 @@ function setupLanguageMemory() {
 
 function setupSplitComparison() {
   const viewport = document.getElementById('split-viewport');
-  const range = document.getElementById('split-range');
-  if (!viewport || !range) return;
+  const rule = document.getElementById('split-rule');
+  const replayBtn = document.getElementById('split-replay');
+  if (!viewport) return;
 
-  const sync = () => {
-    viewport.style.setProperty('--split', `${range.value}%`);
+  const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let current = 54;
+  let target = 54;
+  let animFrame = 0;
+  let sweepFrame = 0;
+  let userEngaged = false;
+
+  const applySplit = (percent) => {
+    current = Math.min(100, Math.max(0, percent));
+    viewport.style.setProperty('--split', `${current.toFixed(2)}%`);
+    viewport.setAttribute('aria-valuenow', String(Math.round(current)));
+    if (rule) {
+      rule.style.opacity = current > 2.5 && current < 97.5 ? '1' : '0';
+    }
   };
-  range.addEventListener('input', sync);
-  sync();
+
+  const stopAnimations = () => {
+    cancelAnimationFrame(animFrame);
+    cancelAnimationFrame(sweepFrame);
+    animFrame = 0;
+    sweepFrame = 0;
+  };
+
+  const stepTowardTarget = () => {
+    const delta = target - current;
+    if (Math.abs(delta) < 0.08) {
+      applySplit(target);
+      animFrame = 0;
+      return;
+    }
+    applySplit(current + delta * 0.18);
+    animFrame = requestAnimationFrame(stepTowardTarget);
+  };
+
+  const moveTo = (percent) => {
+    target = Math.min(100, Math.max(0, percent));
+    if (prefersReduced) {
+      applySplit(target);
+      return;
+    }
+    if (!animFrame) {
+      animFrame = requestAnimationFrame(stepTowardTarget);
+    }
+  };
+
+  const runSweep = (from, to, duration, onComplete) => {
+    stopAnimations();
+    if (prefersReduced) {
+      applySplit(to);
+      target = to;
+      onComplete?.();
+      return;
+    }
+    const startAt = performance.now();
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+    const frame = (now) => {
+      const progress = Math.min(1, (now - startAt) / duration);
+      const nextVal = from + (to - from) * easeOutCubic(progress);
+      applySplit(nextVal);
+      target = nextVal;
+      if (progress < 1) {
+        sweepFrame = requestAnimationFrame(frame);
+      } else {
+        sweepFrame = 0;
+        onComplete?.();
+      }
+    };
+    sweepFrame = requestAnimationFrame(frame);
+  };
+
+  const clientXToPercent = (clientX) => {
+    const rect = viewport.getBoundingClientRect();
+    if (!rect.width) return 54;
+    return ((clientX - rect.left) / rect.width) * 100;
+  };
+
+  viewport.addEventListener('pointerdown', (event) => {
+    userEngaged = true;
+    stopAnimations();
+    viewport.setPointerCapture(event.pointerId);
+    moveTo(clientXToPercent(event.clientX));
+  });
+
+  viewport.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'mouse' || viewport.hasPointerCapture(event.pointerId)) {
+      if (!userEngaged) {
+        userEngaged = true;
+        cancelAnimationFrame(sweepFrame);
+        sweepFrame = 0;
+      }
+      moveTo(clientXToPercent(event.clientX));
+    }
+  });
+
+  viewport.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      userEngaged = true;
+      stopAnimations();
+      moveTo(target + (event.key === 'ArrowRight' ? 8 : -8));
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      userEngaged = true;
+      moveTo(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      userEngaged = true;
+      moveTo(100);
+    }
+  });
+
+  replayBtn?.addEventListener('click', () => {
+    userEngaged = true;
+    runSweep(8, 92, 950, () => {
+      runSweep(92, 54, 750);
+    });
+  });
+
+  if (prefersReduced || !('IntersectionObserver' in window)) {
+    applySplit(54);
+    return;
+  }
+
+  applySplit(8);
+  const introObserver = new IntersectionObserver(
+    (entries) => {
+      if (entries[0].isIntersecting) {
+        introObserver.disconnect();
+        setTimeout(() => {
+          if (!userEngaged) runSweep(8, 54, 1200);
+        }, 300);
+      }
+    },
+    { threshold: 0.15 }
+  );
+  introObserver.observe(viewport);
 }
 
 function setupStudioDemo() {

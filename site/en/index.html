@@ -66,7 +66,16 @@
               <div style="width:42px"></div>
             </div>
 
-            <div class="aw-split-viewport" id="split-viewport">
+            <div
+              class="aw-split-viewport"
+              id="split-viewport"
+              role="slider"
+              tabindex="0"
+              aria-label="Move or drag to compare AirWall Light and Dark modes"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="54"
+            >
               <img
                 src="../img/preview-en-dark.png"
                 alt="AirWall Dark Mode (Aurora Silk) New Tab preview"
@@ -81,15 +90,28 @@
                   height="1600"
                 >
               </div>
-              <div class="aw-split-rule" aria-hidden="true"></div>
+              <div class="aw-split-rule" id="split-rule" aria-hidden="true">
+                <span class="aw-split-handle">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="10 7 5 12 10 17"></polyline>
+                    <polyline points="14 7 19 12 14 17"></polyline>
+                  </svg>
+                </span>
+              </div>
               <span class="aw-split-badge aw-split-badge--left">Light Mode</span>
               <span class="aw-split-badge aw-split-badge--right">Dark Mode</span>
             </div>
           </div>
 
           <div class="aw-split-controls">
-            <label for="split-range">Slide to compare Light &amp; Dark themes</label>
-            <input id="split-range" class="aw-split-range" type="range" min="0" max="100" value="55">
+            <button type="button" class="aw-replay-btn" id="split-replay">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="1 4 1 10 7 10"></polyline>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+              </svg>
+              <span>Replay</span>
+            </button>
+            <span class="aw-split-hint">Move or drag across the preview to compare Light &amp; Dark</span>
           </div>
         </div>
       </div>

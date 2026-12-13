@@ -265,14 +265,14 @@
 
   /* Hero */
   .aw-hero {
-    padding-block: 76px 56px;
+    padding-block: 54px 48px;
     text-align: center;
   }
 
   .aw-hero h1 {
-    margin: 18px auto 0;
-    max-width: 16ch;
-    font-size: clamp(2.5rem, 1.3rem + 4.8vw, 4.75rem);
+    margin: 16px auto 0;
+    max-width: 22ch;
+    font-size: clamp(2.4rem, 1.2rem + 4.4vw, 4.4rem);
     font-weight: 800;
     line-height: 1.06;
     letter-spacing: -0.035em;
@@ -351,7 +351,7 @@
 
   /* Interactive Split Stage */
   .aw-stage {
-    margin: 52px auto 0;
+    margin: 40px auto 0;
     max-width: 980px;
   }
 
@@ -404,7 +404,11 @@
     aspect-ratio: 16 / 10;
     background: #060913;
     overflow: hidden;
-    --split: 55%;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    --split: 54%;
   }
 
   .aw-split-viewport img {
@@ -414,13 +418,14 @@
     height: 100%;
     object-fit: cover;
     pointer-events: none;
-    user-select: none;
+    -webkit-user-drag: none;
   }
 
   .aw-split-overlay {
     position: absolute;
     inset: 0;
     clip-path: inset(0 calc(100% - var(--split)) 0 0);
+    pointer-events: none;
   }
 
   .aw-split-rule {
@@ -429,9 +434,33 @@
     left: var(--split);
     width: 2px;
     transform: translateX(-1px);
-    background: rgba(255, 255, 255, 0.85);
-    box-shadow: 0 0 16px rgba(56, 189, 248, 0.65);
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 18px rgba(0, 0, 0, 0.55);
     pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .aw-split-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    transition: transform 0.2s var(--aw-ease);
+  }
+
+  .aw-split-viewport:hover .aw-split-handle,
+  .aw-split-viewport:focus-visible .aw-split-handle {
+    transform: translate(-50%, -50%) scale(1.08);
   }
 
   .aw-split-badge {
@@ -454,22 +483,47 @@
 
   .aw-split-controls {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 14px;
-    margin-top: 16px;
-    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
   }
 
-  .aw-split-controls label {
-    font-size: 0.8125rem;
+  .aw-replay-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--aw-border);
+    background: rgba(16, 24, 44, 0.48);
     color: var(--aw-ink-muted);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.18s ease, border-color 0.18s ease, transform 0.16s var(--aw-ease);
   }
 
-  .aw-split-range {
-    width: min(260px, 64vw);
-    accent-color: var(--aw-sky);
-    cursor: ew-resize;
+  .aw-replay-btn:hover {
+    color: var(--aw-ink);
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+
+  .aw-replay-btn:active {
+    transform: scale(0.96);
+  }
+
+  .aw-split-hint {
+    font-size: 0.8125rem;
+    color: var(--aw-ink-subtle);
+  }
+
+  @media (hover: none) {
+    .aw-split-hint {
+      display: none;
+    }
   }
 
   /* Interactive Glassmorphism Studio Demo */
