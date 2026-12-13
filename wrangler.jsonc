@@ -1,0 +1,15 @@
+{
+  "name": "airwall-site",
+  "compatibility_date": "2026-12-13",
+  "assets": {
+    "directory": "./site",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "airwall.solleam.com",
+      "custom_domain": true
+    }
+  ]
+}
