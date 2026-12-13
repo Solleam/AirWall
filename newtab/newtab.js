@@ -46,6 +46,8 @@ const searchSubmitBtn = document.getElementById('search-submit-btn');
 
 const shortcutsSection = document.getElementById('shortcuts-section');
 const shortcutsGrid = document.getElementById('shortcuts-grid');
+const addShortcutInlineBtn = document.getElementById('add-shortcut-inline-btn');
+const addShortcutInlineLabel = document.getElementById('add-shortcut-inline-label');
 const shortcutsLiveStatus = document.getElementById('shortcuts-live-status');
 
 const focusSection = document.getElementById('focus-section');
@@ -92,6 +94,8 @@ const labelToggleGreeting = document.getElementById('label-toggle-greeting');
 const labelToggleSearch = document.getElementById('label-toggle-search');
 const labelToggleShortcuts = document.getElementById('label-toggle-shortcuts');
 const labelToggleFocus = document.getElementById('label-toggle-focus');
+const labelDrawerAddShortcut = document.getElementById('label-drawer-add-shortcut');
+const drawerAddShortcutBtn = document.getElementById('drawer-add-shortcut-btn');
 
 const toggleMotion = document.getElementById('toggle-motion');
 const toggle24h = document.getElementById('toggle-24h');
@@ -236,6 +240,9 @@ function applyLocalizedCopy() {
   labelToggleSearch.textContent = t('toggleSearch');
   labelToggleShortcuts.textContent = t('toggleShortcuts');
   labelToggleFocus.textContent = t('toggleFocus');
+  addShortcutInlineBtn.setAttribute('aria-label', t('addShortcutAria'));
+  addShortcutInlineLabel.textContent = t('addShortcut');
+  labelDrawerAddShortcut.textContent = t('modalAddTitle');
 
   headingSystem.textContent = t('sectionSystem');
   languageRadiogroup.setAttribute('aria-label', t('languageSection'));
@@ -380,6 +387,7 @@ async function persistDomShortcutOrder(announceToast = true) {
 
 function renderShortcuts() {
   if (activeDrag) return;
+  shortcutsSection.classList.toggle('is-empty', settings.shortcuts.length === 0);
   if (shortcutsMatchDom()) {
     const cards = getShortcutCards();
     cards.forEach((card, idx) => {
@@ -389,12 +397,6 @@ function renderShortcuts() {
         editBtn.setAttribute('aria-label', t('editShortcutAria', { title: item.title }));
       }
     });
-    const addBtn = shortcutsGrid.querySelector('.shortcut-add-btn');
-    if (addBtn) {
-      addBtn.setAttribute('aria-label', t('addShortcutAria'));
-      const addLabel = addBtn.querySelector('.shortcut-title');
-      if (addLabel) addLabel.textContent = t('addShortcut');
-    }
     return;
   }
   shortcutsGrid.replaceChildren();
@@ -417,8 +419,8 @@ function renderShortcuts() {
     const faviconImg = document.createElement('img');
     faviconImg.className = 'shortcut-favicon';
     faviconImg.alt = '';
-    faviconImg.width = 26;
-    faviconImg.height = 26;
+    faviconImg.width = 22;
+    faviconImg.height = 22;
     faviconImg.draggable = false;
 
     badge.append(letter, faviconImg);
@@ -442,24 +444,6 @@ function renderShortcuts() {
     card.append(badge, title, editBtn);
     shortcutsGrid.appendChild(card);
   }
-
-  const addBtn = document.createElement('button');
-  addBtn.type = 'button';
-  addBtn.className = 'shortcut-add-btn';
-  addBtn.setAttribute('aria-label', t('addShortcutAria'));
-
-  const plusIcon = document.createElement('span');
-  plusIcon.className = 'shortcut-add-icon';
-  plusIcon.setAttribute('aria-hidden', 'true');
-  plusIcon.textContent = '+';
-
-  const addLabel = document.createElement('span');
-  addLabel.className = 'shortcut-title';
-  addLabel.textContent = t('addShortcut');
-
-  addBtn.append(plusIcon, addLabel);
-  addBtn.addEventListener('click', () => openShortcutModal(null));
-  shortcutsGrid.appendChild(addBtn);
 }
 
 function renderSettingsUI() {
@@ -755,6 +739,11 @@ function bindEvents() {
   }
 
   // Shortcut Modal handlers
+  addShortcutInlineBtn.addEventListener('click', () => openShortcutModal(null));
+  drawerAddShortcutBtn.addEventListener('click', () => {
+    settingsDrawer.close();
+    openShortcutModal(null);
+  });
   closeShortcutModalBtn.addEventListener('click', () => shortcutDialog.close());
   cancelShortcutBtn.addEventListener('click', () => shortcutDialog.close());
 
@@ -939,9 +928,8 @@ function setupShortcutReordering() {
     if (cancelled && state.didDrag) {
       const cards = getShortcutCards();
       const beforeRects = captureCardRects(cards, state.card);
-      const addBtn = shortcutsGrid.querySelector('.shortcut-add-btn');
       const nonDragged = cards.filter((c) => c !== state.card);
-      const refNode = nonDragged[state.initialIndex] || addBtn || null;
+      const refNode = nonDragged[state.initialIndex] || null;
       moveNodeBefore(shortcutsGrid, state.card, refNode);
       playFlipForCards(beforeRects);
       showToast(t('toastReorderCancelled'));
@@ -1071,7 +1059,8 @@ function setupShortcutReordering() {
     if (event.key === 'ArrowLeft') step = -1;
     else if (event.key === 'ArrowRight') step = 1;
     else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-      const cols = Math.max(1, Math.round(shortcutsGrid.clientWidth / (card.offsetWidth + 14)));
+      const colGap = parseFloat(getComputedStyle(shortcutsGrid).columnGap) || 10;
+      const cols = Math.max(1, Math.round(shortcutsGrid.clientWidth / (card.offsetWidth + colGap)));
       step = event.key === 'ArrowUp' ? -cols : cols;
     } else {
       return;

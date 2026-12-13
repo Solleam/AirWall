@@ -86,6 +86,12 @@
       <!-- Shortcuts Dock -->
       <section class="shortcuts-section" id="shortcuts-section" aria-label="快捷导航">
         <div class="shortcuts-grid" id="shortcuts-grid"></div>
+        <div class="shortcuts-add-bar">
+          <button type="button" class="shortcuts-add-pill" id="add-shortcut-inline-btn">
+            <span class="shortcuts-add-plus" aria-hidden="true">+</span>
+            <span id="add-shortcut-inline-label">添加快捷</span>
+          </button>
+        </div>
         <p class="visually-hidden" id="shortcuts-live-status" role="status" aria-live="polite"></p>
       </section>
 
@@ -215,6 +221,10 @@
               <span id="label-toggle-seconds">时钟显示秒数</span>
               <input type="checkbox" class="aw-switch" role="switch" id="toggle-seconds">
             </label>
+            <button type="button" class="setting-row setting-row--interactive setting-row--action" id="drawer-add-shortcut-btn">
+              <span id="label-drawer-add-shortcut">添加快捷方式</span>
+              <span class="setting-action-glyph" aria-hidden="true">+</span>
+            </button>
           </div>
         </section>
 
