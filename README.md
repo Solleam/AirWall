@@ -11,7 +11,7 @@
     <img src="https://img.shields.io/badge/Manifest-V3-0369a1?style=flat-square" alt="Manifest V3">
     <img src="https://img.shields.io/badge/Stack-Vanilla%20HTML%2FCSS%2FJS-047857?style=flat-square" alt="Vanilla Web">
     <img src="https://img.shields.io/badge/i18n-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-be185d?style=flat-square" alt="Bilingual EN & ZH">
-    <img src="https://img.shields.io/badge/Permissions-storage%20only-4338ca?style=flat-square" alt="Minimal Permissions">
+    <img src="https://img.shields.io/badge/Permissions-storage%20%26%20favicon-4338ca?style=flat-square" alt="Minimal Permissions">
     <img src="https://img.shields.io/badge/License-GPL--3.0-0f766e?style=flat-square" alt="GPL-3.0 License">
     <img src="https://img.shields.io/badge/Privacy-100%25%20Local-0f172a?style=flat-square" alt="100% Local">
   </p>
@@ -167,7 +167,7 @@ flowchart LR
 
 ## Privacy & Permissions
 
-- **Minimal Permission**: Requests only `"storage"` in `manifest.json` — no `tabs`, `history`, `bookmarks`, or host permissions.
+- **Minimal Permission**: Requests only `"storage"` and `"favicon"` in `manifest.json` — no `tabs`, `history`, `bookmarks`, or host permissions.
 - **100% Local Data**: All preferences, shortcuts, focus notes, and uploaded wallpapers stay strictly in your local browser storage.
 
 ---

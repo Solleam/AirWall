@@ -11,7 +11,7 @@
     <img src="https://img.shields.io/badge/Manifest-V3-0369a1?style=flat-square" alt="Manifest V3">
     <img src="https://img.shields.io/badge/Stack-Vanilla%20HTML%2FCSS%2FJS-047857?style=flat-square" alt="Vanilla Web">
     <img src="https://img.shields.io/badge/%E5%8F%8C%E8%AF%AD%E6%94%AF%E6%8C%81-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-be185d?style=flat-square" alt="双语支持">
-    <img src="https://img.shields.io/badge/Permissions-storage%20only-4338ca?style=flat-square" alt="最小权限">
+    <img src="https://img.shields.io/badge/Permissions-storage%20%26%20favicon-4338ca?style=flat-square" alt="最小权限">
     <img src="https://img.shields.io/badge/License-GPL--3.0-0f766e?style=flat-square" alt="GPL-3.0 协议">
     <img src="https://img.shields.io/badge/Privacy-100%25%20Local-0f172a?style=flat-square" alt="本地隐私">
   </p>
@@ -167,7 +167,7 @@ flowchart LR
 
 ## 隐私与权限声明
 
-- **最小权限原则**：`manifest.json` 仅申请 `"storage"` 一项权限，不申请 `tabs`、`history`、`bookmarks` 或任何网页注入权限。
+- **最小权限原则**：`manifest.json` 仅申请 `"storage"` 与 `"favicon"` 权限，不申请 `tabs`、`history`、`bookmarks` 或任何网页注入权限。
 - **完全离线存储**：所有主题设置、快捷导航、今日聚焦文字及自定义本地壁纸均只存储在用户本地浏览器中，不向任何第三方服务器发送数据。
 
 ---

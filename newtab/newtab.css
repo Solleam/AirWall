@@ -370,6 +370,7 @@
   }
 
   .shortcut-badge {
+    position: relative;
     display: grid;
     place-items: center;
     width: 44px;
@@ -381,6 +382,37 @@
     background: color-mix(in oklab, var(--aw-accent) 18%, var(--aw-surface-raw));
     color: var(--aw-accent);
     border: 1px solid color-mix(in oklab, var(--aw-accent) 28%, transparent);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .shortcut-badge.has-favicon {
+    background: light-dark(rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.1));
+    border-color: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.14));
+  }
+
+  .shortcut-badge-letter {
+    line-height: 1;
+    transition: opacity 0.18s ease;
+  }
+
+  .shortcut-badge.has-favicon .shortcut-badge-letter {
+    opacity: 0;
+  }
+
+  .shortcut-favicon {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    object-fit: contain;
+    opacity: 0;
+    pointer-events: none;
+    -webkit-user-drag: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .shortcut-badge.has-favicon .shortcut-favicon {
+    opacity: 1;
   }
 
   .shortcut-title {

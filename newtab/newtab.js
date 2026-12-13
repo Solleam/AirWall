@@ -1,3 +1,4 @@
+import { applyShortcutFavicon, clearFaviconCache } from '../shared/favicon.js';
 import { createTranslator, resolveLanguage } from '../shared/i18n.js';
 import {
   DEFAULT_SETTINGS,
@@ -109,6 +110,7 @@ const toggleShortcuts = document.getElementById('toggle-shortcuts');
 const toggleFocus = document.getElementById('toggle-focus');
 
 const headingConfig = document.getElementById('heading-config');
+const refreshFaviconsBtn = document.getElementById('refresh-favicons-btn');
 const exportConfigBtn = document.getElementById('export-config-btn');
 const importConfigLabel = document.getElementById('import-config-label');
 const importConfigInput = document.getElementById('import-config-input');
@@ -256,6 +258,7 @@ function applyLocalizedCopy() {
   labelToggleFocus.textContent = t('toggleFocus');
 
   headingConfig.textContent = t('configSection');
+  refreshFaviconsBtn.textContent = t('refreshFavicons');
   exportConfigBtn.textContent = t('exportConfig');
   importConfigLabel.textContent = t('importConfig');
   resetConfigBtn.textContent = t('resetConfig');
@@ -420,7 +423,20 @@ function renderShortcuts() {
 
     const badge = document.createElement('span');
     badge.className = 'shortcut-badge';
-    badge.textContent = Array.from(item.title.trim())[0]?.toUpperCase() || 'A';
+
+    const letter = document.createElement('span');
+    letter.className = 'shortcut-badge-letter';
+    letter.textContent = Array.from(item.title.trim())[0]?.toUpperCase() || 'A';
+
+    const faviconImg = document.createElement('img');
+    faviconImg.className = 'shortcut-favicon';
+    faviconImg.alt = '';
+    faviconImg.width = 26;
+    faviconImg.height = 26;
+    faviconImg.draggable = false;
+
+    badge.append(letter, faviconImg);
+    applyShortcutFavicon(item.url, faviconImg, badge);
 
     const title = document.createElement('span');
     title.className = 'shortcut-title';
@@ -811,6 +827,21 @@ function bindEvents() {
     await updateAndApply({ shortcuts: nextShortcuts });
     shortcutDialog.close();
     showToast(t('toastShortcutDeleted'));
+  });
+
+  // Refresh shortcut favicons manually
+  refreshFaviconsBtn.addEventListener('click', async () => {
+    await clearFaviconCache();
+    const cards = getShortcutCards();
+    cards.forEach((card, idx) => {
+      const item = settings.shortcuts[idx];
+      const badge = card.querySelector('.shortcut-badge');
+      const img = card.querySelector('.shortcut-favicon');
+      if (item && badge && img) {
+        applyShortcutFavicon(item.url, img, badge, true);
+      }
+    });
+    showToast(t('toastFaviconsRefreshed'));
   });
 
   // Export / Import / Reset
