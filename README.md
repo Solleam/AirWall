@@ -12,6 +12,7 @@
     <img src="https://img.shields.io/badge/Stack-Vanilla%20HTML%2FCSS%2FJS-047857?style=flat-square" alt="Vanilla Web">
     <img src="https://img.shields.io/badge/i18n-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-be185d?style=flat-square" alt="Bilingual EN & ZH">
     <img src="https://img.shields.io/badge/Permissions-storage%20only-4338ca?style=flat-square" alt="Minimal Permissions">
+    <img src="https://img.shields.io/badge/License-GPL--3.0-0f766e?style=flat-square" alt="GPL-3.0 License">
     <img src="https://img.shields.io/badge/Privacy-100%25%20Local-0f172a?style=flat-square" alt="100% Local">
   </p>
 </div>
@@ -120,6 +121,8 @@
 
 ```text
 AirWall/
+├── LICENSE                       # GNU General Public License v3.0
+├── NOTICE                        # Attribution & AirWall brand/icon rights notice
 ├── manifest.json                 # Chrome Extension Manifest V3 definition
 ├── _locales/
 │   ├── en/messages.json          # English store & extension metadata
@@ -166,3 +169,10 @@ flowchart LR
 
 - **Minimal Permission**: Requests only `"storage"` in `manifest.json` — no `tabs`, `history`, `bookmarks`, or host permissions.
 - **100% Local Data**: All preferences, shortcuts, focus notes, and uploaded wallpapers stay strictly in your local browser storage.
+
+---
+
+## License & Brand Copyright
+
+- **Source Code ([LICENSE](LICENSE))**: Licensed under the **GNU General Public License v3.0 (GPL-3.0)**. Any modified or derivative work you distribute **must remain open source under GPL-3.0**, **must retain the `LICENSE` and `NOTICE` files**, and **must clearly credit the original developer [Solleam](https://github.com/Solleam/AirWall)**.
+- **Name & Icons ([NOTICE](NOTICE))**: Pursuant to GPL-3.0 Section 7(e), the **"AirWall"** name and official icon/logo artwork (`icons/icon-*.png`, `site/img/logo.png`, `site/favicon.png`) are copyrighted and reserved to **Solleam**. Public forks or derivative extensions must use their own distinct name and icons unless written permission is granted.

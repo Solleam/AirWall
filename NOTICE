@@ -1,0 +1,52 @@
+AirWall — Copyright, Attribution & Brand Notice
+================================================
+
+Original Author / 原始开发者:
+  Solleam (https://github.com/Solleam/AirWall)
+
+1. Open-Source Code License (GNU GPL v3.0)
+------------------------------------------
+Unless explicitly excluded below, the source code of this project is licensed
+under the GNU General Public License v3.0 (see the `LICENSE` file).
+
+If you use, modify, or distribute this project or any derivative work:
+- You MUST keep your work open source under the same GPL-3.0 license.
+- You MUST retain this `NOTICE` file and the `LICENSE` file without removing
+  or altering copyright and license notices.
+- You MUST clearly credit the original developer (Solleam) and link back to the
+  original repository (https://github.com/Solleam/AirWall).
+
+2. Brand Name & Icon Copyright Reservation (GPL-3.0 Section 7(e))
+-----------------------------------------------------------------
+The name "AirWall" and the official icon/logo artwork:
+  - icons/icon-16.png
+  - icons/icon-48.png
+  - icons/icon-128.png
+  - site/favicon.png
+  - site/img/logo.png
+are Copyright (c) 2026 Solleam. All rights reserved.
+
+In accordance with Section 7(e) of the GNU General Public License v3.0,
+no trademark or brand license is granted for the "AirWall" name or the official
+icon/logo files listed above. Forks or derivative works distributed publicly
+MUST NOT reuse the "AirWall" name or official icons without prior written
+permission from the original developer, and should replace them with a
+distinct name and icon set.
+
+---
+
+版权、署名与品牌声明（中文说明）
+------------------------------
+1. 开源协议（GNU GPL v3.0）：
+   除下方明确保留的商标与图标资产外，本项目源代码采用 GNU GPL v3.0 协议开源
+   （详见根目录 `LICENSE` 文件）。基于本项目进行二次开发或分发衍生作品时：
+   - 必须继续以 GPL-3.0 协议保持完全开源；
+   - 不得删除或篡改 `LICENSE` 与本 `NOTICE` 协议声明文件；
+   - 必须在显著位置注明原始开发者 **Solleam** 及原项目地址
+     `https://github.com/Solleam/AirWall`。
+
+2. 名称与图标版权保留（依据 GPL-3.0 第 7(e) 条）：
+   “AirWall” 扩展名称及官方图标文件（`icons/icon-*.png`、`site/favicon.png`、
+   `site/img/logo.png`）归原始开发者 **Solleam** 所有，保留所有权利。未经
+   原作者书面授权，任何分支或衍生项目不得直接沿用“AirWall”名称或上述官方图标
+   对外发布，请替换为独立的新名称与新图标。
