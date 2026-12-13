@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script src="../shared/theme-boot.js"></script>
+  <title>AirWall 主题控制</title>
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-bg" aria-hidden="true"></div>
+
+  <main class="popup-shell">
+    <header class="popup-header">
+      <div class="popup-brand">
+        <img src="../icons/icon-48.png" width="28" height="28" alt="AirWall 图标" class="popup-logo">
+        <div>
+          <h1 class="popup-title">AirWall</h1>
+          <p class="popup-subtitle">空气感玻璃拟态主题</p>
+        </div>
+      </div>
+      <button type="button" class="open-newtab-btn" id="open-newtab-btn">
+        打开新标签页
+      </button>
+    </header>
+
+    <section class="popup-section">
+      <h2 class="section-label">外观模式</h2>
+      <div class="segmented" role="radiogroup" aria-label="外观模式">
+        <button type="button" class="seg-btn" data-scheme="system">跟随系统</button>
+        <button type="button" class="seg-btn" data-scheme="light">浅色</button>
+        <button type="button" class="seg-btn" data-scheme="dark">深色</button>
+      </div>
+    </section>
+
+    <section class="popup-section">
+      <h2 class="section-label">空气感壁纸</h2>
+      <div class="preset-grid" id="popup-preset-grid"></div>
+    </section>
+
+    <section class="popup-section">
+      <h2 class="section-label">快速开关</h2>
+      <div class="quick-toggles">
+        <label class="toggle-chip">
+          <span>动态微风</span>
+          <input type="checkbox" id="popup-toggle-motion">
+        </label>
+        <label class="toggle-chip">
+          <span>搜索栏</span>
+          <input type="checkbox" id="popup-toggle-search">
+        </label>
+        <label class="toggle-chip">
+          <span>快捷导航</span>
+          <input type="checkbox" id="popup-toggle-shortcuts">
+        </label>
+        <label class="toggle-chip">
+          <span>今日聚焦</span>
+          <input type="checkbox" id="popup-toggle-focus">
+        </label>
+      </div>
+    </section>
+
+    <footer class="popup-footer">
+      <span>自定义本地壁纸与玻璃模糊参数可在新标签页右上角「主题定制」调整。</span>
+    </footer>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

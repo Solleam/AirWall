@@ -1,0 +1,142 @@
+@layer reset, base, theme, components, utilities;
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+
+    /* Theme tokens controlled by presets.js */
+    --aw-base-light: #eef6ff;
+    --aw-base-dark: #071224;
+    --aw-grad-1-light: #bae6fd;
+    --aw-grad-1-dark: #0c2748;
+    --aw-grad-2-light: #ddd6fe;
+    --aw-grad-2-dark: #1a1b4b;
+    --aw-grad-3-light: #e0f2fe;
+    --aw-grad-3-dark: #082f49;
+    --aw-orb-1-light: rgba(56, 189, 248, 0.55);
+    --aw-orb-1-dark: rgba(56, 189, 248, 0.34);
+    --aw-orb-2-light: rgba(129, 140, 248, 0.42);
+    --aw-orb-2-dark: rgba(99, 102, 241, 0.36);
+    --aw-orb-3-light: rgba(255, 255, 255, 0.72);
+    --aw-orb-3-dark: rgba(14, 165, 233, 0.22);
+    --aw-accent-light: #0369a1;
+    --aw-accent-dark: #38bdf8;
+
+    --aw-blur: 20px;
+    --aw-glass-alpha: 0.62;
+    --aw-dim-alpha: 0.16;
+
+    --aw-base: light-dark(var(--aw-base-light), var(--aw-base-dark));
+    --aw-grad-1: light-dark(var(--aw-grad-1-light), var(--aw-grad-1-dark));
+    --aw-grad-2: light-dark(var(--aw-grad-2-light), var(--aw-grad-2-dark));
+    --aw-grad-3: light-dark(var(--aw-grad-3-light), var(--aw-grad-3-dark));
+    --aw-orb-1: light-dark(var(--aw-orb-1-light), var(--aw-orb-1-dark));
+    --aw-orb-2: light-dark(var(--aw-orb-2-light), var(--aw-orb-2-dark));
+    --aw-orb-3: light-dark(var(--aw-orb-3-light), var(--aw-orb-3-dark));
+    --aw-accent: light-dark(var(--aw-accent-light), var(--aw-accent-dark));
+
+    /* Accessible foreground & glass surfaces */
+    --aw-text: light-dark(#0f172a, #f8fafc);
+    --aw-text-muted: light-dark(#334155, #cbd5e1);
+    --aw-text-subtle: light-dark(#475569, #94a3b8);
+
+    --aw-surface-raw: light-dark(#ffffff, #0f172a);
+    --aw-surface-glass: color-mix(
+      in oklab,
+      var(--aw-surface-raw) calc(var(--aw-glass-alpha) * 100%),
+      transparent
+    );
+    --aw-surface-glass-strong: color-mix(
+      in oklab,
+      var(--aw-surface-raw) min(92%, calc(var(--aw-glass-alpha) * 100% + 18%)),
+      transparent
+    );
+    --aw-surface-hover: color-mix(
+      in oklab,
+      var(--aw-surface-raw) min(96%, calc(var(--aw-glass-alpha) * 100% + 22%)),
+      transparent
+    );
+
+    --aw-border-glass: light-dark(
+      rgba(255, 255, 255, 0.72),
+      rgba(255, 255, 255, 0.16)
+    );
+    --aw-border-subtle: light-dark(
+      rgba(15, 23, 42, 0.14),
+      rgba(248, 250, 252, 0.18)
+    );
+    --aw-shadow-glass: light-dark(
+      0 12px 40px -10px rgba(15, 23, 42, 0.14),
+      0 16px 48px -12px rgba(0, 0, 0, 0.52)
+    );
+    --aw-focus-ring: 0 0 0 3px color-mix(in oklab, var(--aw-accent) 45%, transparent);
+
+    --aw-font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --aw-radius-lg: 24px;
+    --aw-radius-md: 16px;
+    --aw-radius-sm: 12px;
+    --aw-radius-pill: 999px;
+
+    accent-color: var(--aw-accent);
+    scrollbar-color: var(--aw-text-subtle) transparent;
+
+    &:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+    &:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--aw-font-sans);
+    color: var(--aw-text);
+    background-color: var(--aw-base);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--aw-accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --aw-surface-glass: Canvas;
+    --aw-surface-glass-strong: Canvas;
+    --aw-border-glass: ButtonBorder;
+    --aw-border-subtle: ButtonBorder;
+    --aw-text: CanvasText;
+    --aw-accent: Highlight;
+  }
+}

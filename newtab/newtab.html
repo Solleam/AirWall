@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script src="../shared/theme-boot.js"></script>
+  <link rel="icon" type="image/png" sizes="48x48" href="../icons/icon-48.png">
+  <title>新标签页 · AirWall</title>
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <link rel="stylesheet" href="newtab.css">
+</head>
+<body>
+  <!-- Atmospheric Glass Wallpaper Canvas -->
+  <div class="wallpaper" id="wallpaper" aria-hidden="true">
+    <div class="wallpaper-gradient"></div>
+    <div class="wallpaper-orbs">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <img class="wallpaper-custom" id="custom-wallpaper-img" alt="">
+    <div class="wallpaper-dim"></div>
+    <div class="wallpaper-sheen"></div>
+  </div>
+
+  <div class="page-shell">
+    <!-- Top Floating Bar -->
+    <header class="topbar">
+      <div class="topbar-group">
+        <div class="brand-pill" title="AirWall 主题">
+          <img src="../icons/icon-48.png" width="18" height="18" alt="" class="brand-icon" aria-hidden="true">
+          <span class="brand-name">AirWall</span>
+          <span class="brand-sep" aria-hidden="true">·</span>
+          <span class="brand-preset" id="active-preset-label">晴空微风</span>
+        </div>
+
+        <button
+          type="button"
+          class="glass-icon-btn"
+          id="motion-toggle-btn"
+          aria-label="暂停背景动效"
+          title="暂停或恢复背景动态微风"
+        >
+          <svg class="icon-pause" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+          <svg class="icon-play" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+          <span class="btn-label" id="motion-toggle-text">动效运行中</span>
+        </button>
+      </div>
+
+      <div class="topbar-group">
+        <button
+          type="button"
+          class="glass-pill-btn"
+          id="open-settings-btn"
+          aria-controls="settings-drawer"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>主题定制</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Center Dashboard -->
+    <main class="stage">
+      <section class="hero-clock" aria-label="时间与日期">
+        <p class="greeting" id="greeting-text">午安</p>
+        <time class="clock-time" id="clock-time">12:00</time>
+        <p class="clock-date" id="clock-date">12月13日 星期日</p>
+      </section>
+
+      <!-- Glass Search Bar -->
+      <section class="search-section" id="search-section" aria-label="搜索">
+        <form class="search-bar" id="search-form" role="search">
+          <div class="engine-select-wrap">
+            <label for="search-engine" class="visually-hidden">选择搜索引擎</label>
+            <select id="search-engine" class="engine-select"></select>
+          </div>
+          <label for="search-input" class="visually-hidden">搜索关键词或输入网址</label>
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="搜索网页，或输入网址直达 (按 / 快速聚焦)"
+          >
+          <button type="submit" class="search-submit" aria-label="开始搜索">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+        </form>
+      </section>
+
+      <!-- Shortcuts Dock -->
+      <section class="shortcuts-section" id="shortcuts-section" aria-label="快捷导航">
+        <div class="shortcuts-grid" id="shortcuts-grid"></div>
+      </section>
+
+      <!-- Focus Note -->
+      <section class="focus-section" id="focus-section" aria-label="今日聚焦">
+        <div class="focus-card">
+          <span class="focus-tag">今日聚焦</span>
+          <label for="focus-note-input" class="visually-hidden">记录今天最想完成的一件事</label>
+          <input
+            id="focus-note-input"
+            class="focus-input"
+            type="text"
+            maxlength="80"
+            placeholder="写下一句今日目标或灵感…"
+          >
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottom-hint">
+      <span id="status-toast" class="status-toast" role="status" aria-live="polite"></span>
+    </footer>
+  </div>
+
+  <!-- Settings Slide-Over Drawer -->
+  <dialog id="settings-drawer" class="drawer" closedby="any" aria-labelledby="drawer-title">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h2 id="drawer-title" class="drawer-title">AirWall 主题定制</h2>
+          <p class="drawer-subtitle">轻盈通透的桌面玻璃美学</p>
+        </div>
+        <button type="button" class="drawer-close" id="close-settings-btn" aria-label="关闭主题面板" autofocus>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Color Scheme -->
+        <section class="setting-block">
+          <h3 class="setting-heading">外观模式</h3>
+          <div class="segmented-control" role="radiogroup" aria-label="外观模式选择">
+            <button type="button" class="seg-btn" data-scheme="system" id="scheme-system">跟随系统</button>
+            <button type="button" class="seg-btn" data-scheme="light" id="scheme-light">晴空浅色</button>
+            <button type="button" class="seg-btn" data-scheme="dark" id="scheme-dark">静谧深色</button>
+          </div>
+          <p class="setting-hint" id="system-scheme-hint"></p>
+        </section>
+
+        <!-- Presets -->
+        <section class="setting-block">
+          <h3 class="setting-heading">空气感壁纸预设</h3>
+          <div class="preset-grid" id="preset-grid"></div>
+        </section>
+
+        <!-- Custom Wallpaper -->
+        <section class="setting-block">
+          <h3 class="setting-heading">自定义本地壁纸</h3>
+          <div class="wallpaper-upload-row">
+            <label class="upload-btn" for="wallpaper-file-input">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>上传图片</span>
+            </label>
+            <input id="wallpaper-file-input" class="visually-hidden" type="file" accept="image/*">
+            <button type="button" class="ghost-btn" id="clear-wallpaper-btn" hidden>清除自定义壁纸</button>
+          </div>
+          <p class="setting-hint">图片仅保存在本地浏览器，不会上传到任何服务器。</p>
+        </section>
+
+        <!-- Glass Parameters -->
+        <section class="setting-block">
+          <h3 class="setting-heading">玻璃拟态参数</h3>
+
+          <div class="slider-row">
+            <div class="slider-label-row">
+              <label for="blur-range">背景模糊度</label>
+              <span class="slider-value" id="blur-value">20px</span>
+            </div>
+            <input id="blur-range" type="range" min="4" max="40" step="1">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label-row">
+              <label for="opacity-range">玻璃通透度</label>
+              <span class="slider-value" id="opacity-value">62%</span>
+            </div>
+            <input id="opacity-range" type="range" min="25" max="90" step="1">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label-row">
+              <label for="dim-range">背景遮罩浓度</label>
+              <span class="slider-value" id="dim-value">16%</span>
+            </div>
+            <input id="dim-range" type="range" min="0" max="60" step="1">
+          </div>
+        </section>
+
+        <!-- Components & Motion -->
+        <section class="setting-block">
+          <h3 class="setting-heading">组件与动效</h3>
+          <div class="toggle-list">
+            <label class="toggle-item">
+              <span>动态空气微风背景</span>
+              <input type="checkbox" id="toggle-motion">
+            </label>
+            <label class="toggle-item">
+              <span>24 小时制时钟</span>
+              <input type="checkbox" id="toggle-24h">
+            </label>
+            <label class="toggle-item">
+              <span>显示秒数</span>
+              <input type="checkbox" id="toggle-seconds">
+            </label>
+            <label class="toggle-item">
+              <span>显示问候语</span>
+              <input type="checkbox" id="toggle-greeting">
+            </label>
+            <label class="toggle-item">
+              <span>显示搜索栏</span>
+              <input type="checkbox" id="toggle-search">
+            </label>
+            <label class="toggle-item">
+              <span>显示快捷导航</span>
+              <input type="checkbox" id="toggle-shortcuts">
+            </label>
+            <label class="toggle-item">
+              <span>显示今日聚焦便签</span>
+              <input type="checkbox" id="toggle-focus">
+            </label>
+          </div>
+        </section>
+
+        <!-- Backup & Reset -->
+        <section class="setting-block">
+          <h3 class="setting-heading">配置管理</h3>
+          <div class="action-row">
+            <button type="button" class="ghost-btn" id="export-config-btn">导出配置</button>
+            <label class="ghost-btn" for="import-config-input">导入配置</label>
+            <input id="import-config-input" class="visually-hidden" type="file" accept="application/json">
+            <button type="button" class="ghost-btn danger" id="reset-config-btn">恢复默认</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Shortcut Add/Edit Modal -->
+  <dialog id="shortcut-dialog" class="modal" closedby="any" aria-labelledby="shortcut-modal-title">
+    <form class="modal-card" id="shortcut-form">
+      <div class="modal-header">
+        <h2 id="shortcut-modal-title" class="modal-title">添加快捷方式</h2>
+        <button type="button" class="drawer-close" id="close-shortcut-modal-btn" aria-label="关闭弹窗">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-fields">
+        <div class="field-group">
+          <label for="shortcut-title-input">名称</label>
+          <input id="shortcut-title-input" type="text" maxlength="24" required placeholder="例如：GitHub">
+        </div>
+        <div class="field-group">
+          <label for="shortcut-url-input">网址</label>
+          <input id="shortcut-url-input" type="text" required placeholder="例如：https://github.com">
+          <p class="field-error" id="shortcut-url-error" hidden>请输入有效的 http 或 https 网址。</p>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="ghost-btn danger" id="delete-shortcut-btn" hidden>删除</button>
+        <div class="modal-actions-right">
+          <button type="button" class="ghost-btn" id="cancel-shortcut-btn">取消</button>
+          <button type="submit" class="primary-btn">保存</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="newtab.js"></script>
+</body>
+</html>
