@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>AirWall · Airy Frosted-Glass New Tab for Chrome</title>
-  <meta name="description" content="An open-source Chrome Manifest V3 New Tab & dynamic wallpaper extension with frosted-glass aesthetics, adaptive light/dark modes, 6 animated themes, and 100% local privacy.">
+  <meta name="description" content="An open-source Chrome Manifest V3 New Tab & wallpaper extension featuring frosted-glass aesthetics, zero-flash adaptive themes, 6 animated presets, and 100% local privacy.">
   <meta property="og:title" content="AirWall · Airy Frosted-Glass New Tab for Chrome">
-  <meta property="og:description" content="No feeds, no clutter — just breathable gradients, frosted glass widgets, and zero tracking.">
+  <meta property="og:description" content="Reclaim your New Tab with breathable gradients, frosted glass widgets, and local-only storage.">
   <meta property="og:image" content="../img/preview-en-light.png">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#050811">
   <link rel="alternate" hreflang="zh-CN" href="https://airwall.solleam.com/">
   <link rel="alternate" hreflang="en" href="https://airwall.solleam.com/en/">
   <link rel="alternate" hreflang="x-default" href="https://airwall.solleam.com/en/">
@@ -16,374 +16,341 @@
   <link rel="stylesheet" href="../style.css">
 </head>
 <body>
+  <div class="aw-backdrop" aria-hidden="true"></div>
 
-<nav>
-  <div class="wrap">
-    <a class="brand" href="#top" aria-label="AirWall">
-      <img src="../img/logo.png" width="24" height="24" alt="" aria-hidden="true">
-      AirWall
-    </a>
-    <div class="links">
-      <a href="#features">Features</a>
-      <a href="#presets">Themes</a>
-      <a href="#architecture">Privacy</a>
-      <a href="#install">Install</a>
-      <a href="#faq">FAQ</a>
-      <a href="https://github.com/Solleam/AirWall">GitHub<span class="stars" hidden></span></a>
+  <header class="aw-header">
+    <div class="aw-container aw-nav">
+      <a class="aw-logo" href="#top">
+        <img src="../img/logo.png" width="28" height="28" alt="">
+        <span>AirWall</span>
+      </a>
+
+      <nav class="aw-nav-links" aria-label="Primary navigation">
+        <a href="#studio">Live Studio</a>
+        <a href="#features">Features</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#install">Install</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/Solleam/AirWall">GitHub</a>
+      </nav>
+
+      <div class="aw-nav-actions">
+        <a class="aw-lang-link" href="../" data-site-lang="zh" hreflang="zh-CN" lang="zh-CN">简体中文</a>
+        <a class="aw-nav-cta" href="#install">Get AirWall</a>
+      </div>
     </div>
-    <a class="gh" href="https://github.com/Solleam/AirWall" aria-label="GitHub">
-      <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
-      </svg>
-      <span class="stars" hidden></span>
-    </a>
-    <a class="lang" href="../" data-lang="zh" hreflang="zh-CN" lang="zh-CN">简体中文</a>
-    <a class="cta" href="#install">Install</a>
-  </div>
-</nav>
+  </header>
 
-<header class="hero" id="top">
-  <div class="wrap">
-    <p class="eyebrow">Open Source · Free · 100% Local</p>
-    <h1>AirWall</h1>
-    <p class="lede">
-      A calmer glass workspace for every new tab. <strong>No news feeds, no tracking</strong> — just breathable gradients, adaptive themes, and focused tools.
-    </p>
-    <div class="actions">
-      <a class="btn primary" href="#install">Get AirWall</a>
-      <a class="btn ghost" href="https://github.com/Solleam/AirWall">View on GitHub ›</a>
-    </div>
+  <main>
+    <section class="aw-hero" id="top">
+      <div class="aw-container">
+        <span class="aw-tag">Chrome Manifest V3 · Open Source · 100% Local</span>
+        <h1>A calmer glass workspace for every new tab</h1>
+        <p class="aw-hero-sub">
+          <strong>No news feeds, no ads, no telemetry</strong>. AirWall pairs breathable CSS gradients with frosted-glass productivity widgets that adapt cleanly to light and dark modes.
+        </p>
 
-    <div class="showcase reveal">
-      <div class="glow" aria-hidden="true"></div>
-      <div class="browser-chrome">
-        <div class="browser-bar" aria-hidden="true">
-          <div class="traffic-lights"><span></span><span></span><span></span></div>
-          <div class="omnibox-pill">chrome://newtab · AirWall</div>
+        <div class="aw-hero-btns">
+          <a class="aw-btn aw-btn--primary" href="#install">Install Extension</a>
+          <a class="aw-btn aw-btn--glass" href="https://github.com/Solleam/AirWall">
+            <span>GitHub Repo</span>
+            <span class="aw-star-pill" data-github-stars hidden></span>
+          </a>
         </div>
-        <div
-          class="screen compare"
-          id="compare"
-          role="slider"
-          tabindex="0"
-          aria-label="Compare AirWall Light Mode and Dark Mode by dragging left or right"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow="0"
-        >
-          <img
-            class="before"
-            src="../img/preview-en-dark.png"
-            alt="AirWall Dark Mode with Aurora Silk gradient and frosted widgets"
-            width="2560"
-            height="1600"
-          >
-          <div class="after">
+
+        <div class="aw-stage" data-reveal>
+          <div class="aw-window">
+            <div class="aw-window-bar" aria-hidden="true">
+              <div class="aw-dots"><span></span><span></span><span></span></div>
+              <div class="aw-address-bar">chrome://newtab · AirWall</div>
+              <div style="width:42px"></div>
+            </div>
+
+            <div class="aw-split-viewport" id="split-viewport">
+              <img
+                src="../img/preview-en-dark.png"
+                alt="AirWall Dark Mode (Aurora Silk) New Tab preview"
+                width="2560"
+                height="1600"
+              >
+              <div class="aw-split-overlay">
+                <img
+                  src="../img/preview-en-light.png"
+                  alt="AirWall Light Mode (Ether Mist) New Tab preview"
+                  width="2560"
+                  height="1600"
+                >
+              </div>
+              <div class="aw-split-rule" aria-hidden="true"></div>
+              <span class="aw-split-badge aw-split-badge--left">Light Mode</span>
+              <span class="aw-split-badge aw-split-badge--right">Dark Mode</span>
+            </div>
+          </div>
+
+          <div class="aw-split-controls">
+            <label for="split-range">Slide to compare Light &amp; Dark themes</label>
+            <input id="split-range" class="aw-split-range" type="range" min="0" max="100" value="55">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="aw-section aw-section--tinted" id="studio">
+      <div class="aw-container">
+        <div class="aw-section-head" data-reveal>
+          <span class="aw-tag">Interactive Glass Studio</span>
+          <h2>6 airy presets, tuned to your exact feel</h2>
+          <p>Pure CSS gradients and ambient orbs launch instantaneously without remote image requests. Try the glass sliders below.</p>
+        </div>
+
+        <div class="aw-studio" data-reveal>
+          <div class="aw-studio-preview" id="studio-preview">
+            <div class="aw-studio-orb aw-studio-orb--1" id="studio-orb-1"></div>
+            <div class="aw-studio-orb aw-studio-orb--2" id="studio-orb-2"></div>
+            <div class="aw-studio-card">
+              <div class="aw-studio-time">14:28</div>
+              <div class="aw-studio-caption" id="studio-caption">Ether Mist</div>
+            </div>
+          </div>
+
+          <div class="aw-studio-panel">
+            <div class="aw-seg-row">
+              <span class="aw-seg-label">Appearance</span>
+              <div class="aw-seg" role="group" aria-label="Appearance preview toggle">
+                <button type="button" data-demo-mode="light" aria-pressed="false">Light</button>
+                <button type="button" data-demo-mode="dark" aria-pressed="true">Dark</button>
+              </div>
+            </div>
+
+            <div class="aw-swatches">
+              <button type="button" class="aw-swatch" data-demo-preset="ether-mist" aria-pressed="true">
+                <span class="aw-swatch-chip" style="background:linear-gradient(135deg,#bae6fd,#0369a1)"></span>
+                <span>Ether Mist</span>
+              </button>
+              <button type="button" class="aw-swatch" data-demo-preset="aurora-silk" aria-pressed="false">
+                <span class="aw-swatch-chip" style="background:linear-gradient(135deg,#a7f3d0,#047857)"></span>
+                <span>Aurora Silk</span>
+              </button>
+              <button type="button" class="aw-swatch" data-demo-preset="peach-cloud" aria-pressed="false">
+                <span class="aw-swatch-chip" style="background:linear-gradient(135deg,#fed7aa,#be185d)"></span>
+                <span>Sunset Cloud</span>
+              </button>
+              <button type="button" class="aw-swatch" data-demo-preset="glacier-glass" aria-pressed="false">
+                <span class="aw-swatch-chip" style="background:linear-gradient(135deg,#cbd5e1,#1d4ed8)"></span>
+                <span>Glacier Prism</span>
+              </button>
+              <button type="button" class="aw-swatch" data-demo-preset="forest-dew" aria-pressed="false">
+                <span class="aw-swatch-chip" style="background:linear-gradient(135deg,#bbf7d0,#15803d)"></span>
+                <span>Forest Dew</span>
+              </button>
+              <button type="button" class="aw-swatch" data-demo-preset="obsidian-air" aria-pressed="false">
+                <span class="aw-swatch-chip" style="background:linear-gradient(135deg,#ddd6fe,#4338ca)"></span>
+                <span>Obsidian Air</span>
+              </button>
+            </div>
+
+            <div class="aw-slider-group">
+              <label class="aw-slider-box">
+                <span>Backdrop Blur <strong id="demo-blur-val">20px</strong></span>
+                <input id="demo-blur" type="range" min="4" max="36" value="20">
+              </label>
+              <label class="aw-slider-box">
+                <span>Glass Opacity <strong id="demo-opacity-val">60%</strong></span>
+                <input id="demo-opacity" type="range" min="25" max="90" value="60">
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="aw-section" id="features">
+      <div class="aw-container">
+        <div class="aw-showcase-row" data-reveal>
+          <div class="aw-media-card">
             <img
-              src="../img/preview-en-light.png"
-              alt="AirWall Light Mode with Ether Mist gradient and airy glass cards"
+              src="../img/preview-en-dark-drawer.png"
+              alt="AirWall Studio slide-over drawer with language, appearance, presets, and glass sliders"
+              loading="lazy"
               width="2560"
               height="1600"
             >
           </div>
-          <div class="divider" aria-hidden="true">
-            <span class="knob">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/>
+          <div class="aw-copy">
+            <span class="aw-tag">AirWall Studio</span>
+            <h3>Zero-flash theming &amp; local custom wallpapers</h3>
+            <p>Follow your OS appearance automatically or lock Light/Dark mode. A synchronous pre-paint boot script sets <code>color-scheme</code> before the first frame so tabs never flash.</p>
+            <p>You can also upload any local image — AirWall resizes and compresses it right in your browser via Canvas and stores it locally.</p>
+          </div>
+        </div>
+
+        <div class="aw-showcase-row aw-showcase-row--reverse" data-reveal>
+          <div class="aw-media-card aw-media-card--popup">
+            <img
+              src="../img/preview-en-popup.png"
+              alt="AirWall Chrome toolbar popup control panel"
+              loading="lazy"
+              width="712"
+              height="1040"
+            >
+          </div>
+          <div class="aw-copy">
+            <span class="aw-tag">Toolbar Popup</span>
+            <h3>One-click controls synced across every open tab</h3>
+            <p>Click the <strong>AirWall</strong> toolbar icon from any webpage to switch languages (<code>English</code> / <code>简体中文</code>), presets, light/dark modes, or widget visibility.</p>
+            <p>Every open New Tab page updates instantly via <code>chrome.storage.onChanged</code>.</p>
+          </div>
+        </div>
+
+        <div class="aw-showcase-row" data-reveal>
+          <div class="aw-media-card">
+            <img
+              src="../img/preview-light.png"
+              alt="AirWall Simplified Chinese Light Mode preview"
+              loading="lazy"
+              width="2560"
+              height="1600"
+            >
+          </div>
+          <div class="aw-copy">
+            <span class="aw-tag">Global Ready</span>
+            <h3>Bilingual EN / 简体中文 &amp; IME-safe search</h3>
+            <p>Ships with native Chrome <code>_locales</code> support and instant UI language switching, adapting date formatting, greetings, search engines, and default shortcuts automatically.</p>
+            <p>Press <code>/</code> anywhere to focus search, type URLs directly, or compose CJK text safely with built-in <code>isComposing</code> protection.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="aw-section aw-section--tinted" id="privacy">
+      <div class="aw-container">
+        <div class="aw-section-head" data-reveal>
+          <span class="aw-tag">Minimal Footprint</span>
+          <h2>Built natively with zero unnecessary permissions</h2>
+          <p>No bloated frameworks, no remote analytics, and no hidden network traffic — your data stays yours.</p>
+        </div>
+
+        <div class="aw-bento" data-reveal>
+          <article class="aw-bento-card">
+            <div class="aw-bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="10" width="16" height="10" rx="2"></rect>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
               </svg>
-            </span>
+            </div>
+            <h4>storage Permission Only</h4>
+            <p>Never requests browsing history, bookmarks, tabs, or webpage injection permissions.</p>
+          </article>
+
+          <article class="aw-bento-card">
+            <div class="aw-bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L3 7l9 5 9-5-9-5z"></path>
+                <path d="M3 17l9 5 9-5"></path>
+                <path d="M3 12l9 5 9-5"></path>
+              </svg>
+            </div>
+            <h4>Pure Manifest V3</h4>
+            <p>Authored in vanilla HTML, CSS, and ES Modules with compositor-only orb animations.</p>
+          </article>
+
+          <article class="aw-bento-card">
+            <div class="aw-bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7v5l3 2"></path>
+              </svg>
+            </div>
+            <h4>Accessible &amp; Portable</h4>
+            <p>One-click motion pause, <code>prefers-reduced-motion</code> &amp; <code>forced-colors</code> support, plus JSON export/import.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="aw-section" id="install">
+      <div class="aw-container">
+        <div class="aw-section-head" data-reveal>
+          <span class="aw-tag">Get Started</span>
+          <h2>Ready in Chrome in under a minute</h2>
+          <p>Clone the repository and load it directly with Developer Mode.</p>
+        </div>
+
+        <div class="aw-install-card" data-reveal>
+          <div class="aw-tab-bar" role="tablist">
+            <button type="button" role="tab" aria-selected="true" data-tab="https">Clone via HTTPS</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="ssh">Clone via SSH</button>
+          </div>
+
+          <div class="aw-tab-panel is-active" data-panel="https">
+            <div class="aw-code-block">
+              <button type="button" class="aw-copy-btn" data-copy-target="cmd-https">Copy</button>
+              <pre id="cmd-https">git clone https://github.com/Solleam/AirWall.git</pre>
+            </div>
+            <ol>
+              <li>Open <code>chrome://extensions/</code> in Chrome.</li>
+              <li>Enable <b>Developer mode</b> in the top-right corner.</li>
+              <li>Click <b>Load unpacked</b> and choose the root <code>AirWall</code> directory.</li>
+              <li>Press <code>Cmd + T</code> / <code>Ctrl + T</code> to open a new tab and enjoy.</li>
+            </ol>
+          </div>
+
+          <div class="aw-tab-panel" data-panel="ssh">
+            <div class="aw-code-block">
+              <button type="button" class="aw-copy-btn" data-copy-target="cmd-ssh">Copy</button>
+              <pre id="cmd-ssh">git clone git@github.com:Solleam/AirWall.git</pre>
+            </div>
+            <ol>
+              <li>After cloning, open <code>chrome://extensions/</code> and toggle <b>Developer mode</b> on.</li>
+              <li>Select the project root folder containing <code>manifest.json</code>.</li>
+              <li>Pin AirWall in the extensions menu to access quick theme controls from any tab.</li>
+            </ol>
           </div>
         </div>
       </div>
-      <div class="compare-legend">
-        <button type="button" class="replay">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/>
-          </svg>
-          Replay
-        </button>
-        <span class="compare-hint">Move your pointer across the screen to compare Light &amp; Dark modes</span>
+    </section>
+
+    <section class="aw-section aw-section--tinted" id="faq">
+      <div class="aw-container">
+        <div class="aw-section-head" data-reveal>
+          <h2>Frequently Asked Questions</h2>
+        </div>
+
+        <div class="aw-faq" data-reveal>
+          <details>
+            <summary>Are uploaded custom wallpapers sent to any server?</summary>
+            <p>No. Images are compressed locally via Canvas and stored inside <code>chrome.storage.local</code> in your browser.</p>
+          </details>
+          <details>
+            <summary>Which browsers work with AirWall?</summary>
+            <p>Any modern Chromium desktop browser supporting Manifest V3, including Google Chrome, Microsoft Edge, Brave, and Arc.</p>
+          </details>
+          <details>
+            <summary>Can I disable background motion to save battery?</summary>
+            <p>Yes. Click the motion pill in the top-left corner of the New Tab page anytime, or enable reduced motion in your OS settings.</p>
+          </details>
+          <details>
+            <summary>How do I move my shortcuts and settings to another device?</summary>
+            <p>Open <b>Customize</b>, scroll to the bottom, and click <b>Export</b> to download <code>airwall-config.json</code>, then import it on your new browser.</p>
+          </details>
+        </div>
       </div>
-    </div>
-  </div>
-</header>
+    </section>
+  </main>
 
-<section id="features">
-  <div class="wrap">
-    <div class="head reveal">
-      <h2>Airy,<br>without the noise.</h2>
-      <p>Every new tab opens straight into calm light, clear typography, and the tools you actually reach for.</p>
-    </div>
-
-    <div class="feature reveal">
-      <div class="shot">
-        <img
-          src="../img/preview-en-dark-drawer.png"
-          alt="AirWall Studio slide-over drawer showing language, appearance, preset swatches, and glassmorphism sliders"
-          loading="lazy"
-          width="2560"
-          height="1600"
-        >
+  <footer class="aw-footer">
+    <div class="aw-container aw-footer-inner">
+      <div>
+        AirWall · Open-source Chrome New Tab theme by <a href="https://github.com/Solleam">Solleam</a>
       </div>
       <div>
-        <p class="kicker">AirWall Studio</p>
-        <h3>Every layer of glass,<br>tuned in real time.</h3>
-        <p>Open the slide-over Studio drawer to adjust <strong>Backdrop Blur (4–40px)</strong>, <strong>Glass Opacity</strong>, and <strong>Background Dim</strong> with instant live preview.</p>
-        <p>Built on native <code>color-scheme: light dark</code> and <code>light-dark()</code> tokens with a synchronous pre-paint loader so switching themes never flashes.</p>
+        <a href="https://github.com/Solleam/AirWall">GitHub</a> ·
+        <a href="https://github.com/Solleam/AirWall/issues">Issues</a> ·
+        <a href="../" data-site-lang="zh" lang="zh-CN">简体中文</a>
       </div>
     </div>
+  </footer>
 
-    <div class="feature flip reveal">
-      <div class="popup-stage">
-        <div class="popup-frame">
-          <img
-            src="../img/preview-en-popup.png"
-            alt="AirWall toolbar popup with Sunset Cloud theme and quick toggles"
-            loading="lazy"
-            width="712"
-            height="1040"
-          >
-        </div>
-      </div>
-      <div>
-        <p class="kicker">Toolbar Popup</p>
-        <h3>One click away,<br>synced across tabs.</h3>
-        <p>Click the <strong>AirWall</strong> icon in your Chrome toolbar on any site to switch language (<code>English</code> / <code>简体中文</code>), Light/Dark appearance, themes, or widgets.</p>
-        <p>Powered by <code>chrome.storage.onChanged</code>, every open New Tab updates instantaneously.</p>
-      </div>
-    </div>
-
-    <div class="feature reveal">
-      <div class="shot">
-        <img
-          src="../img/preview-en-light.png"
-          alt="AirWall Light Mode New Tab featuring clock, search bar, editable shortcuts, and Today's Focus"
-          loading="lazy"
-          width="2560"
-          height="1600"
-        >
-      </div>
-      <div>
-        <p class="kicker">Focused Workspace</p>
-        <h3>Built for speed,<br>and CJK-safe input.</h3>
-        <p>Switch seamlessly between Google, Bing, DuckDuckGo, Baidu, and GitHub, press <code>/</code> to focus anywhere, or enter a URL directly. CJK IME composition is guarded so pressing Enter to confirm candidates never submits early.</p>
-        <p>Pair it with editable glass shortcuts, a 12/24-hour tabular clock, and an auto-saving <strong>Today's Focus</strong> note.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="alt" id="presets">
-  <div class="wrap">
-    <div class="head reveal">
-      <h2>6 airy presets,<br>or your own photo.</h2>
-      <p>Pure CSS multi-layer gradients and gentle drifting orbs — instant cold start with zero external requests.</p>
-    </div>
-
-    <div class="preset-stage reveal">
-      <div class="preset-canvas" id="preset-canvas">
-        <div class="preset-mock-clock">14:28</div>
-        <div class="preset-mock-pill" id="preset-mock-pill">Ether Mist</div>
-      </div>
-
-      <div class="preset-controls">
-        <div class="preset-mode-row">
-          <span class="preset-mode-title">Live Palette Preview</span>
-          <div class="mode-pills" role="group" aria-label="Preview Light or Dark mode">
-            <button type="button" data-mode="light" aria-pressed="false">Light</button>
-            <button type="button" data-mode="dark" aria-pressed="true">Dark</button>
-          </div>
-        </div>
-
-        <div class="swatch-grid">
-          <button type="button" class="swatch-btn" data-preset="ether-mist" data-label="Ether Mist" aria-pressed="true">
-            <span class="swatch-dot" style="background:linear-gradient(135deg,#bae6fd,#0369a1)"></span>
-            <span>Ether Mist</span>
-          </button>
-          <button type="button" class="swatch-btn" data-preset="aurora-silk" data-label="Aurora Silk" aria-pressed="false">
-            <span class="swatch-dot" style="background:linear-gradient(135deg,#a7f3d0,#047857)"></span>
-            <span>Aurora Silk</span>
-          </button>
-          <button type="button" class="swatch-btn" data-preset="peach-cloud" data-label="Sunset Cloud" aria-pressed="false">
-            <span class="swatch-dot" style="background:linear-gradient(135deg,#fed7aa,#be185d)"></span>
-            <span>Sunset Cloud</span>
-          </button>
-          <button type="button" class="swatch-btn" data-preset="glacier-glass" data-label="Glacier Prism" aria-pressed="false">
-            <span class="swatch-dot" style="background:linear-gradient(135deg,#cbd5e1,#1d4ed8)"></span>
-            <span>Glacier Prism</span>
-          </button>
-          <button type="button" class="swatch-btn" data-preset="forest-dew" data-label="Forest Dew" aria-pressed="false">
-            <span class="swatch-dot" style="background:linear-gradient(135deg,#bbf7d0,#15803d)"></span>
-            <span>Forest Dew</span>
-          </button>
-          <button type="button" class="swatch-btn" data-preset="obsidian-air" data-label="Obsidian Air" aria-pressed="false">
-            <span class="swatch-dot" style="background:linear-gradient(135deg,#ddd6fe,#4338ca)"></span>
-            <span>Obsidian Air</span>
-          </button>
-        </div>
-
-        <p class="note" style="margin:0">
-          Upload any local image inside AirWall Studio — it is compressed client-side into WebP/JPEG and stored strictly offline. Pause ambient motion anytime from the top bar.
-        </p>
-      </div>
-    </div>
-
-    <div class="gallery reveal" style="margin-top:42px">
-      <figure>
-        <div class="shot">
-          <img src="../img/preview-light.png" alt="AirWall Simplified Chinese Light Mode" loading="lazy" width="2560" height="1600">
-        </div>
-        <figcaption>First-class Simplified Chinese UI &amp; localized date formatting</figcaption>
-      </figure>
-      <figure>
-        <div class="shot">
-          <img src="../img/preview-dark-drawer.png" alt="AirWall Simplified Chinese Studio Drawer" loading="lazy" width="2560" height="1600">
-        </div>
-        <figcaption>Native Chrome _locales support + instant bilingual toggle</figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<section id="architecture">
-  <div class="wrap">
-    <div class="head reveal">
-      <h2>Zero bloat.<br>Only the permission you expect.</h2>
-      <p>No frameworks, no remote analytics, and no hidden network requests — everything runs locally in your browser.</p>
-    </div>
-
-    <div class="grid3 reveal">
-      <div class="tile">
-        <div class="ic">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
-        </div>
-        <h4>storage Permission Only</h4>
-        <p>Does not request history, bookmarks, tabs, or host injection permissions — your browsing stays completely private.</p>
-      </div>
-      <div class="tile">
-        <div class="ic">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-          </svg>
-        </div>
-        <h4>Native Manifest V3</h4>
-        <p>Built with vanilla HTML, CSS, and ES Modules. Ambient animations run strictly on compositor-friendly transforms.</p>
-      </div>
-      <div class="tile">
-        <div class="ic">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="2" y1="12" x2="22" y2="12"></line>
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-          </svg>
-        </div>
-        <h4>Accessible &amp; Portable</h4>
-        <p>Honors <code>prefers-reduced-motion</code> and <code>forced-colors</code>, with one-click JSON config export and import.</p>
-      </div>
-    </div>
-
-    <div class="chips reveal">
-      <span class="chip"><b>Manifest V3</b> · Modern Extension Spec</span>
-      <span class="chip"><b>Chrome / Edge / Arc</b> · Chromium Ready</span>
-      <span class="chip"><b>_locales</b> · Auto EN &amp; zh-CN</span>
-      <span class="chip"><b>JSON Backup</b> · Portable Settings</span>
-    </div>
-  </div>
-</section>
-
-<section class="alt" id="install">
-  <div class="wrap">
-    <div class="head reveal">
-      <h2>Ready in a minute.</h2>
-      <p>Open source, free, and effortless to load.</p>
-    </div>
-
-    <div class="install reveal">
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" aria-selected="true" data-tab="chrome">Chrome Developer Mode</button>
-        <button type="button" role="tab" aria-selected="false" data-tab="git">Clone via SSH</button>
-      </div>
-
-      <div class="panel on" data-panel="chrome">
-        <h3 class="step"><span>1</span>Download the source</h3>
-        <p>Clone the repository or download the ZIP archive from GitHub and extract it.</p>
-        <div class="code">
-          <button type="button" class="copy" data-copy="https-cmd">Copy</button>
-          <pre id="https-cmd">git clone https://github.com/Solleam/AirWall.git</pre>
-        </div>
-
-        <h3 class="step"><span>2</span>Load unpacked in Chrome</h3>
-        <ol>
-          <li>Open <code>chrome://extensions/</code> in your browser address bar.</li>
-          <li>Toggle <b>Developer mode</b> on in the top-right corner.</li>
-          <li>Click <b>Load unpacked</b> and pick the root <code>AirWall</code> folder (containing <code>manifest.json</code>).</li>
-          <li>Open a new tab (<code>Cmd + T</code> / <code>Ctrl + T</code>) and pin AirWall in the toolbar for quick access.</li>
-        </ol>
-      </div>
-
-      <div class="panel" data-panel="git">
-        <h3 class="step"><span>1</span>Clone using SSH</h3>
-        <p>If you use SSH keys with GitHub:</p>
-        <div class="code">
-          <button type="button" class="copy" data-copy="ssh-cmd">Copy</button>
-          <pre id="ssh-cmd">git clone git@github.com:Solleam/AirWall.git</pre>
-        </div>
-        <p class="note">The repository also includes the <code>site/</code> landing page source; when loading into Chrome, select the project root folder.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="faq">
-  <div class="wrap" style="max-width:860px">
-    <div class="head reveal" style="margin-bottom:24px">
-      <h2>FAQ</h2>
-    </div>
-    <div class="reveal">
-      <details>
-        <summary>Are custom wallpapers uploaded anywhere?</summary>
-        <p>No. Images are resized and compressed locally in your browser via Canvas and stored inside <code>chrome.storage.local</code>. Nothing ever leaves your device.</p>
-      </details>
-      <details>
-        <summary>Which browsers are supported?</summary>
-        <p>Any modern Chromium-based desktop browser that supports Manifest V3, including Google Chrome, Microsoft Edge, Brave, and Arc.</p>
-      </details>
-      <details>
-        <summary>Does the animated background use much battery or CPU?</summary>
-        <p>No — the ambient orbs animate only compositor-friendly <code>transform</code> properties. You can also pause motion anytime from the top-left button, or let your OS <code>prefers-reduced-motion</code> setting disable it automatically.</p>
-      </details>
-      <details>
-        <summary>How do I back up or transfer my shortcuts and theme settings?</summary>
-        <p>Open <b>Customize</b> on the New Tab page, scroll to the bottom, and click <b>Export</b> to save <code>airwall-config.json</code>. Import that file on any machine to restore your setup.</p>
-      </details>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <div>
-      AirWall is an open-source Chrome New Tab extension by <a href="https://github.com/Solleam">Solleam</a>.<br>
-      Hosted at <code>airwall.solleam.com</code> · 100% local execution with zero ads or telemetry.
-    </div>
-    <div>
-      <a href="https://github.com/Solleam/AirWall">GitHub</a> ·
-      <a href="https://github.com/Solleam/AirWall/issues">Issues</a> ·
-      <a href="../" data-lang="zh" lang="zh-CN">简体中文</a>
-    </div>
-  </div>
-</footer>
-
-<script>
-  window.AIRWALL_SITE = {
-    copy: 'Copy',
-    copied: 'Copied',
-    stars: (n) => `${n} GitHub stars`
-  };
-</script>
-<script src="../app.js"></script>
+  <script type="module" src="../main.js"></script>
 </body>
 </html>

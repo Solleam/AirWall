@@ -1,0 +1,240 @@
+const LANG_STORAGE_KEY = 'airwall-site-lang';
+const STARS_CACHE_KEY = 'airwall-stars-cache';
+const isZh = document.documentElement.lang.toLowerCase().startsWith('zh');
+
+const PRESETS = {
+  'ether-mist': {
+    label: isZh ? '晴空微风 · Ether Mist' : 'Ether Mist',
+    light: { bg: 'linear-gradient(135deg, #e0f2fe, #eef6ff, #ddd6fe)', o1: 'rgba(56,189,248,.55)', o2: 'rgba(129,140,248,.42)' },
+    dark: { bg: 'linear-gradient(135deg, #071224, #0c2748, #1a1b4b)', o1: 'rgba(56,189,248,.34)', o2: 'rgba(99,102,241,.36)' }
+  },
+  'aurora-silk': {
+    label: isZh ? '极光轻纱 · Aurora Silk' : 'Aurora Silk',
+    light: { bg: 'linear-gradient(135deg, #a7f3d0, #ecfdf5, #e9d5ff)', o1: 'rgba(16,185,129,.45)', o2: 'rgba(56,189,248,.45)' },
+    dark: { bg: 'linear-gradient(135deg, #04161a, #06332f, #261447)', o1: 'rgba(16,185,129,.34)', o2: 'rgba(168,85,247,.28)' }
+  },
+  'peach-cloud': {
+    label: isZh ? '暮色云岚 · Sunset Cloud' : 'Sunset Cloud',
+    light: { bg: 'linear-gradient(135deg, #fed7aa, #fff5f5, #fbcfe8)', o1: 'rgba(251,146,60,.46)', o2: 'rgba(244,114,182,.42)' },
+    dark: { bg: 'linear-gradient(135deg, #190c18, #3b152a, #431d19)', o1: 'rgba(244,114,182,.30)', o2: 'rgba(251,146,60,.26)' }
+  },
+  'glacier-glass': {
+    label: isZh ? '冰川棱镜 · Glacier Prism' : 'Glacier Prism',
+    light: { bg: 'linear-gradient(135deg, #cbd5e1, #f1f5f9, #e0f2fe)', o1: 'rgba(100,116,139,.30)', o2: 'rgba(56,189,248,.36)' },
+    dark: { bg: 'linear-gradient(135deg, #090d16, #152033, #0f172a)', o1: 'rgba(96,165,250,.26)', o2: 'rgba(56,189,248,.20)' }
+  },
+  'forest-dew': {
+    label: isZh ? '森氧晨露 · Forest Dew' : 'Forest Dew',
+    light: { bg: 'linear-gradient(135deg, #bbf7d0, #f2f9f1, #d9f99d)', o1: 'rgba(74,222,128,.42)', o2: 'rgba(45,212,191,.36)' },
+    dark: { bg: 'linear-gradient(135deg, #07140e, #102d1f, #0c2c2c)', o1: 'rgba(52,211,153,.28)', o2: 'rgba(45,212,191,.22)' }
+  },
+  'obsidian-air': {
+    label: isZh ? '曜石微澜 · Obsidian Air' : 'Obsidian Air',
+    light: { bg: 'linear-gradient(135deg, #e2e8f0, #f4f4f8, #ddd6fe)', o1: 'rgba(99,102,241,.30)', o2: 'rgba(148,163,184,.35)' },
+    dark: { bg: 'linear-gradient(135deg, #06070b, #121521, #1b1630)', o1: 'rgba(129,140,248,.26)', o2: 'rgba(167,139,250,.20)' }
+  }
+};
+
+function setupLanguageMemory() {
+  for (const link of document.querySelectorAll('a[data-site-lang]')) {
+    link.addEventListener('click', () => {
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, link.dataset.siteLang);
+      } catch {
+        // Ignore storage errors.
+      }
+    });
+  }
+}
+
+function setupSplitComparison() {
+  const viewport = document.getElementById('split-viewport');
+  const range = document.getElementById('split-range');
+  if (!viewport || !range) return;
+
+  const sync = () => {
+    viewport.style.setProperty('--split', `${range.value}%`);
+  };
+  range.addEventListener('input', sync);
+  sync();
+}
+
+function setupStudioDemo() {
+  const preview = document.getElementById('studio-preview');
+  const orb1 = document.getElementById('studio-orb-1');
+  const orb2 = document.getElementById('studio-orb-2');
+  const caption = document.getElementById('studio-caption');
+  const blurInput = document.getElementById('demo-blur');
+  const blurOut = document.getElementById('demo-blur-val');
+  const opacityInput = document.getElementById('demo-opacity');
+  const opacityOut = document.getElementById('demo-opacity-val');
+  const modeBtns = document.querySelectorAll('[data-demo-mode]');
+  const swatchBtns = document.querySelectorAll('[data-demo-preset]');
+
+  if (!preview || !swatchBtns.length) return;
+
+  let activePreset = 'ether-mist';
+  let activeMode = 'dark';
+
+  const render = () => {
+    const entry = PRESETS[activePreset] || PRESETS['ether-mist'];
+    const palette = entry[activeMode];
+
+    preview.style.background = palette.bg;
+    if (orb1) orb1.style.background = `radial-gradient(circle, ${palette.o1}, transparent 70%)`;
+    if (orb2) orb2.style.background = `radial-gradient(circle, ${palette.o2}, transparent 70%)`;
+    if (caption) caption.textContent = entry.label;
+
+    const isLight = activeMode === 'light';
+    preview.style.setProperty('--demo-surface', isLight ? '#ffffff' : '#0f172a');
+    preview.style.setProperty('--demo-ink', isLight ? '#0f172a' : '#f8fafc');
+    preview.style.setProperty(
+      '--demo-card-border',
+      isLight ? 'rgba(255, 255, 255, 0.78)' : 'rgba(255, 255, 255, 0.2)'
+    );
+
+    if (blurInput && blurOut) {
+      preview.style.setProperty('--demo-blur', `${blurInput.value}px`);
+      blurOut.textContent = `${blurInput.value}px`;
+    }
+    if (opacityInput && opacityOut) {
+      preview.style.setProperty('--demo-alpha', `${Number(opacityInput.value) / 100}`);
+      opacityOut.textContent = `${opacityInput.value}%`;
+    }
+
+    for (const btn of modeBtns) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.demoMode === activeMode));
+    }
+    for (const btn of swatchBtns) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.demoPreset === activePreset));
+    }
+  };
+
+  for (const btn of modeBtns) {
+    btn.addEventListener('click', () => {
+      activeMode = btn.dataset.demoMode;
+      render();
+    });
+  }
+  for (const btn of swatchBtns) {
+    btn.addEventListener('click', () => {
+      activePreset = btn.dataset.demoPreset;
+      render();
+    });
+  }
+  blurInput?.addEventListener('input', render);
+  opacityInput?.addEventListener('input', render);
+
+  render();
+}
+
+function setupInstallTabs() {
+  const tabBar = document.querySelector('.aw-tab-bar');
+  if (!tabBar) return;
+  const tabs = tabBar.querySelectorAll('[role="tab"]');
+  const panels = document.querySelectorAll('.aw-tab-panel');
+
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => {
+      for (const item of tabs) {
+        item.setAttribute('aria-selected', String(item === tab));
+      }
+      for (const panel of panels) {
+        panel.classList.toggle('is-active', panel.dataset.panel === tab.dataset.tab);
+      }
+    });
+  }
+}
+
+function setupCopyButtons() {
+  const defaultLabel = isZh ? '复制' : 'Copy';
+  const copiedLabel = isZh ? '已复制' : 'Copied';
+
+  for (const btn of document.querySelectorAll('.aw-copy-btn')) {
+    btn.addEventListener('click', async () => {
+      const target = document.getElementById(btn.dataset.copyTarget);
+      if (!target) return;
+      try {
+        await navigator.clipboard.writeText(target.textContent);
+        btn.textContent = copiedLabel;
+        setTimeout(() => {
+          btn.textContent = defaultLabel;
+        }, 1600);
+      } catch {
+        // Clipboard permission denied; leave command selectable.
+      }
+    });
+  }
+}
+
+async function setupGitHubStars() {
+  const badges = document.querySelectorAll('[data-github-stars]');
+  if (!badges.length) return;
+
+  const paint = (count) => {
+    if (!(count > 0)) return;
+    const text = count >= 1000 ? `${(count / 1000).toFixed(1).replace(/\.0$/, '')}k` : String(count);
+    for (const el of badges) {
+      el.textContent = `★ ${text}`;
+      el.hidden = false;
+    }
+  };
+
+  try {
+    const cached = JSON.parse(localStorage.getItem(STARS_CACHE_KEY) || 'null');
+    if (cached && Date.now() - cached.ts < 3600_000) {
+      paint(cached.count);
+      return;
+    }
+  } catch {
+    // Ignore cache parse issues.
+  }
+
+  try {
+    const res = await fetch('https://api.github.com/repos/Solleam/AirWall', {
+      signal: AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data?.stargazers_count > 0) {
+      paint(data.stargazers_count);
+      try {
+        localStorage.setItem(STARS_CACHE_KEY, JSON.stringify({ count: data.stargazers_count, ts: Date.now() }));
+      } catch {
+        // Ignore cache write errors.
+      }
+    }
+  } catch {
+    // Ignore offline or rate-limit errors.
+  }
+}
+
+function setupRevealObserver() {
+  const targets = document.querySelectorAll('[data-reveal]');
+  if (!('IntersectionObserver' in window)) {
+    targets.forEach((el) => el.classList.add('is-visible'));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      }
+    },
+    { rootMargin: '0px 0px -8% 0px' }
+  );
+
+  for (const el of targets) observer.observe(el);
+}
+
+setupLanguageMemory();
+setupSplitComparison();
+setupStudioDemo();
+setupInstallTabs();
+setupCopyButtons();
+setupGitHubStars();
+setupRevealObserver();
