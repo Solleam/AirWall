@@ -648,7 +648,11 @@ function bindEvents() {
   // Motion quick toggle
   motionToggleBtn.addEventListener('click', async () => {
     await updateAndApply({ motionEnabled: !settings.motionEnabled });
-    showToast(settings.motionEnabled ? t('toastMotionOn') : t('toastMotionOff'));
+    if (settings.motionEnabled && reducedMotionMedia.matches) {
+      showToast(t('toastMotionReduced'));
+    } else {
+      showToast(settings.motionEnabled ? t('toastMotionOn') : t('toastMotionOff'));
+    }
   });
 
   // Settings Drawer
