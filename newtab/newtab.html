@@ -26,63 +26,28 @@
   </div>
 
   <div class="page-shell">
-    <!-- Top Floating Bar -->
+    <!-- Whisper-quiet Top Trigger -->
     <header class="topbar">
-      <div class="topbar-group">
-        <div class="brand-pill" title="AirWall 主题">
-          <img src="../icons/icon-48.png" width="18" height="18" alt="" class="brand-icon" aria-hidden="true">
-          <span class="brand-name">AirWall</span>
-          <span class="brand-sep" aria-hidden="true">·</span>
-          <span class="brand-preset" id="active-preset-label">晴空微风</span>
-        </div>
-
-        <button
-          type="button"
-          class="glass-icon-btn"
-          id="motion-toggle-btn"
-          aria-label="暂停背景动效"
-          title="暂停或恢复背景动态微风"
-        >
-          <svg class="icon-pause" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-          </svg>
-          <svg class="icon-play" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="6 4 20 12 6 20 6 4"></polygon>
-          </svg>
-          <span class="btn-label" id="motion-toggle-text">动效运行中</span>
-        </button>
-      </div>
-
-      <div class="topbar-group">
-        <button
-          type="button"
-          class="glass-pill-btn"
-          id="lang-toggle-btn"
-          aria-label="Switch language"
-        >
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="2" y1="12" x2="22" y2="12"></line>
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-          </svg>
-          <span id="lang-toggle-text">EN</span>
-        </button>
-
-        <button
-          type="button"
-          class="glass-pill-btn"
-          id="open-settings-btn"
-          aria-controls="settings-drawer"
-          aria-expanded="false"
-        >
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-          <span id="open-settings-text">主题定制</span>
-        </button>
-      </div>
+      <button
+        type="button"
+        class="glass-pill-btn customize-trigger"
+        id="open-settings-btn"
+        aria-controls="settings-drawer"
+        aria-expanded="false"
+      >
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="21" x2="4" y2="14"></line>
+          <line x1="4" y1="10" x2="4" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12" y2="3"></line>
+          <line x1="20" y1="21" x2="20" y2="16"></line>
+          <line x1="20" y1="12" x2="20" y2="3"></line>
+          <line x1="1" y1="14" x2="7" y2="14"></line>
+          <line x1="9" y1="8" x2="15" y2="8"></line>
+          <line x1="17" y1="16" x2="23" y2="16"></line>
+        </svg>
+        <span id="open-settings-text">主题定制</span>
+      </button>
     </header>
 
     <!-- Center Dashboard -->
@@ -145,7 +110,7 @@
     </footer>
   </div>
 
-  <!-- Settings Slide-Over Drawer -->
+  <!-- Settings Slide-Over Drawer (Ordered by Usage Hierarchy) -->
   <dialog id="settings-drawer" class="drawer" closedby="any" aria-labelledby="drawer-title">
     <div class="drawer-panel">
       <div class="drawer-header">
@@ -162,126 +127,117 @@
       </div>
 
       <div class="drawer-body">
-        <!-- Language -->
-        <section class="setting-block">
-          <h3 class="setting-heading" id="heading-language">界面语言</h3>
-          <div class="segmented-control" role="radiogroup" aria-label="界面语言选择" id="language-radiogroup">
-            <button type="button" class="seg-btn" data-lang="auto" id="lang-auto">跟随浏览器</button>
-            <button type="button" class="seg-btn" data-lang="en" id="lang-en">English</button>
-            <button type="button" class="seg-btn" data-lang="zh-CN" id="lang-zh">简体中文</button>
-          </div>
-          <p class="setting-hint" id="browser-lang-hint"></p>
-        </section>
+        <!-- Tier 1: Primary Visuals (Most Frequent) -->
+        <section class="setting-section">
+          <h3 class="setting-heading" id="heading-appearance">外观与壁纸</h3>
 
-        <!-- Color Scheme -->
-        <section class="setting-block">
-          <h3 class="setting-heading" id="heading-appearance">外观模式</h3>
           <div class="segmented-control" role="radiogroup" aria-label="外观模式选择" id="scheme-radiogroup">
             <button type="button" class="seg-btn" data-scheme="system" id="scheme-system">跟随系统</button>
             <button type="button" class="seg-btn" data-scheme="light" id="scheme-light">晴空浅色</button>
             <button type="button" class="seg-btn" data-scheme="dark" id="scheme-dark">静谧深色</button>
           </div>
           <p class="setting-hint" id="system-scheme-hint"></p>
-        </section>
 
-        <!-- Presets -->
-        <section class="setting-block">
-          <h3 class="setting-heading" id="heading-presets">空气感壁纸预设</h3>
           <div class="preset-grid" id="preset-grid"></div>
-        </section>
 
-        <!-- Custom Wallpaper -->
-        <section class="setting-block">
-          <h3 class="setting-heading" id="heading-custom-wallpaper">自定义本地壁纸</h3>
-          <div class="wallpaper-upload-row">
-            <label class="upload-btn" for="wallpaper-file-input">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="17 8 12 3 7 8"></polyline>
-                <line x1="12" y1="3" x2="12" y2="15"></line>
-              </svg>
-              <span id="upload-image-text">上传图片</span>
+          <div class="setting-card">
+            <label class="setting-row setting-row--interactive">
+              <span id="label-toggle-motion">动态空气微风</span>
+              <input type="checkbox" class="aw-switch" role="switch" id="toggle-motion">
             </label>
-            <input id="wallpaper-file-input" class="visually-hidden" type="file" accept="image/*">
-            <button type="button" class="ghost-btn" id="clear-wallpaper-btn" hidden>清除自定义壁纸</button>
+            <div class="setting-row">
+              <span id="heading-custom-wallpaper">自定义壁纸</span>
+              <div class="row-actions">
+                <label class="pill-action" for="wallpaper-file-input" id="upload-image-text">选择图片</label>
+                <input id="wallpaper-file-input" class="visually-hidden" type="file" accept="image/*">
+                <button type="button" class="pill-action danger" id="clear-wallpaper-btn" hidden>清除</button>
+              </div>
+            </div>
           </div>
           <p class="setting-hint" id="wallpaper-hint-text">图片仅保存在本地浏览器，不会上传到任何服务器。</p>
         </section>
 
-        <!-- Glass Parameters -->
-        <section class="setting-block">
-          <h3 class="setting-heading" id="heading-glass">玻璃拟态参数</h3>
-
-          <div class="slider-row">
-            <div class="slider-label-row">
-              <label for="blur-range" id="blur-label">背景模糊度</label>
-              <span class="slider-value" id="blur-value">20px</span>
+        <!-- Tier 2: Glassmorphism Fine-Tuning -->
+        <section class="setting-section">
+          <h3 class="setting-heading" id="heading-glass">玻璃质感</h3>
+          <div class="setting-card setting-card--padded">
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="blur-range" id="blur-label">背景模糊度</label>
+                <span class="slider-value" id="blur-value">20px</span>
+              </div>
+              <input id="blur-range" type="range" min="4" max="40" step="1">
             </div>
-            <input id="blur-range" type="range" min="4" max="40" step="1">
-          </div>
 
-          <div class="slider-row">
-            <div class="slider-label-row">
-              <label for="opacity-range" id="opacity-label">玻璃通透度</label>
-              <span class="slider-value" id="opacity-value">62%</span>
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="opacity-range" id="opacity-label">玻璃通透度</label>
+                <span class="slider-value" id="opacity-value">62%</span>
+              </div>
+              <input id="opacity-range" type="range" min="25" max="90" step="1">
             </div>
-            <input id="opacity-range" type="range" min="25" max="90" step="1">
-          </div>
 
-          <div class="slider-row">
-            <div class="slider-label-row">
-              <label for="dim-range" id="dim-label">背景遮罩浓度</label>
-              <span class="slider-value" id="dim-value">16%</span>
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="dim-range" id="dim-label">背景遮罩浓度</label>
+                <span class="slider-value" id="dim-value">16%</span>
+              </div>
+              <input id="dim-range" type="range" min="0" max="60" step="1">
             </div>
-            <input id="dim-range" type="range" min="0" max="60" step="1">
           </div>
         </section>
 
-        <!-- Components & Motion -->
-        <section class="setting-block">
-          <h3 class="setting-heading" id="heading-widgets">组件与动效</h3>
-          <div class="toggle-list">
-            <label class="toggle-item">
-              <span id="label-toggle-motion">动态空气微风背景</span>
-              <input type="checkbox" id="toggle-motion">
+        <!-- Tier 3: Desktop Widgets & Clock Details -->
+        <section class="setting-section">
+          <h3 class="setting-heading" id="heading-widgets">桌面组件</h3>
+          <div class="setting-card">
+            <label class="setting-row setting-row--interactive">
+              <span id="label-toggle-search">搜索栏</span>
+              <input type="checkbox" class="aw-switch" role="switch" id="toggle-search">
             </label>
-            <label class="toggle-item">
+            <label class="setting-row setting-row--interactive">
+              <span id="label-toggle-shortcuts">快捷导航</span>
+              <input type="checkbox" class="aw-switch" role="switch" id="toggle-shortcuts">
+            </label>
+            <label class="setting-row setting-row--interactive">
+              <span id="label-toggle-focus">今日聚焦便签</span>
+              <input type="checkbox" class="aw-switch" role="switch" id="toggle-focus">
+            </label>
+            <label class="setting-row setting-row--interactive">
+              <span id="label-toggle-greeting">问候语</span>
+              <input type="checkbox" class="aw-switch" role="switch" id="toggle-greeting">
+            </label>
+            <label class="setting-row setting-row--interactive">
               <span id="label-toggle-24h">24 小时制时钟</span>
-              <input type="checkbox" id="toggle-24h">
+              <input type="checkbox" class="aw-switch" role="switch" id="toggle-24h">
             </label>
-            <label class="toggle-item">
-              <span id="label-toggle-seconds">显示秒数</span>
-              <input type="checkbox" id="toggle-seconds">
-            </label>
-            <label class="toggle-item">
-              <span id="label-toggle-greeting">显示问候语</span>
-              <input type="checkbox" id="toggle-greeting">
-            </label>
-            <label class="toggle-item">
-              <span id="label-toggle-search">显示搜索栏</span>
-              <input type="checkbox" id="toggle-search">
-            </label>
-            <label class="toggle-item">
-              <span id="label-toggle-shortcuts">显示快捷导航</span>
-              <input type="checkbox" id="toggle-shortcuts">
-            </label>
-            <label class="toggle-item">
-              <span id="label-toggle-focus">显示今日聚焦便签</span>
-              <input type="checkbox" id="toggle-focus">
+            <label class="setting-row setting-row--interactive">
+              <span id="label-toggle-seconds">时钟显示秒数</span>
+              <input type="checkbox" class="aw-switch" role="switch" id="toggle-seconds">
             </label>
           </div>
         </section>
 
-        <!-- Backup & Reset -->
-        <section class="setting-block">
-          <h3 class="setting-heading" id="heading-config">配置管理</h3>
-          <div class="action-row">
-            <button type="button" class="ghost-btn" id="refresh-favicons-btn">刷新图标</button>
-            <button type="button" class="ghost-btn" id="export-config-btn">导出配置</button>
-            <label class="ghost-btn" for="import-config-input" id="import-config-label">导入配置</label>
-            <input id="import-config-input" class="visually-hidden" type="file" accept="application/json">
-            <button type="button" class="ghost-btn danger" id="reset-config-btn">恢复默认</button>
+        <!-- Tier 4: Low-Frequency Language & Data Management -->
+        <section class="setting-section">
+          <h3 class="setting-heading" id="heading-system">语言与维护</h3>
+
+          <div class="segmented-control" role="radiogroup" aria-label="界面语言选择" id="language-radiogroup">
+            <button type="button" class="seg-btn" data-lang="auto" id="lang-auto">跟随浏览器</button>
+            <button type="button" class="seg-btn" data-lang="en" id="lang-en">English</button>
+            <button type="button" class="seg-btn" data-lang="zh-CN" id="lang-zh">简体中文</button>
           </div>
+
+          <details class="setting-disclosure">
+            <summary id="heading-config">备份与重置</summary>
+            <div class="setting-card setting-card--disclosure">
+              <button type="button" class="setting-action-row" id="refresh-favicons-btn">刷新书签图标</button>
+              <button type="button" class="setting-action-row" id="export-config-btn">导出配置 (JSON)</button>
+              <label class="setting-action-row" for="import-config-input" id="import-config-label">导入配置</label>
+              <input id="import-config-input" class="visually-hidden" type="file" accept="application/json">
+              <button type="button" class="setting-action-row danger" id="reset-config-btn">恢复默认设置</button>
+            </div>
+          </details>
         </section>
       </div>
     </div>

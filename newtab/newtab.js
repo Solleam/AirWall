@@ -7,7 +7,6 @@ import {
   WALLPAPER_PRESETS,
   applyPresetVariables,
   getDefaultShortcuts,
-  getPresetById,
   loadSettings,
   mergeWithDefaults,
   sanitizeUrl,
@@ -28,11 +27,6 @@ let suppressNextCardClick = false;
 // DOM refs
 const wallpaperEl = document.getElementById('wallpaper');
 const customWallpaperImg = document.getElementById('custom-wallpaper-img');
-const activePresetLabel = document.getElementById('active-preset-label');
-const motionToggleBtn = document.getElementById('motion-toggle-btn');
-const motionToggleText = document.getElementById('motion-toggle-text');
-const langToggleBtn = document.getElementById('lang-toggle-btn');
-const langToggleText = document.getElementById('lang-toggle-text');
 const openSettingsBtn = document.getElementById('open-settings-btn');
 const openSettingsText = document.getElementById('open-settings-text');
 const closeSettingsBtn = document.getElementById('close-settings-btn');
@@ -63,10 +57,9 @@ const statusToast = document.getElementById('status-toast');
 // Settings controls
 const drawerTitle = document.getElementById('drawer-title');
 const drawerSubtitle = document.getElementById('drawer-subtitle');
-const headingLanguage = document.getElementById('heading-language');
+const headingSystem = document.getElementById('heading-system');
 const languageRadiogroup = document.getElementById('language-radiogroup');
 const langButtons = document.querySelectorAll('[data-lang]');
-const browserLangHint = document.getElementById('browser-lang-hint');
 const headingAppearance = document.getElementById('heading-appearance');
 const schemeRadiogroup = document.getElementById('scheme-radiogroup');
 const schemeButtons = document.querySelectorAll('[data-scheme]');
@@ -74,7 +67,6 @@ const schemeSystemBtn = document.getElementById('scheme-system');
 const schemeLightBtn = document.getElementById('scheme-light');
 const schemeDarkBtn = document.getElementById('scheme-dark');
 const systemSchemeHint = document.getElementById('system-scheme-hint');
-const headingPresets = document.getElementById('heading-presets');
 const presetGrid = document.getElementById('preset-grid');
 const headingCustomWallpaper = document.getElementById('heading-custom-wallpaper');
 const uploadImageText = document.getElementById('upload-image-text');
@@ -205,10 +197,7 @@ function applyLocalizedCopy() {
   const lang = getLang();
   document.title = t('pageTitle');
 
-  langToggleBtn.setAttribute('aria-label', t('langToggleAria'));
-  langToggleText.textContent = t('langShort');
   openSettingsText.textContent = t('customizeBtn');
-  motionToggleBtn.title = t('motionTitle');
 
   searchEngineLabel.textContent = t('searchEngineAria');
   searchInputLabel.textContent = t('searchInputAria');
@@ -223,32 +212,23 @@ function applyLocalizedCopy() {
   drawerSubtitle.textContent = t('drawerSubtitle');
   closeSettingsBtn.setAttribute('aria-label', t('drawerCloseAria'));
 
-  headingLanguage.textContent = t('languageSection');
-  languageRadiogroup.setAttribute('aria-label', t('languageSection'));
-  document.getElementById('lang-auto').textContent = t('langAuto');
-  document.getElementById('lang-en').textContent = t('langEn');
-  document.getElementById('lang-zh').textContent = t('langZh');
-  const detectedLabel = resolveLanguage('auto') === 'zh-CN' ? '简体中文' : 'English';
-  browserLangHint.textContent = t('browserLangHint', { lang: detectedLabel });
-
-  headingAppearance.textContent = t('appearanceSection');
+  headingAppearance.textContent = t('sectionVisuals');
   schemeRadiogroup.setAttribute('aria-label', t('appearanceSection'));
   schemeSystemBtn.textContent = t('schemeSystem');
   schemeLightBtn.textContent = t('schemeLight');
   schemeDarkBtn.textContent = t('schemeDark');
 
-  headingPresets.textContent = t('presetsSection');
   headingCustomWallpaper.textContent = t('customWallpaperSection');
   uploadImageText.textContent = t('uploadImage');
   clearWallpaperBtn.textContent = t('clearWallpaper');
   wallpaperHintText.textContent = t('wallpaperHint');
 
-  headingGlass.textContent = t('glassSection');
+  headingGlass.textContent = t('sectionGlass');
   blurLabel.textContent = t('blurLabel');
   opacityLabel.textContent = t('opacityLabel');
   dimLabel.textContent = t('dimLabel');
 
-  headingWidgets.textContent = t('widgetsSection');
+  headingWidgets.textContent = t('sectionWidgets');
   labelToggleMotion.textContent = t('toggleMotion');
   labelToggle24h.textContent = t('toggle24h');
   labelToggleSeconds.textContent = t('toggleSeconds');
@@ -257,7 +237,13 @@ function applyLocalizedCopy() {
   labelToggleShortcuts.textContent = t('toggleShortcuts');
   labelToggleFocus.textContent = t('toggleFocus');
 
-  headingConfig.textContent = t('configSection');
+  headingSystem.textContent = t('sectionSystem');
+  languageRadiogroup.setAttribute('aria-label', t('languageSection'));
+  document.getElementById('lang-auto').textContent = t('langAuto');
+  document.getElementById('lang-en').textContent = t('langEn');
+  document.getElementById('lang-zh').textContent = t('langZh');
+
+  headingConfig.textContent = t('advancedBackup');
   refreshFaviconsBtn.textContent = t('refreshFavicons');
   exportConfigBtn.textContent = t('exportConfig');
   importConfigLabel.textContent = t('importConfig');
@@ -480,17 +466,7 @@ function renderSettingsUI() {
   applyLocalizedCopy();
   populateSearchEngines();
 
-  const activePreset = getPresetById(settings.presetId);
-  activePresetLabel.textContent = settings.customWallpaper
-    ? t('customWallpaperLabel')
-    : getPresetDisplayName(activePreset);
-
-  // Motion button (label changes dynamically; no aria-pressed to avoid AT confusion)
-  const paused = !settings.motionEnabled;
-  wallpaperEl.dataset.motion = paused ? 'paused' : 'running';
-  motionToggleBtn.dataset.paused = String(paused);
-  motionToggleBtn.setAttribute('aria-label', paused ? t('motionPlayAria') : t('motionPauseAria'));
-  motionToggleText.textContent = paused ? t('motionPaused') : t('motionRunning');
+  wallpaperEl.dataset.motion = settings.motionEnabled ? 'running' : 'paused';
 
   // Custom wallpaper
   if (settings.customWallpaper) {
@@ -630,13 +606,6 @@ async function compressImageToDataUrl(file) {
 }
 
 function bindEvents() {
-  // Quick language toggle in topbar
-  langToggleBtn.addEventListener('click', async () => {
-    const nextLang = getLang() === 'zh-CN' ? 'en' : 'zh-CN';
-    await updateAndApply({ language: nextLang });
-    showToast(t('toastLanguage'));
-  });
-
   // Language selector inside settings drawer
   for (const btn of langButtons) {
     btn.addEventListener('click', async () => {
@@ -644,16 +613,6 @@ function bindEvents() {
       showToast(t('toastLanguage'));
     });
   }
-
-  // Motion quick toggle
-  motionToggleBtn.addEventListener('click', async () => {
-    await updateAndApply({ motionEnabled: !settings.motionEnabled });
-    if (settings.motionEnabled && reducedMotionMedia.matches) {
-      showToast(t('toastMotionReduced'));
-    } else {
-      showToast(settings.motionEnabled ? t('toastMotionOn') : t('toastMotionOff'));
-    }
-  });
 
   // Settings Drawer
   openSettingsBtn.addEventListener('click', () => {
@@ -789,6 +748,9 @@ function bindEvents() {
   for (const [el, key] of toggleBindings) {
     el.addEventListener('change', async () => {
       await updateAndApply({ [key]: el.checked });
+      if (key === 'motionEnabled' && el.checked && reducedMotionMedia.matches) {
+        showToast(t('toastMotionReduced'));
+      }
     });
   }
 

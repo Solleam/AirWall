@@ -48,6 +48,12 @@ function withCacheBuster(url, token) {
   }
 }
 
+function isPublicHostname(hostname) {
+  if (!hostname || hostname === 'localhost' || !hostname.includes('.')) return false;
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(hostname) || hostname.includes(':')) return false;
+  return true;
+}
+
 export function buildFaviconCandidates(pageUrl, cacheToken = '') {
   let parsed;
   try {
@@ -72,9 +78,11 @@ export function buildFaviconCandidates(pageUrl, cacheToken = '') {
     candidates.push(chromeFav.toString());
   }
 
-  // Public icon resolvers as final network fallbacks
-  candidates.push(`https://icons.duckduckgo.com/ip3/${encodeURIComponent(hostname)}.ico`);
-  candidates.push(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=64`);
+  // Public icon resolvers as final network fallbacks (skip localhost / raw IPs)
+  if (isPublicHostname(hostname)) {
+    candidates.push(`https://icons.duckduckgo.com/ip3/${encodeURIComponent(hostname)}.ico`);
+    candidates.push(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=64`);
+  }
 
   return candidates;
 }
