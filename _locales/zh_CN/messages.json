@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "AirWall",
+    "description": "扩展程序名称"
+  },
+  "extDescription": {
+    "message": "轻盈通透的玻璃拟态新标签页与动态壁纸主题，支持浅/深色自适应、空气感壁纸与高效快捷组件。",
+    "description": "扩展程序描述"
+  },
+  "actionTitle": {
+    "message": "AirWall 主题控制",
+    "description": "工具栏弹窗提示"
+  }
+}

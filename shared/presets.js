@@ -1,3 +1,5 @@
+import { LANGUAGE_LS_KEY, resolveLanguage } from './i18n.js';
+
 export const STORAGE_KEY = 'airwall_settings';
 export const COLOR_SCHEME_LS_KEY = 'airwall-color-scheme';
 
@@ -162,7 +164,16 @@ export const SEARCH_ENGINES = [
   { id: 'github', name: 'GitHub', url: 'https://github.com/search?q=' }
 ];
 
-export const DEFAULT_SHORTCUTS = [
+export const DEFAULT_SHORTCUTS_EN = [
+  { id: 'sc-github', title: 'GitHub', url: 'https://github.com' },
+  { id: 'sc-google', title: 'Google', url: 'https://www.google.com' },
+  { id: 'sc-youtube', title: 'YouTube', url: 'https://www.youtube.com' },
+  { id: 'sc-notion', title: 'Notion', url: 'https://www.notion.so' },
+  { id: 'sc-wiki', title: 'Wikipedia', url: 'https://www.wikipedia.org' },
+  { id: 'sc-reddit', title: 'Reddit', url: 'https://www.reddit.com' }
+];
+
+export const DEFAULT_SHORTCUTS_ZH = [
   { id: 'sc-github', title: 'GitHub', url: 'https://github.com' },
   { id: 'sc-google', title: 'Google', url: 'https://www.google.com' },
   { id: 'sc-bilibili', title: 'Bilibili', url: 'https://www.bilibili.com' },
@@ -171,7 +182,14 @@ export const DEFAULT_SHORTCUTS = [
   { id: 'sc-youtube', title: 'YouTube', url: 'https://www.youtube.com' }
 ];
 
+export const DEFAULT_SHORTCUTS = DEFAULT_SHORTCUTS_EN;
+
+export function getDefaultShortcuts(language) {
+  return resolveLanguage(language) === 'zh-CN' ? DEFAULT_SHORTCUTS_ZH : DEFAULT_SHORTCUTS_EN;
+}
+
 export const DEFAULT_SETTINGS = {
+  language: 'auto', // 'auto' | 'en' | 'zh-CN'
   colorScheme: 'system', // 'system' | 'light' | 'dark'
   presetId: 'ether-mist',
   customWallpaper: '', // Compressed local data URL or empty
@@ -198,7 +216,12 @@ function clampNumber(value, min, max, fallback) {
 
 export function mergeWithDefaults(raw) {
   const safe = raw && typeof raw === 'object' ? raw : {};
-  const rawShortcuts = Array.isArray(safe.shortcuts) ? safe.shortcuts : DEFAULT_SHORTCUTS;
+  const language =
+    safe.language === 'en' || safe.language === 'zh-CN' || safe.language === 'auto'
+      ? safe.language
+      : DEFAULT_SETTINGS.language;
+
+  const rawShortcuts = Array.isArray(safe.shortcuts) ? safe.shortcuts : getDefaultShortcuts(language);
   const shortcuts = rawShortcuts
     .map((item, idx) => {
       if (!item || typeof item !== 'object') return null;
@@ -228,6 +251,7 @@ export function mergeWithDefaults(raw) {
 
   return {
     ...DEFAULT_SETTINGS,
+    language,
     colorScheme,
     presetId,
     customWallpaper:
@@ -277,7 +301,23 @@ export async function saveSettings(patch) {
     }
   }
   syncColorSchemePreference(next.colorScheme);
+  syncLanguagePreference(next.language);
   return next;
+}
+
+export function syncLanguagePreference(language) {
+  const resolved = resolveLanguage(language);
+  document.documentElement.lang = resolved;
+  try {
+    if (language === 'en' || language === 'zh-CN') {
+      localStorage.setItem(LANGUAGE_LS_KEY, language);
+    } else {
+      localStorage.removeItem(LANGUAGE_LS_KEY);
+    }
+  } catch {
+    // Ignore localStorage restrictions.
+  }
+  return resolved;
 }
 
 export function syncColorSchemePreference(scheme) {

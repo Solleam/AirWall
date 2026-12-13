@@ -1,159 +1,168 @@
 <div align="center">
+  <p>
+    <a href="README.md"><img src="https://img.shields.io/badge/Language-English-0369a1?style=for-the-badge" alt="English"></a>
+    <a href="README.zh-CN.md"><img src="https://img.shields.io/badge/%E8%AF%AD%E8%A8%80-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-334155?style=for-the-badge" alt="简体中文"></a>
+  </p>
+
   <img src="icons/icon-128.png" width="96" height="96" alt="AirWall Logo">
   <h1>AirWall</h1>
-  <p><strong>轻盈通透的玻璃拟态 Chrome 新标签页与动态壁纸主题扩展</strong></p>
+  <p><strong>An airy frosted-glass Chrome New Tab &amp; dynamic wallpaper theme built for global users</strong></p>
   <p>
     <img src="https://img.shields.io/badge/Manifest-V3-0369a1?style=flat-square" alt="Manifest V3">
     <img src="https://img.shields.io/badge/Stack-Vanilla%20HTML%2FCSS%2FJS-047857?style=flat-square" alt="Vanilla Web">
+    <img src="https://img.shields.io/badge/i18n-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-be185d?style=flat-square" alt="Bilingual EN & ZH">
     <img src="https://img.shields.io/badge/Permissions-storage%20only-4338ca?style=flat-square" alt="Minimal Permissions">
     <img src="https://img.shields.io/badge/Privacy-100%25%20Local-0f172a?style=flat-square" alt="100% Local">
   </p>
 </div>
 
-**AirWall** 是一款基于 **Chrome Manifest V3** 原生构建的新标签页（New Tab）壁纸与主题扩展。它以「轻盈、通透、低干扰」为设计核心，内置多套纯 CSS 驱动的空气感动态渐变壁纸与玻璃拟态组件，支持浅/深色自动适配、本地壁纸上传、玻璃质感实时调节与多标签页即时同步，全程零外部依赖、零网络追踪。
+**AirWall** is a lightweight **Chrome Manifest V3** New Tab theme and wallpaper extension designed around airy frosted-glass aesthetics. It ships with 6 animated CSS gradient presets, automatic light/dark adaptation with zero flash on load, local custom wallpaper support, one-click **English / 简体中文** language switching, and zero network telemetry.
 
 ---
 
-## 界面预览
+## Visual Showcase
 
-### 新标签页（浅色模式 · 晴空微风 / 深色模式 · 极光轻纱）
+### New Tab (Light Mode · Ether Mist / Dark Mode · Aurora Silk)
 
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/images/preview-light.png" alt="AirWall 浅色模式预览">
+      <img src="docs/images/preview-en-light.png" alt="AirWall Light Mode Preview">
       <br>
-      <sub><b>晴空浅色（晴空微风 Ether Mist）</b></sub>
+      <sub><b>Light Mode — Ether Mist</b></sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/images/preview-dark.png" alt="AirWall 深色模式预览">
+      <img src="docs/images/preview-en-dark.png" alt="AirWall Dark Mode Preview">
       <br>
-      <sub><b>静谧深色（极光轻纱 Aurora Silk）</b></sub>
+      <sub><b>Dark Mode — Aurora Silk</b></sub>
     </td>
   </tr>
 </table>
 
-### 主题定制抽屉 & 工具栏快捷弹窗
+### AirWall Studio Drawer & Toolbar Popup
 
 <table>
   <tr>
     <td align="center" width="64%">
-      <img src="docs/images/preview-dark-drawer.png" alt="AirWall 右侧主题定制抽屉">
+      <img src="docs/images/preview-en-dark-drawer.png" alt="AirWall Studio Customization Drawer">
       <br>
-      <sub><b>新标签页右侧滑出「主题定制」面板</b></sub>
+      <sub><b>Slide-Over "AirWall Studio" Customization Panel</b></sub>
     </td>
     <td align="center" width="36%">
-      <img src="docs/images/preview-popup.png" width="280" alt="AirWall 工具栏弹窗">
+      <img src="docs/images/preview-en-popup.png" width="280" alt="AirWall Toolbar Popup">
       <br>
-      <sub><b>Chrome 工具栏弹窗（暮色云岚）</b></sub>
+      <sub><b>Toolbar Popup Controls (Sunset Cloud)</b></sub>
     </td>
   </tr>
 </table>
 
 ---
 
-## 核心特性
+## Key Features
 
-- **空气感玻璃拟态视觉**：采用原生 CSS `backdrop-filter`、`color-scheme: light dark`、`light-dark()` 与 `color-mix(in oklab, ...)` 构建自适应玻璃层，首屏同步注入主题偏好，打开新标签页不闪屏。
-- **6 套内置动态壁纸主题**：纯 CSS 渐变与柔光光斑慢速漂移渲染，无需联网请求图库，秒级冷启动。
-- **本地自定义壁纸**：支持上传任意本地图片，在浏览器端自动通过 `<canvas>` 压缩裁剪（最大 1920×1080 WebP/JPEG）后离线保存于 `chrome.storage.local`。
-- **玻璃质感实时精调**：在右侧「主题定制」抽屉中拖动滑块即可实时预览 **背景模糊度（4–40px）**、**玻璃通透度（25–90%）** 与 **背景遮罩浓度（0–60%）**。
-- **高效新标签页组件**：
-  - **等宽数字时钟与问候语**：支持 12/24 小时制切换、可选秒数显示、根据时段展示中文问候。
-  - **聚合搜索栏**：内置 Google、Bing、DuckDuckGo、百度、GitHub 切换；支持输入域名/URL 直接跳转；**兼容中文输入法（IME）组合输入**，拼音选词回车不会误提交。
-  - **自定义快捷导航**：支持添加、编辑、删除常用网站卡片，悬浮或聚焦时显示编辑按钮，自动校验过滤非 `http/https` 链接。
-  - **今日聚焦便签**：轻量单行专注备忘，输入后自动防抖保存。
-- **工具栏 Popup 实时联动**：点击浏览器右上角 AirWall 图标即可快速切换浅/深色模式、壁纸主题与组件开关，所有已打开的新标签页会通过 `chrome.storage.onChanged` 毫秒级同步更新。
-- **动效与无障碍友好**：左上角提供随时暂停/恢复背景动效的控制按钮，尊重系统 `prefers-reduced-motion` 设置，并兼容高对比度模式（`forced-colors`）。
+- **Bilingual Global Experience (`EN` / `简体中文`)**: Automatically matches your browser language (`chrome.i18n` + `_locales/en` & `_locales/zh_CN`), with one-click switching right in the New Tab top bar, Toolbar Popup, and AirWall Studio drawer.
+- **Airy Frosted-Glass Design**: Powered by native `backdrop-filter`, `color-scheme: light dark`, `light-dark()`, and `color-mix(in oklab, ...)`, with a synchronous boot script to prevent light/dark flash (FOUC).
+- **6 Built-In Animated Presets**: Pure CSS multi-layer gradients and gently drifting ambient orbs — instant cold start with no external image fetches.
+- **Custom Local Wallpaper**: Pick any local image; AirWall compresses it client-side via `<canvas>` (up to 1920×1080 WebP/JPEG) and saves it strictly inside `chrome.storage.local`.
+- **Live Glassmorphism Sliders**: Tune **Backdrop Blur (4–40px)**, **Glass Opacity (25–90%)**, and **Background Dim (0–60%)** with instant live preview.
+- **Focused Productivity Widgets**:
+  - **Tabular Clock & Greeting**: Toggle 12/24-hour format, seconds, and localized greetings.
+  - **IME-Safe Search Bar**: Switch between Google, Bing, DuckDuckGo, Baidu, and GitHub, navigate directly to typed URLs, and compose CJK text safely without premature Enter submission.
+  - **Editable Shortcuts Dock**: Add, edit, or remove quick links with strict `http:` / `https:` URL validation.
+  - **Today's Focus**: Lightweight single-line daily goal note with debounced auto-save.
+- **Instant Cross-Surface Sync**: Changes made in the toolbar popup immediately sync to all open New Tab pages via `chrome.storage.onChanged`.
+- **Accessible Motion & Contrast**: Dedicated top-bar button to pause/resume ambient breeze motion at any time, plus support for `prefers-reduced-motion` and `forced-colors`.
 
 ---
 
-## 内置空气感壁纸预设
+## Built-In Wallpaper Presets
 
-| 预设 ID | 中文名称 | 英文代号 | 视觉调性 | 强调色（浅色 / 深色） |
+| Preset ID | Name (EN) | Name (ZH) | Visual Palette | Accent (Light / Dark) |
 | :--- | :--- | :--- | :--- | :--- |
-| `ether-mist` | **晴空微风** | Ether Mist | 清透天蓝、冰晶青与柔白空气层 | `#0369a1` / `#38bdf8` |
-| `aurora-silk` | **极光轻纱** | Aurora Silk | 翡翠青、薄荷蓝与微紫极光 | `#047857` / `#34d399` |
-| `peach-cloud` | **暮色云岚** | Sunset Cloud | 柔粉桃、暖杏橙与晚霞紫 | `#be185d` / `#f472b6` |
-| `glacier-glass` | **冰川棱镜** | Glacier Prism | 冷冽银灰、极地冰蓝与深海靛 | `#1d4ed8` / `#60a5fa` |
-| `forest-dew` | **森氧晨露** | Forest Dew | 青柠浅绿、松烟墨绿与晨雾 | `#15803d` / `#4ade80` |
-| `obsidian-air` | **曜石微澜** | Obsidian Air | 极简低饱和灰蓝与深空质感 | `#4338ca` / `#818cf8` |
+| `ether-mist` | **Ether Mist** | 晴空微风 | Crisp sky blue, ice cyan & soft white mist | `#0369a1` / `#38bdf8` |
+| `aurora-silk` | **Aurora Silk** | 极光轻纱 | Emerald teal, mint blue & subtle aurora violet | `#047857` / `#34d399` |
+| `peach-cloud` | **Sunset Cloud** | 暮色云岚 | Soft peach, warm apricot & twilight rose | `#be185d` / `#f472b6` |
+| `glacier-glass` | **Glacier Prism** | 冰川棱镜 | Cool silver slate, polar ice & deep indigo | `#1d4ed8` / `#60a5fa` |
+| `forest-dew` | **Forest Dew** | 森氧晨露 | Fresh lime leaf, pine emerald & morning haze | `#15803d` / `#4ade80` |
+| `obsidian-air` | **Obsidian Air** | 曜石微澜 | Minimal desaturated slate blue & deep obsidian | `#4338ca` / `#818cf8` |
 
 ---
 
-## 安装与本地运行
+## Installation (Developer Mode)
 
-### 方式一：从源码加载（开发者模式）
-
-1. 克隆仓库到本地：
+1. Clone this repository:
    ```zsh
    git clone git@github.com:Solleam/AirWall.git
    ```
-2. 打开 Chrome 浏览器，访问地址栏：
+2. Open Chrome and navigate to:
    ```text
    chrome://extensions/
    ```
-3. 打开右上角的 **开发者模式（Developer mode）**。
-4. 点击左上角 **加载已解压的扩展程序（Load unpacked）**，选择克隆下来的 `AirWall` 文件夹。
-5. 建议在工具栏右上角「拼图」菜单中将 **AirWall** 固定，新建标签页即可体验。
+3. Enable **Developer mode** in the top-right corner.
+4. Click **Load unpacked** and select the cloned `AirWall` directory.
+5. Pin **AirWall** from the extensions puzzle menu for instant access to the toolbar popup.
 
 ---
 
-## 快捷键与使用技巧
+## Shortcuts & Tips
 
-| 操作 | 说明 |
+| Action | Description |
 | :--- | :--- |
-| `/` | 在空闲状态下快速将焦点移至搜索框 |
-| `Enter` | 提交搜索或直接打开输入的网址（支持中文输入法防误触） |
-| `Esc` / 点击空白遮罩 | 关闭右侧「主题定制」抽屉或「快捷方式编辑」弹窗 |
-| 悬停快捷卡片 → `⋯` | 编辑或删除对应的快捷导航网站 |
-| 导出 / 导入配置 | 在「主题定制」底部导出 `airwall-config.json` 备份，或随时恢复默认配置 |
+| `/` | Focus the search bar from anywhere on an idle New Tab page |
+| `Enter` | Submit search or open a typed URL directly (IME composition safe) |
+| `Esc` / Backdrop click | Dismiss the AirWall Studio drawer or Shortcut modal |
+| Hover shortcut → `⋯` | Edit or delete an existing shortcut tile |
+| Export / Import / Reset | Back up or restore your configuration as `airwall-config.json` |
 
 ---
 
-## 项目结构与架构
+## Project Structure & Architecture
 
 ```text
 AirWall/
-├── manifest.json                 # Chrome Extension Manifest V3 配置
+├── manifest.json                 # Chrome Extension Manifest V3 definition
+├── _locales/
+│   ├── en/messages.json          # English store & extension metadata
+│   └── zh_CN/messages.json       # Simplified Chinese store & extension metadata
 ├── background/
-│   └── service-worker.js         # 扩展安装时初始化默认配置
+│   └── service-worker.js         # Seeds default settings on first install
 ├── icons/
-│   ├── icon-16.png               # 工具栏小图标 (16×16)
-│   ├── icon-48.png               # 扩展管理页图标 (48×48)
-│   └── icon-128.png              # 商店与展示图标 (128×128)
+│   ├── icon-16.png               # Toolbar icon (16×16)
+│   ├── icon-48.png               # Extension page icon (48×48)
+│   └── icon-128.png              # Store & display icon (128×128)
 ├── shared/
-│   ├── theme-boot.js             # 首屏同步脚本，防止深浅色切换闪屏 (FOUC)
-│   ├── tokens.css                # light-dark() 与玻璃拟态 CSS 设计令牌
-│   └── presets.js                # 预设色板、默认配置、存储读写与 URL 校验
+│   ├── theme-boot.js             # Synchronous pre-paint color-scheme loader
+│   ├── tokens.css                # light-dark() & glassmorphism design tokens
+│   ├── i18n.js                   # Bilingual EN / zh-CN translation dictionary
+│   └── presets.js                # Presets, storage sync, and URL sanitization
 ├── newtab/
-│   ├── newtab.html               # 新标签页文档结构与弹窗/抽屉标记
-│   ├── newtab.css                # 空气感背景动效、玻璃卡片与抽屉样式
-│   └── newtab.js                 # 时钟、搜索、快捷方式 CRUD、壁纸压缩与同步
+│   ├── newtab.html               # New Tab markup, drawer & shortcut modal
+│   ├── newtab.css                # Ambient orbs, frosted cards & drawer motion
+│   └── newtab.js                 # Clock, IME-safe search, shortcuts & settings
 ├── popup/
-│   ├── popup.html                # 工具栏弹出面板
-│   ├── popup.css                 # 弹窗玻璃拟态样式
-│   └── popup.js                  # 快速切换主题与组件显隐
+│   ├── popup.html                # Toolbar popup markup
+│   ├── popup.css                 # Compact frosted popup styles
+│   └── popup.js                  # Quick theme, preset, language & widget toggles
 └── docs/
-    └── images/                   # README 预览截图
+    └── images/                   # Localized EN & ZH screenshots for README
 ```
 
-### 状态同步架构
+### State Synchronization Flow
 
 ```mermaid
 flowchart LR
-  SW["service-worker.js<br/>(onInstalled 写入默认配置)"] -->|初始化| Store[("chrome.storage.local<br/>airwall_settings")]
-  Popup["工具栏弹窗<br/>popup.js"] -->|saveSettings| Store
-  NewTab["新标签页<br/>newtab.js"] -->|saveSettings| Store
+  SW["service-worker.js<br/>(onInstalled defaults)"] -->|Init| Store[("chrome.storage.local<br/>airwall_settings")]
+  Popup["Toolbar Popup<br/>popup.js"] -->|saveSettings| Store
+  NewTab["New Tab<br/>newtab.js"] -->|saveSettings| Store
   Store -->|chrome.storage.onChanged| NewTab
   Store -->|chrome.storage.onChanged| Popup
-  Boot["shared/theme-boot.js<br/>(同步读取 localStorage)"] -->|首屏防闪屏| NewTab
-  Boot -->|首屏防闪屏| Popup
+  Boot["shared/theme-boot.js<br/>(sync localStorage read)"] -->|Zero-FOUC paint| NewTab
+  Boot -->|Zero-FOUC paint| Popup
 ```
 
 ---
 
-## 隐私与权限声明
+## Privacy & Permissions
 
-- **最小权限原则**：`manifest.json` 仅申请 `"storage"` 一项权限，不申请 `tabs`、`history`、`bookmarks` 或任何网页注入权限。
-- **完全离线存储**：所有主题设置、快捷导航、今日聚焦文字及自定义本地壁纸均只存储在用户本地浏览器中，不向任何第三方服务器发送数据。
+- **Minimal Permission**: Requests only `"storage"` in `manifest.json` — no `tabs`, `history`, `bookmarks`, or host permissions.
+- **100% Local Data**: All preferences, shortcuts, focus notes, and uploaded wallpapers stay strictly in your local browser storage.

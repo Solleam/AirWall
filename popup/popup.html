@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <script src="../shared/theme-boot.js"></script>
-  <title>AirWall 主题控制</title>
+  <title>AirWall</title>
   <link rel="stylesheet" href="../shared/tokens.css">
   <link rel="stylesheet" href="popup.css">
 </head>
@@ -15,55 +15,56 @@
   <main class="popup-shell">
     <header class="popup-header">
       <div class="popup-brand">
-        <img src="../icons/icon-48.png" width="28" height="28" alt="AirWall 图标" class="popup-logo">
+        <img src="../icons/icon-48.png" width="28" height="28" alt="AirWall" class="popup-logo">
         <div>
           <h1 class="popup-title">AirWall</h1>
-          <p class="popup-subtitle">空气感玻璃拟态主题</p>
+          <p class="popup-subtitle" id="popup-subtitle">Airy Frosted-Glass Theme</p>
         </div>
       </div>
-      <button type="button" class="open-newtab-btn" id="open-newtab-btn">
-        打开新标签页
-      </button>
+      <div class="popup-header-actions">
+        <button type="button" class="lang-chip-btn" id="popup-lang-btn" aria-label="Switch language">中文</button>
+        <button type="button" class="open-newtab-btn" id="open-newtab-btn">New Tab</button>
+      </div>
     </header>
 
     <section class="popup-section">
-      <h2 class="section-label">外观模式</h2>
-      <div class="segmented" role="radiogroup" aria-label="外观模式">
-        <button type="button" class="seg-btn" data-scheme="system">跟随系统</button>
-        <button type="button" class="seg-btn" data-scheme="light">浅色</button>
-        <button type="button" class="seg-btn" data-scheme="dark">深色</button>
+      <h2 class="section-label" id="popup-appearance-label">Appearance</h2>
+      <div class="segmented" role="radiogroup" aria-label="Appearance" id="popup-scheme-group">
+        <button type="button" class="seg-btn" data-scheme="system" id="popup-scheme-system">System</button>
+        <button type="button" class="seg-btn" data-scheme="light" id="popup-scheme-light">Light</button>
+        <button type="button" class="seg-btn" data-scheme="dark" id="popup-scheme-dark">Dark</button>
       </div>
     </section>
 
     <section class="popup-section">
-      <h2 class="section-label">空气感壁纸</h2>
+      <h2 class="section-label" id="popup-presets-label">AirWall Presets</h2>
       <div class="preset-grid" id="popup-preset-grid"></div>
     </section>
 
     <section class="popup-section">
-      <h2 class="section-label">快速开关</h2>
+      <h2 class="section-label" id="popup-toggles-label">Quick Toggles</h2>
       <div class="quick-toggles">
         <label class="toggle-chip">
-          <span>动态微风</span>
+          <span id="popup-label-motion">Breeze Motion</span>
           <input type="checkbox" id="popup-toggle-motion">
         </label>
         <label class="toggle-chip">
-          <span>搜索栏</span>
+          <span id="popup-label-search">Search Bar</span>
           <input type="checkbox" id="popup-toggle-search">
         </label>
         <label class="toggle-chip">
-          <span>快捷导航</span>
+          <span id="popup-label-shortcuts">Shortcuts</span>
           <input type="checkbox" id="popup-toggle-shortcuts">
         </label>
         <label class="toggle-chip">
-          <span>今日聚焦</span>
+          <span id="popup-label-focus">Today's Focus</span>
           <input type="checkbox" id="popup-toggle-focus">
         </label>
       </div>
     </section>
 
     <footer class="popup-footer">
-      <span>自定义本地壁纸与玻璃模糊参数可在新标签页右上角「主题定制」调整。</span>
+      <span id="popup-footer-text">Upload custom wallpapers &amp; adjust glass sliders in "Customize" on the New Tab page.</span>
     </footer>
   </main>
 

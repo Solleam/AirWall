@@ -1,0 +1,168 @@
+<div align="center">
+  <p>
+    <a href="README.md"><img src="https://img.shields.io/badge/Language-English-334155?style=for-the-badge" alt="English"></a>
+    <a href="README.zh-CN.md"><img src="https://img.shields.io/badge/%E8%AF%AD%E8%A8%80-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-0369a1?style=for-the-badge" alt="简体中文"></a>
+  </p>
+
+  <img src="icons/icon-128.png" width="96" height="96" alt="AirWall Logo">
+  <h1>AirWall</h1>
+  <p><strong>面向全球用户的轻盈通透玻璃拟态 Chrome 新标签页与动态壁纸主题</strong></p>
+  <p>
+    <img src="https://img.shields.io/badge/Manifest-V3-0369a1?style=flat-square" alt="Manifest V3">
+    <img src="https://img.shields.io/badge/Stack-Vanilla%20HTML%2FCSS%2FJS-047857?style=flat-square" alt="Vanilla Web">
+    <img src="https://img.shields.io/badge/%E5%8F%8C%E8%AF%AD%E6%94%AF%E6%8C%81-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-be185d?style=flat-square" alt="双语支持">
+    <img src="https://img.shields.io/badge/Permissions-storage%20only-4338ca?style=flat-square" alt="最小权限">
+    <img src="https://img.shields.io/badge/Privacy-100%25%20Local-0f172a?style=flat-square" alt="本地隐私">
+  </p>
+</div>
+
+**AirWall** 是一款基于 **Chrome Manifest V3** 原生构建的新标签页（New Tab）壁纸与主题扩展。它以「轻盈、通透、低干扰」为设计核心，内置多套纯 CSS 驱动的空气感动态渐变壁纸与玻璃拟态组件，支持浅/深色自动适配、本地壁纸上传、**中英文双语一键切换**与多标签页即时同步，全程零外部依赖、零网络追踪。
+
+---
+
+## 界面预览
+
+### 新标签页（浅色模式 · 晴空微风 / 深色模式 · 极光轻纱）
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/preview-light.png" alt="AirWall 浅色模式预览">
+      <br>
+      <sub><b>晴空浅色（晴空微风 Ether Mist）</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/preview-dark.png" alt="AirWall 深色模式预览">
+      <br>
+      <sub><b>静谧深色（极光轻纱 Aurora Silk）</b></sub>
+    </td>
+  </tr>
+</table>
+
+### 主题定制抽屉 & 工具栏快捷弹窗
+
+<table>
+  <tr>
+    <td align="center" width="64%">
+      <img src="docs/images/preview-dark-drawer.png" alt="AirWall 右侧主题定制抽屉">
+      <br>
+      <sub><b>新标签页右侧滑出「主题定制」面板</b></sub>
+    </td>
+    <td align="center" width="36%">
+      <img src="docs/images/preview-popup.png" width="280" alt="AirWall 工具栏弹窗">
+      <br>
+      <sub><b>Chrome 工具栏弹窗（暮色云岚）</b></sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 核心特性
+
+- **中英文双语体验（`English` / `简体中文`）**：原生支持 Chrome `_locales` 多语言清单与自动浏览器语言识别，同时在新标签页右上角、工具栏弹窗及主题定制抽屉中提供一键语言切换。
+- **空气感玻璃拟态视觉**：采用原生 CSS `backdrop-filter`、`color-scheme: light dark`、`light-dark()` 与 `color-mix(in oklab, ...)` 构建自适应玻璃层，首屏同步注入主题偏好，打开新标签页不闪屏。
+- **6 套内置动态壁纸主题**：纯 CSS 渐变与柔光光斑慢速漂移渲染，无需联网请求图库，秒级冷启动。
+- **本地自定义壁纸**：支持上传任意本地图片，在浏览器端自动通过 `<canvas>` 压缩裁剪（最大 1920×1080 WebP/JPEG）后离线保存于 `chrome.storage.local`。
+- **玻璃质感实时精调**：在右侧「主题定制」抽屉中拖动滑块即可实时预览 **背景模糊度（4–40px）**、**玻璃通透度（25–90%）** 与 **背景遮罩浓度（0–60%）**。
+- **高效新标签页组件**：
+  - **等宽数字时钟与问候语**：支持 12/24 小时制切换、可选秒数显示、根据语言与时段展示本地化日期和问候。
+  - **聚合搜索栏**：内置 Google、Bing、DuckDuckGo、百度、GitHub 切换；支持输入域名/URL 直接跳转；**兼容中文输入法（IME）组合输入**，拼音选词回车不会误提交。
+  - **自定义快捷导航**：支持添加、编辑、删除常用网站卡片，悬浮或聚焦时显示编辑按钮，自动校验过滤非 `http/https` 链接。
+  - **今日聚焦便签**：轻量单行专注备忘，输入后自动防抖保存。
+- **工具栏 Popup 实时联动**：点击浏览器右上角 AirWall 图标即可快速切换语言、浅/深色模式、壁纸主题与组件开关，所有已打开的新标签页会通过 `chrome.storage.onChanged` 毫秒级同步更新。
+- **动效与无障碍友好**：左上角提供随时暂停/恢复背景动效的控制按钮，尊重系统 `prefers-reduced-motion` 设置，并兼容高对比度模式（`forced-colors`）。
+
+---
+
+## 内置空气感壁纸预设
+
+| 预设 ID | 中文名称 | 英文名称 | 视觉调性 | 强调色（浅色 / 深色） |
+| :--- | :--- | :--- | :--- | :--- |
+| `ether-mist` | **晴空微风** | Ether Mist | 清透天蓝、冰晶青与柔白空气层 | `#0369a1` / `#38bdf8` |
+| `aurora-silk` | **极光轻纱** | Aurora Silk | 翡翠青、薄荷蓝与微紫极光 | `#047857` / `#34d399` |
+| `peach-cloud` | **暮色云岚** | Sunset Cloud | 柔粉桃、暖杏橙与晚霞紫 | `#be185d` / `#f472b6` |
+| `glacier-glass` | **冰川棱镜** | Glacier Prism | 冷冽银灰、极地冰蓝与深海靛 | `#1d4ed8` / `#60a5fa` |
+| `forest-dew` | **森氧晨露** | Forest Dew | 青柠浅绿、松烟墨绿与晨雾 | `#15803d` / `#4ade80` |
+| `obsidian-air` | **曜石微澜** | Obsidian Air | 极简低饱和灰蓝与深空质感 | `#4338ca` / `#818cf8` |
+
+---
+
+## 安装与本地运行
+
+1. 克隆仓库到本地：
+   ```zsh
+   git clone git@github.com:Solleam/AirWall.git
+   ```
+2. 打开 Chrome 浏览器，访问地址栏：
+   ```text
+   chrome://extensions/
+   ```
+3. 打开右上角的 **开发者模式（Developer mode）**。
+4. 点击左上角 **加载已解压的扩展程序（Load unpacked）**，选择克隆下来的 `AirWall` 文件夹。
+5. 建议在工具栏右上角「拼图」菜单中将 **AirWall** 固定，新建标签页即可体验。
+
+---
+
+## 快捷键与使用技巧
+
+| 操作 | 说明 |
+| :--- | :--- |
+| `/` | 在空闲状态下快速将焦点移至搜索框 |
+| `Enter` | 提交搜索或直接打开输入的网址（支持中文输入法防误触） |
+| `Esc` / 点击空白遮罩 | 关闭右侧「主题定制」抽屉或「快捷方式编辑」弹窗 |
+| 悬停快捷卡片 → `⋯` | 编辑或删除对应的快捷导航网站 |
+| 导出 / 导入配置 | 在「主题定制」底部导出 `airwall-config.json` 备份，或随时恢复默认配置 |
+
+---
+
+## 项目结构与架构
+
+```text
+AirWall/
+├── manifest.json                 # Chrome Extension Manifest V3 配置
+├── _locales/
+│   ├── en/messages.json          # 英文扩展元数据
+│   └── zh_CN/messages.json       # 简体中文扩展元数据
+├── background/
+│   └── service-worker.js         # 扩展安装时初始化默认配置
+├── icons/
+│   ├── icon-16.png               # 工具栏小图标 (16×16)
+│   ├── icon-48.png               # 扩展管理页图标 (48×48)
+│   └── icon-128.png              # 商店与展示图标 (128×128)
+├── shared/
+│   ├── theme-boot.js             # 首屏同步脚本，防止深浅色切换闪屏 (FOUC)
+│   ├── tokens.css                # light-dark() 与玻璃拟态 CSS 设计令牌
+│   ├── i18n.js                   # 中英文双语词典与语言解析工具
+│   └── presets.js                # 预设色板、默认配置、存储读写与 URL 校验
+├── newtab/
+│   ├── newtab.html               # 新标签页文档结构与弹窗/抽屉标记
+│   ├── newtab.css                # 空气感背景动效、玻璃卡片与抽屉样式
+│   └── newtab.js                 # 时钟、搜索、快捷方式 CRUD、壁纸压缩与同步
+├── popup/
+│   ├── popup.html                # 工具栏弹出面板
+│   ├── popup.css                 # 弹窗玻璃拟态样式
+│   └── popup.js                  # 快速切换语言、主题与组件显隐
+└── docs/
+    └── images/                   # 中英文 README 预览截图
+```
+
+### 状态同步架构
+
+```mermaid
+flowchart LR
+  SW["service-worker.js<br/>(onInstalled 写入默认配置)"] -->|初始化| Store[("chrome.storage.local<br/>airwall_settings")]
+  Popup["工具栏弹窗<br/>popup.js"] -->|saveSettings| Store
+  NewTab["新标签页<br/>newtab.js"] -->|saveSettings| Store
+  Store -->|chrome.storage.onChanged| NewTab
+  Store -->|chrome.storage.onChanged| Popup
+  Boot["shared/theme-boot.js<br/>(同步读取 localStorage)"] -->|首屏防闪屏| NewTab
+  Boot -->|首屏防闪屏| Popup
+```
+
+---
+
+## 隐私与权限声明
+
+- **最小权限原则**：`manifest.json` 仅申请 `"storage"` 一项权限，不申请 `tabs`、`history`、`bookmarks` 或任何网页注入权限。
+- **完全离线存储**：所有主题设置、快捷导航、今日聚焦文字及自定义本地壁纸均只存储在用户本地浏览器中，不向任何第三方服务器发送数据。

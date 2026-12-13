@@ -57,6 +57,20 @@
         <button
           type="button"
           class="glass-pill-btn"
+          id="lang-toggle-btn"
+          aria-label="Switch language"
+        >
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span id="lang-toggle-text">EN</span>
+        </button>
+
+        <button
+          type="button"
+          class="glass-pill-btn"
           id="open-settings-btn"
           aria-controls="settings-drawer"
           aria-expanded="false"
@@ -65,7 +79,7 @@
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
-          <span>主题定制</span>
+          <span id="open-settings-text">主题定制</span>
         </button>
       </div>
     </header>
@@ -82,10 +96,10 @@
       <section class="search-section" id="search-section" aria-label="搜索">
         <form class="search-bar" id="search-form" role="search">
           <div class="engine-select-wrap">
-            <label for="search-engine" class="visually-hidden">选择搜索引擎</label>
+            <label for="search-engine" class="visually-hidden" id="search-engine-label">选择搜索引擎</label>
             <select id="search-engine" class="engine-select"></select>
           </div>
-          <label for="search-input" class="visually-hidden">搜索关键词或输入网址</label>
+          <label for="search-input" class="visually-hidden" id="search-input-label">搜索关键词或输入网址</label>
           <input
             id="search-input"
             class="search-input"
@@ -94,7 +108,7 @@
             spellcheck="false"
             placeholder="搜索网页，或输入网址直达 (按 / 快速聚焦)"
           >
-          <button type="submit" class="search-submit" aria-label="开始搜索">
+          <button type="submit" class="search-submit" id="search-submit-btn" aria-label="开始搜索">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -111,8 +125,8 @@
       <!-- Focus Note -->
       <section class="focus-section" id="focus-section" aria-label="今日聚焦">
         <div class="focus-card">
-          <span class="focus-tag">今日聚焦</span>
-          <label for="focus-note-input" class="visually-hidden">记录今天最想完成的一件事</label>
+          <span class="focus-tag" id="focus-tag-label">今日聚焦</span>
+          <label for="focus-note-input" class="visually-hidden" id="focus-note-label">记录今天最想完成的一件事</label>
           <input
             id="focus-note-input"
             class="focus-input"
@@ -135,7 +149,7 @@
       <div class="drawer-header">
         <div>
           <h2 id="drawer-title" class="drawer-title">AirWall 主题定制</h2>
-          <p class="drawer-subtitle">轻盈通透的桌面玻璃美学</p>
+          <p class="drawer-subtitle" id="drawer-subtitle">轻盈通透的桌面玻璃美学</p>
         </div>
         <button type="button" class="drawer-close" id="close-settings-btn" aria-label="关闭主题面板" autofocus>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -146,10 +160,21 @@
       </div>
 
       <div class="drawer-body">
+        <!-- Language -->
+        <section class="setting-block">
+          <h3 class="setting-heading" id="heading-language">界面语言</h3>
+          <div class="segmented-control" role="radiogroup" aria-label="界面语言选择" id="language-radiogroup">
+            <button type="button" class="seg-btn" data-lang="auto" id="lang-auto">跟随浏览器</button>
+            <button type="button" class="seg-btn" data-lang="en" id="lang-en">English</button>
+            <button type="button" class="seg-btn" data-lang="zh-CN" id="lang-zh">简体中文</button>
+          </div>
+          <p class="setting-hint" id="browser-lang-hint"></p>
+        </section>
+
         <!-- Color Scheme -->
         <section class="setting-block">
-          <h3 class="setting-heading">外观模式</h3>
-          <div class="segmented-control" role="radiogroup" aria-label="外观模式选择">
+          <h3 class="setting-heading" id="heading-appearance">外观模式</h3>
+          <div class="segmented-control" role="radiogroup" aria-label="外观模式选择" id="scheme-radiogroup">
             <button type="button" class="seg-btn" data-scheme="system" id="scheme-system">跟随系统</button>
             <button type="button" class="seg-btn" data-scheme="light" id="scheme-light">晴空浅色</button>
             <button type="button" class="seg-btn" data-scheme="dark" id="scheme-dark">静谧深色</button>
@@ -159,13 +184,13 @@
 
         <!-- Presets -->
         <section class="setting-block">
-          <h3 class="setting-heading">空气感壁纸预设</h3>
+          <h3 class="setting-heading" id="heading-presets">空气感壁纸预设</h3>
           <div class="preset-grid" id="preset-grid"></div>
         </section>
 
         <!-- Custom Wallpaper -->
         <section class="setting-block">
-          <h3 class="setting-heading">自定义本地壁纸</h3>
+          <h3 class="setting-heading" id="heading-custom-wallpaper">自定义本地壁纸</h3>
           <div class="wallpaper-upload-row">
             <label class="upload-btn" for="wallpaper-file-input">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -173,21 +198,21 @@
                 <polyline points="17 8 12 3 7 8"></polyline>
                 <line x1="12" y1="3" x2="12" y2="15"></line>
               </svg>
-              <span>上传图片</span>
+              <span id="upload-image-text">上传图片</span>
             </label>
             <input id="wallpaper-file-input" class="visually-hidden" type="file" accept="image/*">
             <button type="button" class="ghost-btn" id="clear-wallpaper-btn" hidden>清除自定义壁纸</button>
           </div>
-          <p class="setting-hint">图片仅保存在本地浏览器，不会上传到任何服务器。</p>
+          <p class="setting-hint" id="wallpaper-hint-text">图片仅保存在本地浏览器，不会上传到任何服务器。</p>
         </section>
 
         <!-- Glass Parameters -->
         <section class="setting-block">
-          <h3 class="setting-heading">玻璃拟态参数</h3>
+          <h3 class="setting-heading" id="heading-glass">玻璃拟态参数</h3>
 
           <div class="slider-row">
             <div class="slider-label-row">
-              <label for="blur-range">背景模糊度</label>
+              <label for="blur-range" id="blur-label">背景模糊度</label>
               <span class="slider-value" id="blur-value">20px</span>
             </div>
             <input id="blur-range" type="range" min="4" max="40" step="1">
@@ -195,7 +220,7 @@
 
           <div class="slider-row">
             <div class="slider-label-row">
-              <label for="opacity-range">玻璃通透度</label>
+              <label for="opacity-range" id="opacity-label">玻璃通透度</label>
               <span class="slider-value" id="opacity-value">62%</span>
             </div>
             <input id="opacity-range" type="range" min="25" max="90" step="1">
@@ -203,7 +228,7 @@
 
           <div class="slider-row">
             <div class="slider-label-row">
-              <label for="dim-range">背景遮罩浓度</label>
+              <label for="dim-range" id="dim-label">背景遮罩浓度</label>
               <span class="slider-value" id="dim-value">16%</span>
             </div>
             <input id="dim-range" type="range" min="0" max="60" step="1">
@@ -212,34 +237,34 @@
 
         <!-- Components & Motion -->
         <section class="setting-block">
-          <h3 class="setting-heading">组件与动效</h3>
+          <h3 class="setting-heading" id="heading-widgets">组件与动效</h3>
           <div class="toggle-list">
             <label class="toggle-item">
-              <span>动态空气微风背景</span>
+              <span id="label-toggle-motion">动态空气微风背景</span>
               <input type="checkbox" id="toggle-motion">
             </label>
             <label class="toggle-item">
-              <span>24 小时制时钟</span>
+              <span id="label-toggle-24h">24 小时制时钟</span>
               <input type="checkbox" id="toggle-24h">
             </label>
             <label class="toggle-item">
-              <span>显示秒数</span>
+              <span id="label-toggle-seconds">显示秒数</span>
               <input type="checkbox" id="toggle-seconds">
             </label>
             <label class="toggle-item">
-              <span>显示问候语</span>
+              <span id="label-toggle-greeting">显示问候语</span>
               <input type="checkbox" id="toggle-greeting">
             </label>
             <label class="toggle-item">
-              <span>显示搜索栏</span>
+              <span id="label-toggle-search">显示搜索栏</span>
               <input type="checkbox" id="toggle-search">
             </label>
             <label class="toggle-item">
-              <span>显示快捷导航</span>
+              <span id="label-toggle-shortcuts">显示快捷导航</span>
               <input type="checkbox" id="toggle-shortcuts">
             </label>
             <label class="toggle-item">
-              <span>显示今日聚焦便签</span>
+              <span id="label-toggle-focus">显示今日聚焦便签</span>
               <input type="checkbox" id="toggle-focus">
             </label>
           </div>
@@ -247,10 +272,10 @@
 
         <!-- Backup & Reset -->
         <section class="setting-block">
-          <h3 class="setting-heading">配置管理</h3>
+          <h3 class="setting-heading" id="heading-config">配置管理</h3>
           <div class="action-row">
             <button type="button" class="ghost-btn" id="export-config-btn">导出配置</button>
-            <label class="ghost-btn" for="import-config-input">导入配置</label>
+            <label class="ghost-btn" for="import-config-input" id="import-config-label">导入配置</label>
             <input id="import-config-input" class="visually-hidden" type="file" accept="application/json">
             <button type="button" class="ghost-btn danger" id="reset-config-btn">恢复默认</button>
           </div>
@@ -274,11 +299,11 @@
 
       <div class="modal-fields">
         <div class="field-group">
-          <label for="shortcut-title-input">名称</label>
+          <label for="shortcut-title-input" id="shortcut-title-label">名称</label>
           <input id="shortcut-title-input" type="text" maxlength="24" required placeholder="例如：GitHub">
         </div>
         <div class="field-group">
-          <label for="shortcut-url-input">网址</label>
+          <label for="shortcut-url-input" id="shortcut-url-label">网址</label>
           <input id="shortcut-url-input" type="text" required placeholder="例如：https://github.com">
           <p class="field-error" id="shortcut-url-error" hidden>请输入有效的 http 或 https 网址。</p>
         </div>
@@ -288,7 +313,7 @@
         <button type="button" class="ghost-btn danger" id="delete-shortcut-btn" hidden>删除</button>
         <div class="modal-actions-right">
           <button type="button" class="ghost-btn" id="cancel-shortcut-btn">取消</button>
-          <button type="submit" class="primary-btn">保存</button>
+          <button type="submit" class="primary-btn" id="save-shortcut-btn">保存</button>
         </div>
       </div>
     </form>

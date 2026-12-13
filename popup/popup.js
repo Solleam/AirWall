@@ -1,3 +1,4 @@
+import { createTranslator, resolveLanguage } from '../shared/i18n.js';
 import {
   STORAGE_KEY,
   WALLPAPER_PRESETS,
@@ -5,20 +6,43 @@ import {
   loadSettings,
   mergeWithDefaults,
   saveSettings,
-  syncColorSchemePreference
+  syncColorSchemePreference,
+  syncLanguagePreference
 } from '../shared/presets.js';
 
 let settings = mergeWithDefaults(null);
 const systemDarkMedia = window.matchMedia('(prefers-color-scheme: dark)');
 
+const popupSubtitle = document.getElementById('popup-subtitle');
+const popupLangBtn = document.getElementById('popup-lang-btn');
 const openNewtabBtn = document.getElementById('open-newtab-btn');
+const popupAppearanceLabel = document.getElementById('popup-appearance-label');
+const popupSchemeGroup = document.getElementById('popup-scheme-group');
 const schemeButtons = document.querySelectorAll('[data-scheme]');
+const popupSchemeSystem = document.getElementById('popup-scheme-system');
+const popupSchemeLight = document.getElementById('popup-scheme-light');
+const popupSchemeDark = document.getElementById('popup-scheme-dark');
+const popupPresetsLabel = document.getElementById('popup-presets-label');
 const presetGrid = document.getElementById('popup-preset-grid');
+const popupTogglesLabel = document.getElementById('popup-toggles-label');
+const popupLabelMotion = document.getElementById('popup-label-motion');
+const popupLabelSearch = document.getElementById('popup-label-search');
+const popupLabelShortcuts = document.getElementById('popup-label-shortcuts');
+const popupLabelFocus = document.getElementById('popup-label-focus');
+const popupFooterText = document.getElementById('popup-footer-text');
 
 const toggleMotion = document.getElementById('popup-toggle-motion');
 const toggleSearch = document.getElementById('popup-toggle-search');
 const toggleShortcuts = document.getElementById('popup-toggle-shortcuts');
 const toggleFocus = document.getElementById('popup-toggle-focus');
+
+function getLang() {
+  return resolveLanguage(settings.language);
+}
+
+function t(key, vars) {
+  return createTranslator(getLang())(key, vars);
+}
 
 function isDarkEffective() {
   if (settings.colorScheme === 'dark') return true;
@@ -26,8 +50,33 @@ function isDarkEffective() {
   return systemDarkMedia.matches;
 }
 
+function applyLocalizedCopy() {
+  const lang = getLang();
+  document.title = t('popupTitle');
+  document.documentElement.lang = lang;
+  popupSubtitle.textContent = t('brandSubtitle');
+  popupLangBtn.textContent = t('langShort');
+  popupLangBtn.setAttribute('aria-label', t('langToggleAria'));
+  openNewtabBtn.textContent = t('openNewTabBtn');
+
+  popupAppearanceLabel.textContent = t('appearanceSection');
+  popupSchemeGroup.setAttribute('aria-label', t('appearanceSection'));
+  popupSchemeSystem.textContent = t('schemeSystem');
+  popupSchemeLight.textContent = t('schemeLight');
+  popupSchemeDark.textContent = t('schemeDark');
+
+  popupPresetsLabel.textContent = t('presetsSection');
+  popupTogglesLabel.textContent = t('popupQuickToggles');
+  popupLabelMotion.textContent = t('popupToggleMotion');
+  popupLabelSearch.textContent = t('popupToggleSearch');
+  popupLabelShortcuts.textContent = t('popupToggleShortcuts');
+  popupLabelFocus.textContent = t('popupToggleFocus');
+  popupFooterText.textContent = t('popupFooter');
+}
+
 function renderPresets() {
   const darkMode = isDarkEffective();
+  const presetNames = t('presets');
   presetGrid.replaceChildren();
 
   for (const preset of WALLPAPER_PRESETS) {
@@ -43,7 +92,7 @@ function renderPresets() {
 
     const name = document.createElement('span');
     name.className = 'preset-name';
-    name.textContent = preset.name;
+    name.textContent = (presetNames && presetNames[preset.id]) || preset.name;
 
     btn.append(swatch, name);
     btn.addEventListener('click', async () => {
@@ -56,7 +105,9 @@ function renderPresets() {
 
 function render() {
   syncColorSchemePreference(settings.colorScheme);
+  syncLanguagePreference(settings.language);
   applyPresetVariables(document.documentElement, settings);
+  applyLocalizedCopy();
 
   for (const btn of schemeButtons) {
     btn.setAttribute('aria-checked', String(btn.dataset.scheme === settings.colorScheme));
@@ -76,6 +127,11 @@ async function updateAndApply(patch) {
 }
 
 function bindEvents() {
+  popupLangBtn.addEventListener('click', async () => {
+    const nextLang = getLang() === 'zh-CN' ? 'en' : 'zh-CN';
+    await updateAndApply({ language: nextLang });
+  });
+
   openNewtabBtn.addEventListener('click', async () => {
     if (globalThis.chrome?.tabs?.create) {
       await chrome.tabs.create({ url: 'chrome://newtab' });

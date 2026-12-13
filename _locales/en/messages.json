@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "AirWall",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "An airy frosted-glass New Tab & dynamic wallpaper theme with adaptive light/dark modes, quick shortcuts, and zero tracking.",
+    "description": "Extension description"
+  },
+  "actionTitle": {
+    "message": "AirWall Theme Controls",
+    "description": "Toolbar popup tooltip"
+  }
+}

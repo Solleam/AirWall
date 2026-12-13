@@ -56,17 +56,27 @@
     color: var(--aw-text-muted);
   }
 
+  .popup-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .lang-chip-btn,
   .open-newtab-btn {
     border: 1px solid var(--aw-border-glass);
     border-radius: var(--aw-radius-pill);
-    padding: 7px 12px;
+    padding: 6px 11px;
     font-size: 12px;
     font-weight: 600;
+    white-space: nowrap;
     background: var(--aw-surface-glass-strong);
     backdrop-filter: blur(16px);
     transition: background-color 0.16s ease, transform 0.16s ease;
   }
 
+  .lang-chip-btn:hover,
   .open-newtab-btn:hover {
     background: var(--aw-surface-hover);
     transform: translateY(-1px);
