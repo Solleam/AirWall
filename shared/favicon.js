@@ -214,14 +214,17 @@ async function fetchImageForCanvas(src, timeoutMs = 3500) {
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   let objectUrl = '';
   try {
-    const res = await fetch(src, { credentials: 'omit', signal: controller.signal });
+    const res = await fetch(src, { credentials: 'omit', cache: 'no-cache', signal: controller.signal });
     if (!res.ok) return null;
     const contentType = (res.headers.get('content-type') || '').toLowerCase();
     if (contentType.includes('text/html')) return null;
     let blob = await res.blob();
     if (!blob || blob.size === 0) return null;
-    if (!blob.type && src.toLowerCase().includes('.svg')) {
+    const lowerUrl = src.toLowerCase();
+    if ((!blob.type || blob.type === 'application/octet-stream' || blob.type === 'text/plain') && lowerUrl.includes('.svg')) {
       blob = new Blob([blob], { type: 'image/svg+xml' });
+    } else if ((!blob.type || blob.type === 'application/octet-stream') && lowerUrl.includes('.ico')) {
+      blob = new Blob([blob], { type: 'image/x-icon' });
     }
     objectUrl = URL.createObjectURL(blob);
     const img = await loadImageForCanvas(objectUrl, false, timeoutMs);
@@ -286,6 +289,25 @@ async function resolveIconColor(pageUrl, src, loadedImgEl) {
       const color = computeDominantColorFromImage(chromeImg);
       if (color) return color;
     }
+  }
+
+  // 4. Final fallback via public icon resolvers (requires host_permissions when cross-origin)
+  try {
+    const hostname = new URL(pageUrl).hostname;
+    if (isPublicHostname(hostname)) {
+      const fallbackUrls = [
+        `https://icons.duckduckgo.com/ip3/${encodeURIComponent(hostname)}.ico`,
+        `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=64`
+      ];
+      for (const fallbackUrl of fallbackUrls) {
+        if (fallbackUrl === src) continue;
+        // eslint-disable-next-line no-await-in-loop
+        const fallbackColor = await fetchImageForCanvas(fallbackUrl, 2500);
+        if (fallbackColor) return fallbackColor;
+      }
+    }
+  } catch {
+    // Ignore malformed URLs.
   }
 
   return null;
