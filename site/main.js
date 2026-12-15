@@ -299,6 +299,16 @@ function setupCopyButtons() {
   }
 }
 
+async function fetchStarCount(url, extractCount) {
+  const res = await fetch(url, {
+    signal: AbortSignal.timeout ? AbortSignal.timeout(4500) : undefined
+  });
+  if (!res.ok) return null;
+  const data = await res.json();
+  const count = extractCount(data);
+  return typeof count === 'number' && Number.isFinite(count) && count > 0 ? count : null;
+}
+
 async function setupGitHubStars() {
   const badges = document.querySelectorAll('[data-github-stars]');
   if (!badges.length) return;
@@ -312,32 +322,44 @@ async function setupGitHubStars() {
     }
   };
 
+  let cached = null;
   try {
-    const cached = JSON.parse(localStorage.getItem(STARS_CACHE_KEY) || 'null');
-    if (cached && Date.now() - cached.ts < 300_000) {
+    cached = JSON.parse(localStorage.getItem(STARS_CACHE_KEY) || 'null');
+    if (cached?.count > 0) {
       paint(cached.count);
-      return;
+      if (Date.now() - cached.ts < 300_000) return;
     }
   } catch {
     // Ignore cache parse issues.
   }
 
-  try {
-    const res = await fetch('https://api.github.com/repos/Solleam/AirWall', {
-      signal: AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined
-    });
-    if (!res.ok) return;
-    const data = await res.json();
-    if (data?.stargazers_count > 0) {
-      paint(data.stargazers_count);
-      try {
-        localStorage.setItem(STARS_CACHE_KEY, JSON.stringify({ count: data.stargazers_count, ts: Date.now() }));
-      } catch {
-        // Ignore cache write errors.
+  const sources = [
+    ['https://api.github.com/repos/Solleam/AirWall', (d) => d?.stargazers_count],
+    ['https://ungh.cc/repos/Solleam/AirWall', (d) => d?.repo?.stars],
+    ['https://img.shields.io/github/stars/Solleam/AirWall.json', (d) => {
+      const raw = String(d?.value || '').trim().toLowerCase();
+      if (/^\d+$/.test(raw)) return Number(raw);
+      if (/^\d+(\.\d+)?k$/.test(raw)) return Math.round(parseFloat(raw) * 1000);
+      return null;
+    }]
+  ];
+
+  for (const [url, extractCount] of sources) {
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      const count = await fetchStarCount(url, extractCount);
+      if (count > 0) {
+        paint(count);
+        try {
+          localStorage.setItem(STARS_CACHE_KEY, JSON.stringify({ count, ts: Date.now() }));
+        } catch {
+          // Ignore cache write errors.
+        }
+        return;
       }
+    } catch {
+      // Try next star provider.
     }
-  } catch {
-    // Ignore offline or rate-limit errors.
   }
 }
 
