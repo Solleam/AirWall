@@ -209,7 +209,26 @@ export function computeDominantColorFromImage(imgEl) {
   return `rgb(${outR}, ${outG}, ${outB})`;
 }
 
+async function fetchIconViaServiceWorker(src) {
+  if (!globalThis.chrome?.runtime?.id || typeof chrome.runtime.sendMessage !== 'function') {
+    return null;
+  }
+  try {
+    const res = await chrome.runtime.sendMessage({ type: 'AIRWALL_FETCH_ICON', url: src });
+    if (!res?.ok || typeof res.dataUrl !== 'string') return null;
+    const img = await loadImageForCanvas(res.dataUrl, false, 2500);
+    return img ? computeDominantColorFromImage(img) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function fetchImageForCanvas(src, timeoutMs = 3500) {
+  if (src.startsWith('http://') || src.startsWith('https://')) {
+    const swColor = await fetchIconViaServiceWorker(src);
+    if (swColor) return swColor;
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   let objectUrl = '';
@@ -281,9 +300,21 @@ async function resolveIconColor(pageUrl, src, loadedImgEl) {
     }
   }
 
-  // 3. Fallback to Chrome's same-origin extension favicon database
-  const chromeFavUrl = getChromeFaviconUrl(pageUrl);
-  if (chromeFavUrl && chromeFavUrl !== src) {
+  // 3. Fallback to Chrome's same-origin extension favicon database (try exact URL & root slash)
+  const chromeFavCandidates = new Set();
+  const exactFav = getChromeFaviconUrl(pageUrl);
+  if (exactFav) chromeFavCandidates.add(exactFav);
+  try {
+    const rootWithSlash = `${new URL(pageUrl).origin}/`;
+    const rootFav = getChromeFaviconUrl(rootWithSlash);
+    if (rootFav) chromeFavCandidates.add(rootFav);
+  } catch {
+    // Ignore malformed URLs.
+  }
+
+  for (const chromeFavUrl of chromeFavCandidates) {
+    if (chromeFavUrl === src) continue;
+    // eslint-disable-next-line no-await-in-loop
     const chromeImg = await loadImageForCanvas(chromeFavUrl, false);
     if (chromeImg) {
       const color = computeDominantColorFromImage(chromeImg);
