@@ -424,6 +424,7 @@ function renderShortcuts() {
     faviconImg.draggable = false;
 
     badge.append(letter, faviconImg);
+    applyShortcutFavicon(item.url, faviconImg, badge);
 
     const title = document.createElement('span');
     title.className = 'shortcut-title';
@@ -442,7 +443,6 @@ function renderShortcuts() {
 
     card.append(badge, title, editBtn);
     shortcutsGrid.appendChild(card);
-    applyShortcutFavicon(item.url, faviconImg, badge);
   }
 }
 

@@ -29,11 +29,7 @@
     "storage",
     "favicon"
   ],
-  "host_permissions": [
-    "https://*/*",
-    "http://*/*"
-  ],
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' https: http: data: blob:; img-src 'self' data: blob: https: http:;"
+    "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' data: blob: https: http:;"
   }
 }
