@@ -61,18 +61,18 @@
 
 ## Key Features
 
-- **Bilingual Global Experience (`EN` / `简体中文`)**: Automatically matches your browser language (`chrome.i18n` + `_locales/en` & `_locales/zh_CN`), with one-click switching right in the New Tab top bar, Toolbar Popup, and AirWall Studio drawer.
+- **Bilingual Global Experience (`EN` / `简体中文`)**: Automatically matches your browser language (`chrome.i18n` + `_locales/en` & `_locales/zh_CN`), with one-click switching inside the **AirWall Studio** drawer and **Toolbar Popup**.
+- **Distraction-Free Desktop Chrome**: Keeps only a single frosted **Customize** pill in the top-right corner — secondary controls are neatly organized inside an **iOS-inspired 4-tier settings hierarchy** (Appearance & Wallpaper → Glassmorphism → Desktop Widgets → Language & Data).
 - **Airy Frosted-Glass Design**: Powered by native `backdrop-filter`, `color-scheme: light dark`, `light-dark()`, and `color-mix(in oklab, ...)`, with a synchronous boot script to prevent light/dark flash (FOUC).
-- **6 Built-In Animated Presets**: Pure CSS multi-layer gradients and gently drifting ambient orbs — instant cold start with no external image fetches.
+- **6 Built-In Animated Presets & Breeze Motion**: Pure CSS multi-layer gradients, drifting ambient orbs, and an ambient breeze layer — plus gentle Ken Burns breathing for custom wallpapers, controllable anytime via the Customize drawer or Toolbar Popup and respectful of `prefers-reduced-motion` and `forced-colors`.
 - **Custom Local Wallpaper**: Pick any local image; AirWall compresses it client-side via `<canvas>` (up to 1920×1080 WebP/JPEG) and saves it strictly inside `chrome.storage.local`.
 - **Live Glassmorphism Sliders**: Tune **Backdrop Blur (4–40px)**, **Glass Opacity (25–90%)**, and **Background Dim (0–60%)** with instant live preview.
 - **Focused Productivity Widgets**:
   - **Tabular Clock & Greeting**: Toggle 12/24-hour format, seconds, and localized greetings.
   - **IME-Safe Search Bar**: Switch between Google, Bing, DuckDuckGo, Baidu, and GitHub, navigate directly to typed URLs, and compose CJK text safely without premature Enter submission.
-  - **Editable Shortcuts Dock**: Add, edit, or remove quick links with strict `http:` / `https:` URL validation.
+  - **Compact 8-Column Shortcuts Dock**: Symmetrically centered up to 8 cards per row; supports **live dynamic website favicons** (with 12-hour TTL revalidation, monogram fallback, and manual **Refresh Icons**), **smooth FLIP drag-and-drop & `Alt + Arrow` keyboard reordering**, and an on-demand `+ Add` pill that stays hidden at rest to keep the desktop pure.
   - **Today's Focus**: Lightweight single-line daily goal note with debounced auto-save.
 - **Instant Cross-Surface Sync**: Changes made in the toolbar popup immediately sync to all open New Tab pages via `chrome.storage.onChanged`.
-- **Accessible Motion & Contrast**: Dedicated top-bar button to pause/resume ambient breeze motion at any time, plus support for `prefers-reduced-motion` and `forced-colors`.
 
 ---
 
@@ -111,9 +111,11 @@
 | :--- | :--- |
 | `/` | Focus the search bar from anywhere on an idle New Tab page |
 | `Enter` | Submit search or open a typed URL directly (IME composition safe) |
-| `Esc` / Backdrop click | Dismiss the AirWall Studio drawer or Shortcut modal |
+| Drag / `Alt + Arrow` | Reorder shortcut cards smoothly (`Esc` cancels mid-drag) |
+| Hover dock / Customize | Reveal the on-demand `+ Add` shortcut pill without cluttering the desktop |
 | Hover shortcut → `⋯` | Edit or delete an existing shortcut tile |
-| Export / Import / Reset | Back up or restore your configuration as `airwall-config.json` |
+| `Esc` / Backdrop click | Dismiss the AirWall Studio drawer or Shortcut modal |
+| Refresh Icons / Export / Reset | Re-fetch shortcut favicons or back up/restore `airwall-config.json` |
 
 ---
 
@@ -137,15 +139,17 @@ AirWall/
 │   ├── theme-boot.js             # Synchronous pre-paint color-scheme loader
 │   ├── tokens.css                # light-dark() & glassmorphism design tokens
 │   ├── i18n.js                   # Bilingual EN / zh-CN translation dictionary
+│   ├── favicon.js                # Dynamic favicon resolution & 12h TTL cache
 │   └── presets.js                # Presets, storage sync, and URL sanitization
 ├── newtab/
 │   ├── newtab.html               # New Tab markup, drawer & shortcut modal
 │   ├── newtab.css                # Ambient orbs, frosted cards & drawer motion
-│   └── newtab.js                 # Clock, IME-safe search, shortcuts & settings
+│   └── newtab.js                 # Clock, IME-safe search, DnD shortcuts & settings
 ├── popup/
 │   ├── popup.html                # Toolbar popup markup
 │   ├── popup.css                 # Compact frosted popup styles
 │   └── popup.js                  # Quick theme, preset, language & widget toggles
+├── site/                         # Official bilingual website (airwall.solleam.com)
 └── docs/
     └── images/                   # Localized EN & ZH screenshots for README
 ```
