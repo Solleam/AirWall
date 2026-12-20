@@ -8,6 +8,10 @@
   <h1>AirWall</h1>
   <p><strong>面向全球用户的轻盈通透玻璃拟态 Chrome 新标签页与动态壁纸主题</strong></p>
   <p>
+    <a href="https://airwall.solleam.com/"><b>官方网站 (airwall.solleam.com)</b></a> ·
+    <a href="https://airwall.solleam.com/en/"><b>English Site (airwall.solleam.com/en/)</b></a>
+  </p>
+  <p>
     <img src="https://img.shields.io/badge/Manifest-V3-0369a1?style=flat-square" alt="Manifest V3">
     <img src="https://img.shields.io/badge/Stack-Vanilla%20HTML%2FCSS%2FJS-047857?style=flat-square" alt="Vanilla Web">
     <img src="https://img.shields.io/badge/%E5%8F%8C%E8%AF%AD%E6%94%AF%E6%8C%81-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-be185d?style=flat-square" alt="双语支持">

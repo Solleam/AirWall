@@ -8,6 +8,10 @@
   <h1>AirWall</h1>
   <p><strong>An airy frosted-glass Chrome New Tab &amp; dynamic wallpaper theme built for global users</strong></p>
   <p>
+    <a href="https://airwall.solleam.com/en/"><b>Official Website (airwall.solleam.com/en/)</b></a> ·
+    <a href="https://airwall.solleam.com/"><b>中文官网 (airwall.solleam.com)</b></a>
+  </p>
+  <p>
     <img src="https://img.shields.io/badge/Manifest-V3-0369a1?style=flat-square" alt="Manifest V3">
     <img src="https://img.shields.io/badge/Stack-Vanilla%20HTML%2FCSS%2FJS-047857?style=flat-square" alt="Vanilla Web">
     <img src="https://img.shields.io/badge/i18n-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-be185d?style=flat-square" alt="Bilingual EN & ZH">

@@ -1,8 +1,6 @@
 (() => {
   try {
-    const saved = localStorage.getItem('airwall-site-lang');
-    const prefersZh = (navigator.language || '').toLowerCase().startsWith('zh');
-    if (saved === 'en' || (!saved && !prefersZh)) {
+    if (localStorage.getItem('airwall-site-lang') === 'en') {
       location.replace(`en/${location.hash}`);
     }
   } catch {
