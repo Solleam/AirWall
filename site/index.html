@@ -4,25 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <script src="lang-redirect.js?v=20261215"></script>
-  <title>AirWall · 轻盈通透的玻璃拟态 Chrome 新标签页</title>
-  <meta name="description" content="基于 Chrome Manifest V3 的开源新标签页壁纸与主题扩展。空气感玻璃拟态、浅深色自适应、6 套动态渐变壁纸、本地壁纸压缩上传、中英双语切换与零隐私追踪。">
+  <title>AirWall - 极简毛玻璃 Chrome 新标签页插件 | 开源动态壁纸与起始页扩展</title>
+  <meta name="description" content="AirWall 是一款开源免费的 Chrome Manifest V3 新标签页扩展与极简起始页插件，采用空气感毛玻璃（玻璃拟态）设计与 6 套动态渐变壁纸，支持浅深色无闪屏自适应、本地壁纸压缩上传、8 列书签拖拽排序与 100% 离线隐私保护。">
+  <meta name="keywords" content="AirWall,Chrome新标签页,Chrome新标签页插件,Chrome主题扩展,极简起始页,毛玻璃新标签页,玻璃拟态,动态壁纸扩展,无广告新标签页,Manifest V3">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="author" content="Solleam">
   <link rel="canonical" href="https://airwall.solleam.com/">
   <link rel="alternate" hreflang="zh-CN" href="https://airwall.solleam.com/">
   <link rel="alternate" hreflang="en" href="https://airwall.solleam.com/en/">
   <link rel="alternate" hreflang="x-default" href="https://airwall.solleam.com/en/">
+  <link rel="preload" as="image" href="img/preview-light.webp?v=20261221" type="image/webp" fetchpriority="high">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AirWall">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:url" content="https://airwall.solleam.com/">
-  <meta property="og:title" content="AirWall · 轻盈通透的玻璃拟态 Chrome 新标签页">
-  <meta property="og:description" content="把新标签页交还给光影与专注，全程 100% 本地离线运行。">
+  <meta property="og:title" content="AirWall - 极简毛玻璃 Chrome 新标签页插件 | 开源动态壁纸与起始页扩展">
+  <meta property="og:description" content="无广告、无资讯流、100% 本地隐私的开源 Chrome 新标签页扩展：6 套空气感动态壁纸、毛玻璃实时调参、8 列书签拖拽排序与中英双语切换。">
   <meta property="og:image" content="https://airwall.solleam.com/img/preview-light.png?v=20261215">
+  <meta property="og:image:alt" content="AirWall Chrome 新标签页扩展浅色模式界面预览">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="AirWall · 轻盈通透的玻璃拟态 Chrome 新标签页">
-  <meta name="twitter:description" content="把新标签页交还给光影与专注，全程 100% 本地离线运行。">
+  <meta name="twitter:title" content="AirWall - 极简毛玻璃 Chrome 新标签页插件 | 开源动态壁纸扩展">
+  <meta name="twitter:description" content="无广告、无资讯流、100% 本地隐私的开源 Chrome 新标签页扩展，支持浅深色自适应与本地自定义壁纸。">
   <meta name="twitter:image" content="https://airwall.solleam.com/img/preview-light.png?v=20261215">
   <meta name="theme-color" content="#050811">
   <link rel="icon" href="favicon.png" type="image/png">
@@ -30,24 +33,119 @@
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "AirWall",
-      "operatingSystem": "Chrome",
-      "applicationCategory": "BrowserApplication",
-      "description": "基于 Chrome Manifest V3 的开源玻璃拟态新标签页与动态壁纸主题扩展，支持浅深色自适应、6 套动态渐变壁纸、本地壁纸压缩存储与中英双语切换。",
-      "url": "https://airwall.solleam.com/",
-      "image": "https://airwall.solleam.com/img/preview-light.png?v=20261215",
-      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
-      "author": {
-        "@type": "Person",
-        "name": "Solleam",
-        "url": "https://github.com/Solleam"
-      },
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      }
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://airwall.solleam.com/#website",
+          "name": "AirWall",
+          "url": "https://airwall.solleam.com/",
+          "inLanguage": "zh-CN"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://airwall.solleam.com/#webpage",
+          "url": "https://airwall.solleam.com/",
+          "name": "AirWall - 极简毛玻璃 Chrome 新标签页插件 | 开源动态壁纸与起始页扩展",
+          "description": "AirWall 是一款开源免费的 Chrome Manifest V3 新标签页扩展与极简起始页插件，支持空气感毛玻璃美学、动态壁纸、浅深色无闪屏自适应与本地隐私存储。",
+          "isPartOf": { "@id": "https://airwall.solleam.com/#website" },
+          "primaryImageOfPage": "https://airwall.solleam.com/img/preview-light.png",
+          "datePublished": "2026-12-13",
+          "dateModified": "2026-12-21",
+          "inLanguage": "zh-CN"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://airwall.solleam.com/#app",
+          "name": "AirWall",
+          "alternateName": "AirWall Chrome 新标签页扩展",
+          "softwareVersion": "1.0.0",
+          "operatingSystem": "Windows, macOS, Linux, ChromeOS",
+          "browserRequirements": "Google Chrome, Microsoft Edge, Brave, Arc (Manifest V3)",
+          "applicationCategory": "BrowserApplication",
+          "description": "基于 Chrome Manifest V3 的开源玻璃拟态新标签页与动态壁纸扩展，支持浅深色自适应、6 套动态渐变壁纸、本地壁纸压缩存储、8 列快捷书签拖拽排序与中英双语切换。",
+          "url": "https://airwall.solleam.com/",
+          "downloadUrl": "https://github.com/Solleam/AirWall",
+          "screenshot": [
+            "https://airwall.solleam.com/img/preview-light.png",
+            "https://airwall.solleam.com/img/preview-dark.png",
+            "https://airwall.solleam.com/img/preview-dark-drawer.png"
+          ],
+          "image": "https://airwall.solleam.com/img/preview-light.png",
+          "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+          "author": {
+            "@type": "Person",
+            "name": "Solleam",
+            "url": "https://github.com/Solleam"
+          },
+          "featureList": [
+            "空气感毛玻璃（玻璃拟态）界面与模糊度/通透度实时调节",
+            "6 套内置纯 CSS 动态渐变与微风呼吸壁纸主题",
+            "跟随系统浅深色自动适配且无白屏闪烁",
+            "8 列居中快捷书签坞、动态网站 Favicon 与拖拽排序",
+            "本地壁纸 Canvas 压缩上传与 JSON 配置导入导出",
+            "English / 简体中文双语支持与零隐私追踪"
+          ],
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://airwall.solleam.com/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "自定义上传的壁纸会上传到服务器吗？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "不会。所有本地壁纸都会先在浏览器端通过 Canvas 自动压缩，再直接存入 chrome.storage.local 本地存储，全程不向任何外部服务器发送图片或个人数据。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "支持哪些桌面浏览器？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "支持所有基于 Chromium 且兼容 Manifest V3 的桌面浏览器，包括 Google Chrome、Microsoft Edge、Brave 与 Arc。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "AirWall 与其他 Chrome 新标签页扩展有什么区别？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "AirWall 坚持无广告、无新闻流、免账号登录与 GPL-3.0 开源；内置纯 CSS 动态渐变壁纸实现秒开体验，且只申请 storage 与 favicon 两项最小权限。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "如何关闭背景光斑与微风动态壁纸？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "打开右上角「主题定制」→「外观与壁纸」（或工具栏 AirWall 弹窗）关闭「动态空气微风背景」即可立刻静止；若操作系统开启了减弱动态效果（prefers-reduced-motion），也会自动暂停。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "快捷书签支持拖拽排序和自动获取网站图标吗？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "支持。书签卡片采用最多 8 列的居中排布，支持鼠标拖拽与 Alt+方向键快速换位，并动态拉取网站真实 Favicon 图标；「添加快捷」按钮平时自动隐藏，悬停书签区或进入主题定制即可添加。"
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "更换电脑后如何迁移快捷方式和主题参数？",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "在「主题定制」抽屉底部点击「导出配置」下载 airwall-config.json，在新设备导入即可完整恢复。"
+              }
+            }
+          ]
+        }
+      ]
     }
   </script>
 </head>
@@ -80,10 +178,10 @@
   <main>
     <section class="aw-hero" id="top">
       <div class="aw-container">
-        <span class="aw-tag">Chrome Manifest V3 · 开源免费 · 100% 本地</span>
-        <h1>给浏览器一块会呼吸的玻璃桌面</h1>
+        <span class="aw-tag">Chrome Manifest V3 · 开源免费 · 100% 本地隐私</span>
+        <h1>极简毛玻璃 Chrome 新标签页与动态壁纸插件</h1>
         <p class="aw-hero-sub">
-          <strong>没有资讯流、没有广告、没有外部追踪</strong>。AirWall 以轻盈玻璃拟态与空气感动态壁纸重塑每一次打开新标签页的瞬间。
+          <strong>无新闻流、无广告、零后台追踪</strong>的开源 Chrome 起始页扩展。AirWall 将空气感玻璃拟态、6 套动态渐变壁纸与极简书签坞融为一体，让每次新建标签页都轻盈专注。
         </p>
 
         <div class="aw-hero-btns">
@@ -112,19 +210,27 @@
               aria-valuemax="100"
               aria-valuenow="54"
             >
-              <img
-                src="img/preview-dark.png?v=20261215"
-                alt="AirWall 深色模式（极光轻纱）新标签页预览"
-                width="2560"
-                height="1600"
-              >
-              <div class="aw-split-overlay">
+              <picture>
+                <source srcset="img/preview-dark.webp?v=20261221" type="image/webp">
                 <img
-                  src="img/preview-light.png?v=20261215"
-                  alt="AirWall 浅色模式（晴空微风）新标签页预览"
+                  src="img/preview-dark.png?v=20261215"
+                  alt="AirWall Chrome 新标签页扩展深色模式（极光轻纱）界面预览，展示护眼暗色动态渐变与玻璃书签卡片"
                   width="2560"
                   height="1600"
+                  decoding="async"
                 >
+              </picture>
+              <div class="aw-split-overlay">
+                <picture>
+                  <source srcset="img/preview-light.webp?v=20261221" type="image/webp">
+                  <img
+                    src="img/preview-light.png?v=20261215"
+                    alt="AirWall Chrome 新标签页扩展浅色模式（晴空微风）界面预览，展示时钟、聚合搜索栏与 8 列居中书签"
+                    width="2560"
+                    height="1600"
+                    fetchpriority="high"
+                  >
+                </picture>
               </div>
               <div class="aw-split-rule" id="split-rule" aria-hidden="true">
                 <span class="aw-split-handle">
@@ -157,8 +263,8 @@
       <div class="aw-container">
         <div class="aw-section-head" data-reveal>
           <span class="aw-tag">实时质感调节</span>
-          <h2>6 套空气感壁纸，加上你自己的玻璃手感</h2>
-          <p>纯 CSS 渐变与柔光光斑渲染，无需联网加载大图；在这里直接试调模糊度与玻璃通透度。</p>
+          <h2>6 套空气感动态壁纸，自由精调毛玻璃模糊与通透度</h2>
+          <p>纯 CSS 多层渐变与柔光光斑驱动，无需联网加载大图，开屏秒开；在这里直接试调模糊度与玻璃通透度。</p>
         </div>
 
         <div class="aw-studio" data-reveal>
@@ -226,35 +332,43 @@
       <div class="aw-container">
         <div class="aw-showcase-row" data-reveal>
           <div class="aw-media-card">
-            <img
-              src="img/preview-dark-drawer.png?v=20261215"
-              alt="AirWall 右侧滑出主题定制面板，支持中英双语、外观模式与玻璃参数实时调整"
-              loading="lazy"
-              width="2560"
-              height="1600"
-            >
+            <picture>
+              <source srcset="img/preview-dark-drawer.webp?v=20261221" type="image/webp">
+              <img
+                src="img/preview-dark-drawer.png?v=20261215"
+                alt="AirWall Chrome 新标签页右侧四层有序主题定制抽屉，支持浅深色切换、动态微风与模糊度滑块"
+                loading="lazy"
+                decoding="async"
+                width="2560"
+                height="1600"
+              >
+            </picture>
           </div>
           <div class="aw-copy">
             <span class="aw-tag">克制桌面 · 有序设置</span>
-            <h3>极简单一入口，四层有序定制体验</h3>
-            <p>桌面仅保留右上角一颗「主题定制」按钮，其余选项依使用频率梳理为「外观与壁纸 → 玻璃质感 → 桌面组件 → 语言与维护」四层结构。</p>
-            <p>支持无闪屏浅深色切换、6 套内置渐变，以及本地照片经浏览器端 Canvas 压缩后离线存储与柔和呼吸动效。</p>
+            <h3>极简浏览器起始页：单一入口与四层有序主题定制</h3>
+            <p>桌面仅保留右上角一颗「主题定制」按钮，其余选项按 iPhone 式交互层级梳理为「外观与壁纸 → 玻璃质感 → 桌面组件 → 语言与维护」四层结构。</p>
+            <p>支持无白屏闪烁的浅深色自适应、6 套内置渐变，以及本地照片经浏览器端 Canvas 压缩后离线存储与柔和呼吸动效。</p>
           </div>
         </div>
 
         <div class="aw-showcase-row aw-showcase-row--reverse" data-reveal>
           <div class="aw-media-card aw-media-card--popup">
-            <img
-              src="img/preview-popup.png?v=20261215"
-              alt="AirWall Chrome 工具栏控制弹窗"
-              loading="lazy"
-              width="712"
-              height="1040"
-            >
+            <picture>
+              <source srcset="img/preview-popup.webp?v=20261221" type="image/webp">
+              <img
+                src="img/preview-popup.png?v=20261215"
+                alt="AirWall Chrome 工具栏 Popup 快捷控制弹窗，支持语言切换与主题预设"
+                loading="lazy"
+                decoding="async"
+                width="712"
+                height="1040"
+              >
+            </picture>
           </div>
           <div class="aw-copy">
             <span class="aw-tag">工具栏快捷弹窗</span>
-            <h3>任意页面随手调，全部标签页即时同步</h3>
+            <h3>任意网页一键切换主题，全部标签页即时同步</h3>
             <p>无需切回新标签页，点击工具栏上的 <strong>AirWall</strong> 图标即可直接切换语言（<code>English</code> / <code>简体中文</code>）、壁纸预设、动态微风与核心组件显隐。</p>
             <p>依托 <code>chrome.storage.onChanged</code>，所有已打开的标签页同步更新。</p>
           </div>
@@ -262,19 +376,23 @@
 
         <div class="aw-showcase-row" data-reveal>
           <div class="aw-media-card">
-            <img
-              src="img/preview-en-light.png?v=20261215"
-              alt="AirWall 英文界面浅色模式新标签页"
-              loading="lazy"
-              width="2560"
-              height="1600"
-            >
+            <picture>
+              <source srcset="img/preview-en-light.webp?v=20261221" type="image/webp">
+              <img
+                src="img/preview-en-light.png?v=20261215"
+                alt="AirWall Chrome 新标签页英文界面预览，展示 8 列紧凑快捷书签与动态网站图标"
+                loading="lazy"
+                decoding="async"
+                width="2560"
+                height="1600"
+              >
+            </picture>
           </div>
           <div class="aw-copy">
             <span class="aw-tag">快捷坞 &amp; 面向全球</span>
-            <h3>8 列居中书签坞、动态图标与拖拽排序</h3>
+            <h3>8 列居中书签坞、动态网站 Favicon 与流畅拖拽排序</h3>
             <p>每行最多整齐排布 8 个紧凑玻璃书签（不足一行自动居中），平时自动隐藏「添加快捷」入口以减少干扰；支持动态拉取网站真实 Favicon 图标，以及丝滑拖拽和 <code>Alt + 方向键</code> 排序。</p>
-            <p>集成原生中英双语切换与按 <code>/</code> 快速聚焦搜索框，并内置 <code>isComposing</code> 保护，中文输入法选词回车绝不误提交。</p>
+            <p>集成原生中英双语切换与按 <code>/</code> 快速聚焦聚合搜索栏，并内置 <code>isComposing</code> 保护，中文输入法选词回车绝不误提交。</p>
           </div>
         </div>
       </div>
@@ -284,8 +402,8 @@
       <div class="aw-container">
         <div class="aw-section-head" data-reveal>
           <span class="aw-tag">极简工程原则</span>
-          <h2>原生构建，只申请真正必需的权限</h2>
-          <p>没有第三方依赖包，没有遥测脚本，你的所有个性化数据都只存在本地浏览器中。</p>
+          <h2>原生 Manifest V3 构建，无广告、零遥测、只申请必要权限</h2>
+          <p>没有第三方依赖包，没有商业追踪脚本，你的桌面配置与书签数据全部保存在本地浏览器中。</p>
         </div>
 
         <div class="aw-bento" data-reveal>
@@ -330,8 +448,8 @@
       <div class="aw-container">
         <div class="aw-section-head" data-reveal>
           <span class="aw-tag">快速上手</span>
-          <h2>一分钟安装到 Chrome</h2>
-          <p>开放源码，下载后即可通过开发者模式直接加载运行。</p>
+          <h2>一分钟安装 AirWall Chrome 新标签页扩展</h2>
+          <p>完全开源免费，克隆仓库即可在 Chrome、Microsoft Edge、Brave、Arc 的开发者模式中直接加载。</p>
         </div>
 
         <div class="aw-install-card" data-reveal>
@@ -377,15 +495,23 @@
         <div class="aw-faq" data-reveal>
           <details>
             <summary>自定义上传的壁纸会上传到服务器吗？</summary>
-            <p>不会。图片在本地通过浏览器 Canvas 压缩后直接存入 <code>chrome.storage.local</code>，不会发送任何网络请求。</p>
+            <p>不会。所有本地壁纸都会先在浏览器端通过 Canvas 自动压缩，再直接存入 <code>chrome.storage.local</code> 本地存储，全程不向任何外部服务器发送图片或个人数据。</p>
           </details>
           <details>
-            <summary>支持哪些浏览器？</summary>
-            <p>支持所有基于 Chromium 的桌面浏览器（Google Chrome、Microsoft Edge、Brave、Arc 等），需支持 Manifest V3。</p>
+            <summary>支持哪些桌面浏览器？</summary>
+            <p>支持所有基于 Chromium 且兼容 Manifest V3 的桌面浏览器，包括 Google Chrome、Microsoft Edge、Brave 与 Arc。</p>
           </details>
           <details>
-            <summary>如何关闭背景光斑与微风动画？</summary>
+            <summary>AirWall 与其他 Chrome 新标签页扩展有什么区别？</summary>
+            <p>AirWall 坚持无广告、无新闻流、免账号登录与 GPL-3.0 开源；内置纯 CSS 动态渐变壁纸实现秒开体验，且只申请 <code>storage</code> 与 <code>favicon</code> 两项最小权限。</p>
+          </details>
+          <details>
+            <summary>如何关闭背景光斑与微风动态壁纸？</summary>
             <p>打开右上角「主题定制」→「外观与壁纸」（或工具栏 AirWall 弹窗）关闭「动态空气微风背景」即可立刻静止；若操作系统开启了减弱动态效果（<code>prefers-reduced-motion</code>），也会自动暂停。</p>
+          </details>
+          <details>
+            <summary>快捷书签支持拖拽排序和自动获取网站图标吗？</summary>
+            <p>支持。书签卡片采用最多 8 列的居中排布，支持鼠标拖拽与 <code>Alt + 方向键</code> 快速换位，并动态拉取网站真实 Favicon 图标；「添加快捷」按钮平时自动隐藏，悬停书签区或进入主题定制即可添加。</p>
           </details>
           <details>
             <summary>更换电脑后如何迁移快捷方式和主题参数？</summary>

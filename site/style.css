@@ -50,6 +50,10 @@
     height: auto;
   }
 
+  picture {
+    display: contents;
+  }
+
   a {
     color: var(--aw-sky);
     text-decoration: none;

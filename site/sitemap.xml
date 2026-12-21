@@ -1,12 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://airwall.solleam.com/</loc>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://airwall.solleam.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://airwall.solleam.com/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://airwall.solleam.com/en/"/>
-    <lastmod>2026-12-20</lastmod>
+    <image:image>
+      <image:loc>https://airwall.solleam.com/img/preview-light.png</image:loc>
+      <image:title>AirWall Chrome 新标签页扩展浅色模式（晴空微风）</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://airwall.solleam.com/img/preview-dark.png</image:loc>
+      <image:title>AirWall Chrome 新标签页扩展深色模式（极光轻纱）</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://airwall.solleam.com/img/preview-dark-drawer.png</image:loc>
+      <image:title>AirWall 四层有序主题定制抽屉面板</image:title>
+    </image:image>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -15,7 +28,19 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://airwall.solleam.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://airwall.solleam.com/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://airwall.solleam.com/en/"/>
-    <lastmod>2026-12-20</lastmod>
+    <image:image>
+      <image:loc>https://airwall.solleam.com/img/preview-en-light.png</image:loc>
+      <image:title>AirWall Minimalist Frosted-Glass Chrome New Tab Light Mode</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://airwall.solleam.com/img/preview-en-dark.png</image:loc>
+      <image:title>AirWall Minimalist Frosted-Glass Chrome New Tab Dark Mode</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://airwall.solleam.com/img/preview-en-dark-drawer.png</image:loc>
+      <image:title>AirWall Studio 4-Tier Customization Drawer</image:title>
+    </image:image>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>

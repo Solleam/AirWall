@@ -3,25 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>AirWall · Airy Frosted-Glass New Tab for Chrome</title>
-  <meta name="description" content="An open-source Chrome Manifest V3 New Tab & wallpaper extension featuring frosted-glass aesthetics, zero-flash adaptive themes, 6 animated presets, and 100% local privacy.">
+  <title>AirWall — Minimalist Frosted-Glass Chrome New Tab &amp; Live Wallpaper Extension</title>
+  <meta name="description" content="AirWall is a free, open-source Chrome Manifest V3 New Tab &amp; live wallpaper extension featuring frosted-glass aesthetics, zero-flash light/dark mode, 6 animated CSS gradient presets, drag-and-drop bookmark dock, and 100% local privacy.">
+  <meta name="keywords" content="AirWall,Chrome New Tab extension,minimalist New Tab,frosted glass New Tab,glassmorphism start page,animated wallpaper Chrome,ad-free New Tab,open source Chrome extension,Manifest V3">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="author" content="Solleam">
   <link rel="canonical" href="https://airwall.solleam.com/en/">
   <link rel="alternate" hreflang="zh-CN" href="https://airwall.solleam.com/">
   <link rel="alternate" hreflang="en" href="https://airwall.solleam.com/en/">
   <link rel="alternate" hreflang="x-default" href="https://airwall.solleam.com/en/">
+  <link rel="preload" as="image" href="../img/preview-en-light.webp?v=20261221" type="image/webp" fetchpriority="high">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AirWall">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:url" content="https://airwall.solleam.com/en/">
-  <meta property="og:title" content="AirWall · Airy Frosted-Glass New Tab for Chrome">
-  <meta property="og:description" content="Reclaim your New Tab with breathable gradients, frosted glass widgets, and local-only storage.">
+  <meta property="og:title" content="AirWall — Minimalist Frosted-Glass Chrome New Tab &amp; Live Wallpaper Extension">
+  <meta property="og:description" content="Ad-free, open-source Chrome start page with breathable CSS gradient wallpapers, frosted-glass widgets, drag-and-drop bookmarks, and 100% local privacy.">
   <meta property="og:image" content="https://airwall.solleam.com/img/preview-en-light.png?v=20261215">
+  <meta property="og:image:alt" content="AirWall Chrome New Tab Extension Light Mode preview">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="AirWall · Airy Frosted-Glass New Tab for Chrome">
-  <meta name="twitter:description" content="Reclaim your New Tab with breathable gradients, frosted glass widgets, and local-only storage.">
+  <meta name="twitter:title" content="AirWall — Minimalist Frosted-Glass Chrome New Tab Extension">
+  <meta name="twitter:description" content="Ad-free, open-source Chrome New Tab with frosted-glass aesthetics, 6 animated CSS presets, and 100% local storage.">
   <meta name="twitter:image" content="https://airwall.solleam.com/img/preview-en-light.png?v=20261215">
   <meta name="theme-color" content="#050811">
   <link rel="icon" href="../favicon.png" type="image/png">
@@ -29,24 +32,119 @@
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "AirWall",
-      "operatingSystem": "Chrome",
-      "applicationCategory": "BrowserApplication",
-      "description": "An open-source Chrome Manifest V3 New Tab & wallpaper extension featuring frosted-glass aesthetics, zero-flash adaptive themes, 6 animated presets, and 100% local privacy.",
-      "url": "https://airwall.solleam.com/en/",
-      "image": "https://airwall.solleam.com/img/preview-en-light.png?v=20261215",
-      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
-      "author": {
-        "@type": "Person",
-        "name": "Solleam",
-        "url": "https://github.com/Solleam"
-      },
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      }
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://airwall.solleam.com/#website",
+          "name": "AirWall",
+          "url": "https://airwall.solleam.com/",
+          "inLanguage": "en"
+        },
+        {
+          "@type": "WebPage",
+          "@id": "https://airwall.solleam.com/en/#webpage",
+          "url": "https://airwall.solleam.com/en/",
+          "name": "AirWall — Minimalist Frosted-Glass Chrome New Tab & Live Wallpaper Extension",
+          "description": "Free open-source Chrome Manifest V3 New Tab & live wallpaper extension with frosted-glass aesthetics, zero-flash adaptive light/dark modes, and 100% local privacy.",
+          "isPartOf": { "@id": "https://airwall.solleam.com/#website" },
+          "primaryImageOfPage": "https://airwall.solleam.com/img/preview-en-light.png",
+          "datePublished": "2026-12-13",
+          "dateModified": "2026-12-21",
+          "inLanguage": "en"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://airwall.solleam.com/#app",
+          "name": "AirWall",
+          "alternateName": "AirWall Chrome New Tab Extension",
+          "softwareVersion": "1.0.0",
+          "operatingSystem": "Windows, macOS, Linux, ChromeOS",
+          "browserRequirements": "Google Chrome, Microsoft Edge, Brave, Arc (Manifest V3)",
+          "applicationCategory": "BrowserApplication",
+          "description": "An open-source Chrome Manifest V3 New Tab & live wallpaper extension featuring frosted-glass aesthetics, zero-flash adaptive themes, 6 animated presets, 8-column drag-and-drop bookmarks, and 100% local privacy.",
+          "url": "https://airwall.solleam.com/en/",
+          "downloadUrl": "https://github.com/Solleam/AirWall",
+          "screenshot": [
+            "https://airwall.solleam.com/img/preview-en-light.png",
+            "https://airwall.solleam.com/img/preview-en-dark.png",
+            "https://airwall.solleam.com/img/preview-en-dark-drawer.png"
+          ],
+          "image": "https://airwall.solleam.com/img/preview-en-light.png",
+          "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+          "author": {
+            "@type": "Person",
+            "name": "Solleam",
+            "url": "https://github.com/Solleam"
+          },
+          "featureList": [
+            "Airy frosted-glass UI with live blur, opacity, and background dim controls",
+            "6 built-in animated CSS gradient and ambient breeze wallpaper presets",
+            "Zero-flash automatic Light & Dark mode switching",
+            "8-column centered bookmark dock with live website favicons and drag-and-drop reordering",
+            "Client-side Canvas-compressed local wallpaper storage and JSON backup",
+            "Bilingual English & Simplified Chinese UI with zero telemetry"
+          ],
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://airwall.solleam.com/en/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Are uploaded custom wallpapers sent to any server?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Uploaded images are compressed client-side via Canvas and stored strictly inside chrome.storage.local in your browser with zero external network uploads."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Which browsers work with AirWall?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Any modern Chromium desktop browser supporting Manifest V3, including Google Chrome, Microsoft Edge, Brave, and Arc."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What makes AirWall different from other Chrome New Tab extensions?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "AirWall is 100% ad-free, feed-free, account-free, and open source under GPL-3.0. Built with pure CSS animated gradients for instant cold starts, it requests only storage and favicon permissions."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I disable background motion to save battery?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Open Customize -> Appearance & Wallpaper (or the AirWall toolbar popup) anytime to toggle off Ambient Breeze Motion, or enable reduced motion in your OS settings."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Do bookmarks support drag-and-drop sorting and live website favicons?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Up to 8 compact frosted cards sit centered per row with smooth pointer drag-and-drop and Alt + Arrow keyboard reordering, live website favicon fetching, and an on-demand Add button hidden at rest."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do I move my shortcuts and settings to another device?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Open Customize, scroll to the bottom, and click Export to download airwall-config.json, then import it on your new browser."
+              }
+            }
+          ]
+        }
+      ]
     }
   </script>
 </head>
@@ -79,10 +177,10 @@
   <main>
     <section class="aw-hero" id="top">
       <div class="aw-container">
-        <span class="aw-tag">Chrome Manifest V3 · Open Source · 100% Local</span>
-        <h1>A calmer glass workspace for every new tab</h1>
+        <span class="aw-tag">Chrome Manifest V3 · Open Source · 100% Local Privacy</span>
+        <h1>Minimalist Frosted-Glass Chrome New Tab &amp; Live Wallpaper</h1>
         <p class="aw-hero-sub">
-          <strong>No news feeds, no ads, no telemetry</strong>. AirWall pairs breathable CSS gradients with frosted-glass productivity widgets that adapt cleanly to light and dark modes.
+          An open-source, <strong>ad-free Chrome start page with zero telemetry</strong>. AirWall pairs breathable CSS gradient wallpapers with frosted-glass widgets, drag-and-drop bookmarks, and instant light/dark themes.
         </p>
 
         <div class="aw-hero-btns">
@@ -111,19 +209,27 @@
               aria-valuemax="100"
               aria-valuenow="54"
             >
-              <img
-                src="../img/preview-en-dark.png?v=20261215"
-                alt="AirWall Dark Mode (Aurora Silk) New Tab preview"
-                width="2560"
-                height="1600"
-              >
-              <div class="aw-split-overlay">
+              <picture>
+                <source srcset="../img/preview-en-dark.webp?v=20261221" type="image/webp">
                 <img
-                  src="../img/preview-en-light.png?v=20261215"
-                  alt="AirWall Light Mode (Ether Mist) New Tab preview"
+                  src="../img/preview-en-dark.png?v=20261215"
+                  alt="AirWall Chrome New Tab Extension Dark Mode (Aurora Silk) preview with frosted glass bookmark dock"
                   width="2560"
                   height="1600"
+                  decoding="async"
                 >
+              </picture>
+              <div class="aw-split-overlay">
+                <picture>
+                  <source srcset="../img/preview-en-light.webp?v=20261221" type="image/webp">
+                  <img
+                    src="../img/preview-en-light.png?v=20261215"
+                    alt="AirWall Chrome New Tab Extension Light Mode (Ether Mist) preview with clock, search bar, and centered bookmarks"
+                    width="2560"
+                    height="1600"
+                    fetchpriority="high"
+                  >
+                </picture>
               </div>
               <div class="aw-split-rule" id="split-rule" aria-hidden="true">
                 <span class="aw-split-handle">
@@ -156,8 +262,8 @@
       <div class="aw-container">
         <div class="aw-section-head" data-reveal>
           <span class="aw-tag">Interactive Glass Studio</span>
-          <h2>6 airy presets, tuned to your exact feel</h2>
-          <p>Pure CSS gradients and ambient orbs launch instantaneously without remote image requests. Try the glass sliders below.</p>
+          <h2>6 Animated CSS Wallpapers with Live Glassmorphism Sliders</h2>
+          <p>Pure CSS gradients and ambient orbs launch instantaneously without remote image requests. Test blur and opacity right below.</p>
         </div>
 
         <div class="aw-studio" data-reveal>
@@ -225,17 +331,21 @@
       <div class="aw-container">
         <div class="aw-showcase-row" data-reveal>
           <div class="aw-media-card">
-            <img
-              src="../img/preview-en-dark-drawer.png?v=20261215"
-              alt="AirWall Studio slide-over drawer with language, appearance, presets, and glass sliders"
-              loading="lazy"
-              width="2560"
-              height="1600"
-            >
+            <picture>
+              <source srcset="../img/preview-en-dark-drawer.webp?v=20261221" type="image/webp">
+              <img
+                src="../img/preview-en-dark-drawer.png?v=20261215"
+                alt="AirWall Studio 4-tier slide-over drawer for Chrome New Tab appearance, live motion, and glass sliders"
+                loading="lazy"
+                decoding="async"
+                width="2560"
+                height="1600"
+              >
+            </picture>
           </div>
           <div class="aw-copy">
             <span class="aw-tag">Calm Chrome · Ordered Studio</span>
-            <h3>One top-right pill, four thoughtful tiers</h3>
+            <h3>Clean Chrome Start Page: One Pill &amp; 4 Thoughtful Tiers</h3>
             <p>The desktop stays uncluttered with a single frosted <strong>Customize</strong> button, while settings follow an iOS-inspired 4-tier hierarchy: Appearance &amp; Wallpaper → Glassmorphism → Desktop Widgets → Language &amp; Data.</p>
             <p>Zero-flash <code>color-scheme</code> loading, 6 animated CSS presets, and client-side Canvas-compressed local wallpapers with optional gentle breathing motion.</p>
           </div>
@@ -243,17 +353,21 @@
 
         <div class="aw-showcase-row aw-showcase-row--reverse" data-reveal>
           <div class="aw-media-card aw-media-card--popup">
-            <img
-              src="../img/preview-en-popup.png?v=20261215"
-              alt="AirWall Chrome toolbar popup control panel"
-              loading="lazy"
-              width="712"
-              height="1040"
-            >
+            <picture>
+              <source srcset="../img/preview-en-popup.webp?v=20261221" type="image/webp">
+              <img
+                src="../img/preview-en-popup.png?v=20261215"
+                alt="AirWall Chrome extension toolbar popup panel for instant theme and language switching"
+                loading="lazy"
+                decoding="async"
+                width="712"
+                height="1040"
+              >
+            </picture>
           </div>
           <div class="aw-copy">
             <span class="aw-tag">Toolbar Popup</span>
-            <h3>One-click controls synced across every open tab</h3>
+            <h3>One-Click Theme Controls Synced Across Every Open Tab</h3>
             <p>Click the <strong>AirWall</strong> toolbar icon from any webpage to switch languages (<code>English</code> / <code>简体中文</code>), presets, light/dark modes, ambient breeze motion, or widget visibility.</p>
             <p>Every open New Tab page updates instantly via <code>chrome.storage.onChanged</code>.</p>
           </div>
@@ -261,17 +375,21 @@
 
         <div class="aw-showcase-row" data-reveal>
           <div class="aw-media-card">
-            <img
-              src="../img/preview-light.png?v=20261215"
-              alt="AirWall Simplified Chinese Light Mode preview"
-              loading="lazy"
-              width="2560"
-              height="1600"
-            >
+            <picture>
+              <source srcset="../img/preview-light.webp?v=20261221" type="image/webp">
+              <img
+                src="../img/preview-light.png?v=20261215"
+                alt="AirWall Simplified Chinese Chrome New Tab preview showing 8-column bookmark dock and search bar"
+                loading="lazy"
+                decoding="async"
+                width="2560"
+                height="1600"
+              >
+            </picture>
           </div>
           <div class="aw-copy">
             <span class="aw-tag">Smart Dock &amp; Global Ready</span>
-            <h3>8-column centered dock, live favicons &amp; drag sorting</h3>
+            <h3>8-Column Bookmark Dock, Live Favicons &amp; IME-Safe Search</h3>
             <p>Fits up to 8 compact frosted cards per row, symmetrically centered with an on-demand <code>+ Add</code> pill hidden at rest. Enjoy live website favicons, smooth FLIP drag-and-drop, and <code>Alt + Arrow</code> keyboard reordering.</p>
             <p>Native bilingual EN / 简体中文 switching pairs with <code>/</code> quick search focus and built-in <code>isComposing</code> protection for CJK IME input.</p>
           </div>
@@ -283,8 +401,8 @@
       <div class="aw-container">
         <div class="aw-section-head" data-reveal>
           <span class="aw-tag">Minimal Footprint</span>
-          <h2>Built natively with zero unnecessary permissions</h2>
-          <p>No bloated frameworks, no remote analytics, and no hidden network traffic — your data stays yours.</p>
+          <h2>Pure Manifest V3 Extension: Ad-Free, Zero Telemetry, Minimal Permissions</h2>
+          <p>No bloated frameworks, no remote analytics, and no hidden network traffic — your start page data stays local.</p>
         </div>
 
         <div class="aw-bento" data-reveal>
@@ -329,8 +447,8 @@
       <div class="aw-container">
         <div class="aw-section-head" data-reveal>
           <span class="aw-tag">Get Started</span>
-          <h2>Ready in Chrome in under a minute</h2>
-          <p>Clone the repository and load it directly with Developer Mode.</p>
+          <h2>Install AirWall New Tab in Chrome, Edge, Brave &amp; Arc</h2>
+          <p>Free and open source — clone the repository and load it directly in Developer Mode in under a minute.</p>
         </div>
 
         <div class="aw-install-card" data-reveal>
@@ -376,15 +494,23 @@
         <div class="aw-faq" data-reveal>
           <details>
             <summary>Are uploaded custom wallpapers sent to any server?</summary>
-            <p>No. Images are compressed locally via Canvas and stored inside <code>chrome.storage.local</code> in your browser.</p>
+            <p>No. Uploaded images are compressed client-side via Canvas and stored strictly inside <code>chrome.storage.local</code> in your browser with zero external network uploads.</p>
           </details>
           <details>
             <summary>Which browsers work with AirWall?</summary>
             <p>Any modern Chromium desktop browser supporting Manifest V3, including Google Chrome, Microsoft Edge, Brave, and Arc.</p>
           </details>
           <details>
+            <summary>What makes AirWall different from other Chrome New Tab extensions?</summary>
+            <p>AirWall is 100% ad-free, feed-free, account-free, and open source under GPL-3.0. Built with pure CSS animated gradients for instant cold starts, it requests only <code>storage</code> and <code>favicon</code> permissions.</p>
+          </details>
+          <details>
             <summary>Can I disable background motion to save battery?</summary>
             <p>Yes. Open <b>Customize</b> → <b>Appearance &amp; Wallpaper</b> (or the AirWall toolbar popup) anytime to toggle off Ambient Breeze Motion, or enable reduced motion in your OS settings.</p>
+          </details>
+          <details>
+            <summary>Do bookmarks support drag-and-drop sorting and live website favicons?</summary>
+            <p>Yes. Up to 8 compact frosted cards sit centered per row with smooth pointer drag-and-drop and <code>Alt + Arrow</code> keyboard reordering, live website favicon fetching, and an on-demand <code>+ Add</code> button hidden at rest.</p>
           </details>
           <details>
             <summary>How do I move my shortcuts and settings to another device?</summary>
