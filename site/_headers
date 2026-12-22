@@ -1,7 +1,9 @@
 /img/*
   Cache-Control: public, max-age=3600, must-revalidate
-/favicon.png
-  Cache-Control: public, max-age=604800
+/favicon.*
+  Cache-Control: public, max-age=3600, must-revalidate
+/apple-touch-icon.png
+  Cache-Control: public, max-age=3600, must-revalidate
 /*
   Cache-Control: public, max-age=0, must-revalidate
   X-Content-Type-Options: nosniff

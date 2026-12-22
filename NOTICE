@@ -23,7 +23,11 @@ The name "AirWall" and the official icon/logo artwork:
   - icons/icon-48.png
   - icons/icon-128.png
   - site/favicon.png
+  - site/favicon.svg
+  - site/favicon.ico
+  - site/apple-touch-icon.png
   - site/img/logo.png
+  - site/img/default-og.jpg
 are Copyright (c) 2026 Solleam. All rights reserved.
 
 In accordance with Section 7(e) of the GNU General Public License v3.0,
@@ -46,7 +50,7 @@ distinct name and icon set.
      `https://github.com/Solleam/AirWall`。
 
 2. 名称与图标版权保留（依据 GPL-3.0 第 7(e) 条）：
-   “AirWall” 扩展名称及官方图标文件（`icons/icon-*.png`、`site/favicon.png`、
-   `site/img/logo.png`）归原始开发者 **Solleam** 所有，保留所有权利。未经
+   “AirWall” 扩展名称及官方图标文件（`icons/icon-*.png`、`site/favicon.*`、
+   `site/apple-touch-icon.png`、`site/img/logo.png`、`site/img/default-og.jpg`）归原始开发者 **Solleam** 所有，保留所有权利。未经
    原作者书面授权，任何分支或衍生项目不得直接沿用“AirWall”名称或上述官方图标
    对外发布，请替换为独立的新名称与新图标。
