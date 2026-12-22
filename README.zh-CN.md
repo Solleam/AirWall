@@ -15,7 +15,7 @@
     <img src="https://img.shields.io/badge/Manifest-V3-0369a1?style=flat-square" alt="Manifest V3">
     <img src="https://img.shields.io/badge/Stack-Vanilla%20HTML%2FCSS%2FJS-047857?style=flat-square" alt="Vanilla Web">
     <img src="https://img.shields.io/badge/%E5%8F%8C%E8%AF%AD%E6%94%AF%E6%8C%81-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-be185d?style=flat-square" alt="双语支持">
-    <img src="https://img.shields.io/badge/Permissions-storage%20%7C%20favicon%20%7C%20topSites-4338ca?style=flat-square" alt="最小权限">
+    <img src="https://img.shields.io/badge/Permissions-storage%20%26%20favicon-4338ca?style=flat-square" alt="最小权限">
     <img src="https://img.shields.io/badge/License-GPL--3.0-0f766e?style=flat-square" alt="GPL-3.0 协议">
     <img src="https://img.shields.io/badge/Privacy-100%25%20Local-0f172a?style=flat-square" alt="本地隐私">
   </p>
@@ -74,7 +74,7 @@
 - **高效新标签页组件**：
   - **等宽数字时钟与问候语**：支持 12/24 小时制切换、可选秒数显示、根据语言与时段展示本地化日期和问候。
   - **聚合搜索栏**：内置 Google、Bing、DuckDuckGo、百度、GitHub 切换；支持输入域名/URL 直接跳转；**兼容中文输入法（IME）组合输入**，拼音选词回车不会误提交。
-  - **8 列居中快捷导航坞**：每行最多整齐排布 8 个紧凑玻璃书签（不足一行自动居中），**首次安装自动导入浏览器常访问快捷站点**（并支持在设置中按需一键导入书签栏）、支持**动态获取网站真实 Favicon 图标**（12 小时缓存自动复检、失败优雅回退首字母徽章、支持手动刷新图标）、**丝滑 FLIP 拖拽排序与 `Alt + 方向键` 键盘换位**；「添加快捷」入口平时自动隐藏不占桌面空间，悬停/聚焦或进入「主题定制」即可随时添加。
+  - **8 列居中快捷导航坞**：每行最多整齐排布 8 个紧凑玻璃书签（不足一行自动居中），支持**动态获取网站真实 Favicon 图标**（12 小时缓存自动复检、失败优雅回退首字母徽章、支持手动刷新图标）、**丝滑 FLIP 拖拽排序与 `Alt + 方向键` 键盘换位**；「添加快捷」入口平时自动隐藏不占桌面空间，悬停/聚焦或进入「主题定制」即可随时添加。
   - **今日聚焦便签**：轻量单行专注备忘，输入后自动防抖保存。
 - **工具栏 Popup 实时联动**：点击浏览器右上角 AirWall 图标即可快速切换语言、浅/深色模式、壁纸主题、动态微风与组件开关，所有已打开的新标签页会通过 `chrome.storage.onChanged` 毫秒级同步更新。
 
@@ -144,7 +144,6 @@ AirWall/
 │   ├── tokens.css                # light-dark() 与玻璃拟态 CSS 设计令牌
 │   ├── i18n.js                   # 中英文双语词典与语言解析工具
 │   ├── favicon.js                # 网站真实 Favicon 动态获取与 12 小时缓存
-│   ├── shortcut-import.js        # 首次安装常访问自动导入与按需书签栏导入
 │   └── presets.js                # 预设色板、默认配置、存储读写与 URL 校验
 ├── newtab/
 │   ├── newtab.html               # 新标签页文档结构与弹窗/抽屉标记
@@ -176,7 +175,7 @@ flowchart LR
 
 ## 隐私与权限声明
 
-- **最小权限原则**：`manifest.json` 仅申请 `"storage"`、`"favicon"` 与 `"topSites"`（书签栏 `"bookmarks"` 为可选权限，仅在用户主动点击「导入书签栏」时按需授权），不申请 `tabs`、`history` 或任何网页注入权限。
+- **最小权限原则**：`manifest.json` 仅申请 `"storage"` 与 `"favicon"` 权限，不申请 `tabs`、`history`、`bookmarks` 或任何网页注入权限。
 - **完全离线存储**：所有主题设置、快捷导航、今日聚焦文字及自定义本地壁纸均只存储在用户本地浏览器中，不向任何第三方服务器发送数据。
 
 ---

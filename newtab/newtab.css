@@ -460,16 +460,11 @@
   .shortcuts-add-bar {
     display: flex;
     justify-content: center;
-    gap: 8px;
     margin-top: 8px;
     opacity: 0;
     pointer-events: none;
     transform: translateY(-2px);
     transition: opacity 0.18s ease, transform 0.18s ease;
-  }
-
-  .shortcuts-section:not(.is-empty) .shortcuts-import-pill {
-    display: none;
   }
 
   .shortcuts-section:is(:hover, :focus-within, .is-empty) .shortcuts-add-bar {

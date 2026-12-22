@@ -27,11 +27,7 @@
   },
   "permissions": [
     "storage",
-    "favicon",
-    "topSites"
-  ],
-  "optional_permissions": [
-    "bookmarks"
+    "favicon"
   ],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' data: blob: https: http:;"
