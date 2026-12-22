@@ -15,7 +15,7 @@
     <img src="https://img.shields.io/badge/Manifest-V3-0369a1?style=flat-square" alt="Manifest V3">
     <img src="https://img.shields.io/badge/Stack-Vanilla%20HTML%2FCSS%2FJS-047857?style=flat-square" alt="Vanilla Web">
     <img src="https://img.shields.io/badge/i18n-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-be185d?style=flat-square" alt="Bilingual EN & ZH">
-    <img src="https://img.shields.io/badge/Permissions-storage%20%26%20favicon-4338ca?style=flat-square" alt="Minimal Permissions">
+    <img src="https://img.shields.io/badge/Permissions-storage%20%7C%20favicon%20%7C%20topSites-4338ca?style=flat-square" alt="Minimal Permissions">
     <img src="https://img.shields.io/badge/License-GPL--3.0-0f766e?style=flat-square" alt="GPL-3.0 License">
     <img src="https://img.shields.io/badge/Privacy-100%25%20Local-0f172a?style=flat-square" alt="100% Local">
   </p>
@@ -74,7 +74,7 @@
 - **Focused Productivity Widgets**:
   - **Tabular Clock & Greeting**: Toggle 12/24-hour format, seconds, and localized greetings.
   - **IME-Safe Search Bar**: Switch between Google, Bing, DuckDuckGo, Baidu, and GitHub, navigate directly to typed URLs, and compose CJK text safely without premature Enter submission.
-  - **Compact 8-Column Shortcuts Dock**: Symmetrically centered up to 8 cards per row; supports **live dynamic website favicons** (with 12-hour TTL revalidation, monogram fallback, and manual **Refresh Icons**), **smooth FLIP drag-and-drop & `Alt + Arrow` keyboard reordering**, and an on-demand `+ Add` pill that stays hidden at rest to keep the desktop pure.
+  - **Compact 8-Column Shortcuts Dock**: Symmetrically centered up to 8 cards per row; **automatically imports your Chrome Top Sites shortcuts on first install** (plus one-click optional Bookmarks Bar import), supports **live dynamic website favicons** (with 12-hour TTL revalidation, monogram fallback, and manual **Refresh Icons**), **smooth FLIP drag-and-drop & `Alt + Arrow` keyboard reordering**, and an on-demand `+ Add` pill that stays hidden at rest to keep the desktop pure.
   - **Today's Focus**: Lightweight single-line daily goal note with debounced auto-save.
 - **Instant Cross-Surface Sync**: Changes made in the toolbar popup immediately sync to all open New Tab pages via `chrome.storage.onChanged`.
 
@@ -144,6 +144,7 @@ AirWall/
 │   ├── tokens.css                # light-dark() & glassmorphism design tokens
 │   ├── i18n.js                   # Bilingual EN / zh-CN translation dictionary
 │   ├── favicon.js                # Dynamic favicon resolution & 12h TTL cache
+│   ├── shortcut-import.js        # First-install topSites & optional bookmark importer
 │   └── presets.js                # Presets, storage sync, and URL sanitization
 ├── newtab/
 │   ├── newtab.html               # New Tab markup, drawer & shortcut modal
@@ -175,7 +176,7 @@ flowchart LR
 
 ## Privacy & Permissions
 
-- **Minimal Permission**: Requests only `"storage"` and `"favicon"` in `manifest.json` — no `tabs`, `history`, `bookmarks`, or host permissions.
+- **Minimal Permission**: Requests `"storage"`, `"favicon"`, and `"topSites"` in `manifest.json` (plus optional `"bookmarks"` requested only when you click **Import Bookmarks Bar**) — no `tabs`, `history`, or host content-script permissions.
 - **100% Local Data**: All preferences, shortcuts, focus notes, and uploaded wallpapers stay strictly in your local browser storage.
 
 ---

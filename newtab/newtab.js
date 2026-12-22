@@ -14,6 +14,13 @@ import {
   syncColorSchemePreference,
   syncLanguagePreference
 } from '../shared/presets.js';
+import {
+  MAX_IMPORTED_SHORTCUTS,
+  buildInitialInstallShortcuts,
+  getChromeBookmarksBarItems,
+  getChromeTopSites,
+  mergeImportedShortcuts
+} from '../shared/shortcut-import.js';
 
 let settings = mergeWithDefaults(null);
 let editingShortcutId = null;
@@ -48,6 +55,8 @@ const shortcutsSection = document.getElementById('shortcuts-section');
 const shortcutsGrid = document.getElementById('shortcuts-grid');
 const addShortcutInlineBtn = document.getElementById('add-shortcut-inline-btn');
 const addShortcutInlineLabel = document.getElementById('add-shortcut-inline-label');
+const importTopSitesInlineBtn = document.getElementById('import-topsites-inline-btn');
+const importTopSitesInlineLabel = document.getElementById('import-topsites-inline-label');
 const shortcutsLiveStatus = document.getElementById('shortcuts-live-status');
 
 const focusSection = document.getElementById('focus-section');
@@ -107,6 +116,8 @@ const toggleFocus = document.getElementById('toggle-focus');
 
 const headingConfig = document.getElementById('heading-config');
 const refreshFaviconsBtn = document.getElementById('refresh-favicons-btn');
+const importTopSitesBtn = document.getElementById('import-topsites-btn');
+const importBookmarksBtn = document.getElementById('import-bookmarks-btn');
 const exportConfigBtn = document.getElementById('export-config-btn');
 const importConfigLabel = document.getElementById('import-config-label');
 const importConfigInput = document.getElementById('import-config-input');
@@ -242,6 +253,7 @@ function applyLocalizedCopy() {
   labelToggleFocus.textContent = t('toggleFocus');
   addShortcutInlineBtn.setAttribute('aria-label', t('addShortcutAria'));
   addShortcutInlineLabel.textContent = t('addShortcut');
+  importTopSitesInlineLabel.textContent = t('importTopSitesInline');
   labelDrawerAddShortcut.textContent = t('modalAddTitle');
 
   headingSystem.textContent = t('sectionSystem');
@@ -252,6 +264,8 @@ function applyLocalizedCopy() {
 
   headingConfig.textContent = t('advancedBackup');
   refreshFaviconsBtn.textContent = t('refreshFavicons');
+  importTopSitesBtn.textContent = t('importTopSites');
+  importBookmarksBtn.textContent = t('importBookmarks');
   exportConfigBtn.textContent = t('exportConfig');
   importConfigLabel.textContent = t('importConfig');
   resetConfigBtn.textContent = t('resetConfig');
@@ -784,7 +798,38 @@ function bindEvents() {
     showToast(t('toastShortcutDeleted'));
   });
 
-  // Refresh shortcut favicons manually
+  // Refresh shortcut favicons & browser shortcut importers
+  const importCandidates = async (candidates) => {
+    const maxCap = Math.max(MAX_IMPORTED_SHORTCUTS, settings.shortcuts.length + 8);
+    const { shortcuts: merged, added } = mergeImportedShortcuts(candidates, settings.shortcuts, maxCap);
+    if (added > 0) {
+      await updateAndApply({ shortcuts: merged });
+      showToast(t('toastShortcutsImported', { count: added }));
+    } else {
+      showToast(t('toastShortcutsImportEmpty'));
+    }
+  };
+
+  const handleImportTopSites = async () => {
+    const topSites = await getChromeTopSites();
+    await importCandidates(topSites);
+  };
+
+  importTopSitesInlineBtn.addEventListener('click', handleImportTopSites);
+  importTopSitesBtn.addEventListener('click', handleImportTopSites);
+
+  importBookmarksBtn.addEventListener('click', async () => {
+    if (globalThis.chrome?.permissions?.request) {
+      const granted = await chrome.permissions.request({ permissions: ['bookmarks'] });
+      if (!granted) {
+        showToast(t('toastImportPermissionDenied'));
+        return;
+      }
+    }
+    const bookmarks = await getChromeBookmarksBarItems();
+    await importCandidates(bookmarks);
+  });
+
   refreshFaviconsBtn.addEventListener('click', async () => {
     await clearFaviconCache();
     const cards = getShortcutCards();
@@ -1089,8 +1134,21 @@ function setupShortcutReordering() {
   });
 }
 
+async function loadOrInitializeSettings() {
+  if (globalThis.chrome?.storage?.local) {
+    const stored = await chrome.storage.local.get(STORAGE_KEY);
+    if (!stored[STORAGE_KEY]) {
+      const initialShortcuts = await buildInitialInstallShortcuts(
+        globalThis.chrome?.i18n?.getUILanguage?.() || 'auto'
+      );
+      return saveSettings({ ...DEFAULT_SETTINGS, shortcuts: initialShortcuts });
+    }
+  }
+  return loadSettings();
+}
+
 async function init() {
-  settings = await loadSettings();
+  settings = await loadOrInitializeSettings();
   applyAll();
   bindEvents();
   setInterval(updateClock, 1000);
