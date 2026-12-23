@@ -39,9 +39,23 @@
     "https://www.bing.com/*",
     "https://wallhaven.cc/*",
     "https://w.wallhaven.cc/*",
+    "http://wallpaper.apc.360.cn/*",
+    "http://*.qhimg.com/*",
+    "https://*.qhimg.com/*",
+    "https://yande.re/*",
+    "https://files.yande.re/*",
     "https://konachan.net/*",
+    "https://commons.wikimedia.org/*",
+    "https://upload.wikimedia.org/*",
+    "https://thumb.wikimedia.org/*",
     "https://picsum.photos/*",
-    "https://fastly.picsum.photos/*"
+    "https://fastly.picsum.photos/*",
+    "https://api.unsplash.com/*",
+    "https://images.unsplash.com/*",
+    "https://api.pexels.com/*",
+    "https://images.pexels.com/*",
+    "https://pixabay.com/*",
+    "https://cdn.pixabay.com/*"
   ],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' data: blob: https: http:;"

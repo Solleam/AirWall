@@ -235,6 +235,19 @@ export function getDefaultWorkspaces(language) {
   }));
 }
 
+export const ONLINE_WALLPAPER_SOURCES = [
+  'wallhaven',
+  '360',
+  'yandere',
+  'konachan',
+  'wikimedia',
+  'picsum',
+  'bing',
+  'unsplash',
+  'pexels',
+  'pixabay'
+];
+
 export const DEFAULT_SETTINGS = {
   language: 'auto', // 'auto' | 'en' | 'zh-CN'
   colorScheme: 'system', // 'system' | 'light' | 'dark' | 'daylight'
@@ -246,11 +259,12 @@ export const DEFAULT_SETTINGS = {
   autoAccent: true,
   customAccent: null, // { light, dark } | null
   onlineWallpaperEnabled: false,
-  onlineSource: 'wallhaven', // 'bing' | 'wallhaven' | 'konachan' | 'picsum'
+  onlineSource: 'wallhaven', // ONLINE_WALLPAPER_SOURCES
   onlineStyle: 'all', // 'all' | 'anime' | 'people' | 'nature' | 'minimal' | 'architecture' | 'space' | 'cyberpunk' | 'custom'
   onlineCategories: '111', // 3-bit [General, Anime, People]
   onlinePurity: '111', // 3-bit [SFW, Sketchy, NSFW]
-  onlineApiKey: '', // Optional personal Wallhaven API key (required by server for NSFW bit)
+  onlineApiKey: '', // Legacy Wallhaven API key (synced with onlineApiKeys.wallhaven)
+  onlineApiKeys: {}, // Per-source optional keys: { wallhaven, unsplash, pexels, pixabay }
   onlineCustomQuery: '',
   onlineInterval: '6h', // 'tab' | '15m' | '1h' | '6h' | '24h' | 'manual'
   motionEnabled: true,
@@ -402,7 +416,7 @@ export function mergeWithDefaults(raw) {
     autoAccent: typeof safe.autoAccent === 'boolean' ? safe.autoAccent : DEFAULT_SETTINGS.autoAccent,
     customAccent,
     onlineWallpaperEnabled: typeof safe.onlineWallpaperEnabled === 'boolean' ? safe.onlineWallpaperEnabled : false,
-    onlineSource: ['bing', 'wallhaven', 'konachan', 'picsum'].includes(safe.onlineSource) ? safe.onlineSource : 'wallhaven',
+    onlineSource: ONLINE_WALLPAPER_SOURCES.includes(safe.onlineSource) ? safe.onlineSource : 'wallhaven',
     onlineStyle: ['all', 'anime', 'people', 'nature', 'minimal', 'architecture', 'space', 'cyberpunk', 'custom'].includes(safe.onlineStyle)
       ? safe.onlineStyle
       : 'all',
@@ -412,7 +426,24 @@ export function mergeWithDefaults(raw) {
     onlinePurity: /^[01]{3}$/.test(String(safe.onlinePurity || '')) && safe.onlinePurity !== '000'
       ? String(safe.onlinePurity)
       : '111',
-    onlineApiKey: typeof safe.onlineApiKey === 'string' ? safe.onlineApiKey.trim().slice(0, 64) : '',
+    ...(() => {
+      const allowedKeySources = ['wallhaven', 'unsplash', 'pexels', 'pixabay'];
+      const rawMap = safe.onlineApiKeys && typeof safe.onlineApiKeys === 'object' ? safe.onlineApiKeys : {};
+      const cleaned = {};
+      for (const keyName of allowedKeySources) {
+        if (typeof rawMap[keyName] === 'string' && rawMap[keyName].trim()) {
+          cleaned[keyName] = rawMap[keyName].trim().slice(0, 128);
+        }
+      }
+      const legacyKey = typeof safe.onlineApiKey === 'string' ? safe.onlineApiKey.trim().slice(0, 128) : '';
+      if (legacyKey && !cleaned.wallhaven) {
+        cleaned.wallhaven = legacyKey;
+      }
+      return {
+        onlineApiKey: cleaned.wallhaven || legacyKey || '',
+        onlineApiKeys: cleaned
+      };
+    })(),
     onlineCustomQuery: typeof safe.onlineCustomQuery === 'string' ? safe.onlineCustomQuery.trim().slice(0, 48) : '',
     onlineInterval: ['tab', '15m', '1h', '6h', '24h', 'manual'].includes(safe.onlineInterval)
       ? safe.onlineInterval
@@ -443,6 +474,7 @@ function buildSyncPayload(next) {
     customWallpaper: _cw,
     customWallpapers: _cws,
     onlineApiKey: _key,
+    onlineApiKeys: _keys,
     ...rest
   } = next;
   return { ...rest, syncUpdatedAt: Date.now() };

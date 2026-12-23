@@ -1,4 +1,5 @@
 import { extractDominantAccent } from './color-extract.js';
+import { ONLINE_WALLPAPER_SOURCES } from './presets.js';
 
 export const ONLINE_WALLPAPER_CACHE_KEY = 'airwall_online_wallpaper_cache';
 
@@ -14,8 +15,14 @@ export const INTERVAL_MS_MAP = {
 const SOURCE_ORIGINS = {
   bing: ['https://www.bing.com/*'],
   wallhaven: ['https://wallhaven.cc/*', 'https://w.wallhaven.cc/*'],
+  '360': ['http://wallpaper.apc.360.cn/*', 'http://*.qhimg.com/*', 'https://*.qhimg.com/*'],
+  yandere: ['https://yande.re/*', 'https://files.yande.re/*'],
   konachan: ['https://konachan.net/*'],
-  picsum: ['https://picsum.photos/*', 'https://fastly.picsum.photos/*']
+  wikimedia: ['https://commons.wikimedia.org/*', 'https://upload.wikimedia.org/*', 'https://thumb.wikimedia.org/*'],
+  picsum: ['https://picsum.photos/*', 'https://fastly.picsum.photos/*'],
+  unsplash: ['https://api.unsplash.com/*', 'https://images.unsplash.com/*'],
+  pexels: ['https://api.pexels.com/*', 'https://images.pexels.com/*'],
+  pixabay: ['https://pixabay.com/*', 'https://cdn.pixabay.com/*']
 };
 
 const WALLHAVEN_STYLE_QUERIES = {
@@ -28,6 +35,60 @@ const WALLHAVEN_STYLE_QUERIES = {
   space: { q: 'space' },
   cyberpunk: { q: 'cyberpunk' }
 };
+
+const QH360_STYLE_CIDS = {
+  all: '36', // 4K专区
+  anime: '26', // 动漫卡通
+  people: '6', // 美女模特
+  nature: '9', // 风景大片
+  minimal: '15', // 小清新
+  architecture: '10', // 炫酷时尚
+  space: '36', // 4K专区
+  cyberpunk: '10', // 炫酷时尚
+  custom: '36'
+};
+
+const WIKIMEDIA_STYLE_CATS = {
+  nature: 'Category:Featured_pictures_of_landscapes',
+  architecture: 'Category:Featured_pictures_of_architecture',
+  space: 'Category:Featured_pictures_of_astronomy'
+};
+
+const PHOTO_STYLE_TERMS = {
+  all: '',
+  anime: 'anime illustration',
+  people: 'portrait fashion beauty',
+  nature: 'nature landscape mountain ocean',
+  minimal: 'minimalist abstract aesthetic',
+  architecture: 'architecture building cityscape',
+  space: 'space galaxy nebula aurora',
+  cyberpunk: 'cyberpunk neon night city'
+};
+
+export function resolveOnlineApiKey(settings, source) {
+  const mapVal = settings?.onlineApiKeys?.[source];
+  if (typeof mapVal === 'string' && mapVal.trim()) return mapVal.trim();
+  if (source === 'wallhaven' && typeof settings?.onlineApiKey === 'string') {
+    return settings.onlineApiKey.trim();
+  }
+  return '';
+}
+
+function resolveStyleQuery(settings) {
+  if (settings?.onlineStyle === 'custom') {
+    return String(settings?.onlineCustomQuery || '').trim();
+  }
+  return PHOTO_STYLE_TERMS[settings?.onlineStyle] || '';
+}
+
+function shuffleArray(items) {
+  const arr = items.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
 
 function queryOriginPerm(method, origins) {
   return new Promise((resolve, reject) => {
@@ -106,7 +167,7 @@ export function buildWallhavenSearchUrl(style, customQuery, page = 1, options = 
   const params = new URLSearchParams({
     categories,
     purity: userPurity,
-    sorting: style === 'all' ? 'toplist' : 'toplist',
+    sorting: 'toplist',
     topRange: '1y',
     atleast: '1920x1080',
     page: String(page)
@@ -130,17 +191,28 @@ export function shouldRotateOnlineWallpaper(cache, settings, isBoot = false) {
   if (!cache || !cache.dataUrl) return true;
   if (cache.source !== settings.onlineSource) return true;
 
-  if (settings.onlineSource === 'wallhaven') {
+  const src = settings.onlineSource;
+  if (src === 'wallhaven') {
+    const keyVal = resolveOnlineApiKey(settings, 'wallhaven');
     if (cache.style !== settings.onlineStyle) return true;
     if ((cache.categories || '111') !== (settings.onlineCategories || '111')) return true;
     if ((cache.purity || '111') !== (settings.onlinePurity || '111')) return true;
-    if ((cache.apiKeyHash || '') !== (settings.onlineApiKey ? '1' : '')) return true;
+    if ((cache.apiKeyHash || '') !== (keyVal ? '1' : '')) return true;
     if (settings.onlineStyle === 'custom' && (cache.customQuery || '') !== (settings.onlineCustomQuery || '')) {
       return true;
     }
-  } else if (settings.onlineSource === 'konachan') {
+  } else if (src === 'konachan' || src === 'yandere') {
     if ((cache.purity || '111') !== (settings.onlinePurity || '111')) return true;
     if ((cache.customQuery || '') !== (settings.onlineCustomQuery || '')) return true;
+  } else if (src === '360' || src === 'wikimedia') {
+    if (cache.style !== settings.onlineStyle) return true;
+  } else if (src === 'unsplash' || src === 'pexels' || src === 'pixabay') {
+    const keyVal = resolveOnlineApiKey(settings, src);
+    if (cache.style !== settings.onlineStyle) return true;
+    if ((cache.apiKeyHash || '') !== (keyVal ? '1' : '')) return true;
+    if (settings.onlineStyle === 'custom' && (cache.customQuery || '') !== (settings.onlineCustomQuery || '')) {
+      return true;
+    }
   }
 
   if (settings.onlineInterval === 'tab') return isBoot;
@@ -164,10 +236,11 @@ async function fetchBingPool(lang) {
 }
 
 async function fetchWallhavenPool(settings) {
+  const apiKey = resolveOnlineApiKey(settings, 'wallhaven');
   const url = buildWallhavenSearchUrl(settings.onlineStyle, settings.onlineCustomQuery, 1, {
     categories: settings.onlineCategories,
     purity: settings.onlinePurity,
-    apiKey: settings.onlineApiKey
+    apiKey
   });
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Wallhaven HTTP ${res.status}`);
@@ -182,13 +255,43 @@ async function fetchWallhavenPool(settings) {
     }));
 }
 
-async function fetchKonachanPool(settings) {
+async function fetch360Pool(settings) {
+  const cid = QH360_STYLE_CIDS[settings.onlineStyle] || '36';
+  const start = Math.floor(Math.random() * 6) * 24;
+  const buildUrl = (offset) =>
+    `http://wallpaper.apc.360.cn/index.php?c=WallPaper&a=getAppsByCategory&cid=${cid}&start=${offset}&count=30&from=360chrome`;
+
+  let res = await fetch(buildUrl(start));
+  if (!res.ok) throw new Error(`360 HTTP ${res.status}`);
+  let data = await res.json();
+  let rows = Array.isArray(data?.data) ? data.data : [];
+  if (!rows.length && start > 0) {
+    res = await fetch(buildUrl(0));
+    if (!res.ok) throw new Error(`360 HTTP ${res.status}`);
+    data = await res.json();
+    rows = Array.isArray(data?.data) ? data.data : [];
+  }
+
+  return shuffleArray(rows)
+    .filter((item) => item?.url)
+    .map((item) => {
+      const cleanTag = String(item.utag || '').trim().split(/\s+/).slice(0, 3).join(' · ');
+      return {
+        imageUrl: String(item.url).replace(/^http:/i, 'https:'),
+        fallbackUrl: String(item.url),
+        title: `${item.resolution || 'HD'} · 360壁纸`,
+        credit: cleanTag ? `360壁纸 · ${cleanTag}` : `360壁纸 · #${item.id}`
+      };
+    });
+}
+
+async function fetchBooruPool(baseUrl, sourceLabel, creditDomain, settings) {
   const queryTags = String(settings.onlineCustomQuery || '')
     .trim()
     .replace(/\s+/g, '_');
   const tags = queryTags ? `${queryTags} order:random` : 'order:random';
-  const res = await fetch(`https://konachan.net/post.json?limit=30&tags=${encodeURIComponent(tags)}`);
-  if (!res.ok) throw new Error(`Konachan HTTP ${res.status}`);
+  const res = await fetch(`${baseUrl}/post.json?limit=35&tags=${encodeURIComponent(tags)}`);
+  if (!res.ok) throw new Error(`${sourceLabel} HTTP ${res.status}`);
   const posts = await res.json();
   const purity = settings.onlinePurity || '111';
   const allowS = purity[0] === '1';
@@ -196,7 +299,7 @@ async function fetchKonachanPool(settings) {
   const allowE = purity[2] === '1';
 
   const filtered = (Array.isArray(posts) ? posts : []).filter((p) => {
-    const url = p?.jpeg_url || p?.file_url;
+    const url = p?.jpeg_url || p?.sample_url || p?.file_url;
     if (!url) return false;
     if (p.rating === 's') return allowS;
     if (p.rating === 'q') return allowQ;
@@ -206,11 +309,48 @@ async function fetchKonachanPool(settings) {
 
   const landscape = filtered.filter((p) => (p.width || 0) >= (p.height || 0));
   const finalList = landscape.length >= 4 ? landscape : filtered;
-  return finalList.map((p) => ({
-    imageUrl: p.jpeg_url || p.file_url,
-    title: `${p.width || ''}×${p.height || ''} · Konachan`,
-    credit: `konachan.net · #${p.id}`
-  }));
+  return finalList.map((p) => {
+    const largeFile = (p.file_size || 0) > 4_500_000;
+    const imageUrl = largeFile && p.sample_url ? p.sample_url : p.jpeg_url || p.sample_url || p.file_url;
+    return {
+      imageUrl,
+      fallbackUrl: p.sample_url || p.file_url,
+      title: `${p.width || ''}×${p.height || ''} · ${sourceLabel}`,
+      credit: `${creditDomain} · #${p.id}`
+    };
+  });
+}
+
+async function fetchWikimediaPool(settings) {
+  const cat = WIKIMEDIA_STYLE_CATS[settings.onlineStyle] || 'Category:Featured_pictures_on_Wikimedia_Commons';
+  const url =
+    `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*` +
+    `&generator=categorymembers&gcmtitle=${encodeURIComponent(cat)}&gcmtype=file&gcmlimit=50` +
+    `&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=2560`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Wikimedia HTTP ${res.status}`);
+  const data = await res.json();
+  const pages = Object.values(data?.query?.pages || {});
+
+  const items = pages
+    .map((p) => {
+      const info = p?.imageinfo?.[0];
+      if (!info || !/^image\/(jpeg|png)$/i.test(info.mime || '')) return null;
+      if ((info.width || 0) < 1600 || info.width <= info.height) return null;
+      const cleanName = String(p.title || '')
+        .replace(/^File:/i, '')
+        .replace(/\.[a-z0-9]+$/i, '')
+        .replace(/_/g, ' ')
+        .slice(0, 48);
+      return {
+        imageUrl: info.thumburl || info.url,
+        title: `${cleanName || 'Featured'} · Wikimedia`,
+        credit: 'commons.wikimedia.org · Featured'
+      };
+    })
+    .filter(Boolean);
+
+  return shuffleArray(items);
 }
 
 async function fetchPicsumPool() {
@@ -224,6 +364,87 @@ async function fetchPicsumPool() {
       imageUrl: `https://picsum.photos/id/${item.id}/1920/1080`,
       title: `${item.author || 'Photo'} · Picsum`,
       credit: `picsum.photos · #${item.id}`
+    }));
+}
+
+async function fetchUnsplashPool(settings) {
+  const apiKey = resolveOnlineApiKey(settings, 'unsplash');
+  if (!apiKey) throw new Error('API_KEY_REQUIRED');
+  const query = resolveStyleQuery(settings);
+  const params = new URLSearchParams({ orientation: 'landscape', count: '20' });
+  if (query) params.set('query', query);
+  const res = await fetch(`https://api.unsplash.com/photos/random?${params.toString()}`, {
+    headers: { Authorization: `Client-ID ${apiKey}` }
+  });
+  if (res.status === 401 || res.status === 403) throw new Error('API_KEY_INVALID');
+  if (!res.ok) throw new Error(`Unsplash HTTP ${res.status}`);
+  const rows = await res.json();
+  const list = Array.isArray(rows) ? rows : [rows];
+  return list
+    .filter((p) => p?.urls)
+    .map((p) => {
+      const imgUrl = p.urls.raw
+        ? `${p.urls.raw}${p.urls.raw.includes('?') ? '&' : '?'}w=2560&q=86&fm=jpg&fit=max`
+        : p.urls.full || p.urls.regular;
+      const author = p.user?.name || 'Unsplash';
+      return {
+        imageUrl: imgUrl,
+        title: `${p.alt_description || author} · Unsplash`.slice(0, 56),
+        credit: `Unsplash · ${author}`
+      };
+    });
+}
+
+async function fetchPexelsPool(settings) {
+  const apiKey = resolveOnlineApiKey(settings, 'pexels');
+  if (!apiKey) throw new Error('API_KEY_REQUIRED');
+  const query = resolveStyleQuery(settings);
+  const page = Math.floor(Math.random() * 5) + 1;
+  const endpoint = query
+    ? `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&orientation=landscape&size=large&per_page=30&page=${page}`
+    : `https://api.pexels.com/v1/curated?per_page=35&page=${page}`;
+  const res = await fetch(endpoint, { headers: { Authorization: apiKey } });
+  if (res.status === 401 || res.status === 403) throw new Error('API_KEY_INVALID');
+  if (!res.ok) throw new Error(`Pexels HTTP ${res.status}`);
+  const data = await res.json();
+  const photos = Array.isArray(data?.photos) ? data.photos : [];
+  const landscape = photos.filter((p) => (p.width || 0) >= (p.height || 0));
+  return shuffleArray(landscape.length >= 4 ? landscape : photos)
+    .filter((p) => p?.src?.large2x || p?.src?.original)
+    .map((p) => ({
+      imageUrl: p.src.large2x || p.src.original,
+      fallbackUrl: p.src.landscape || p.src.large,
+      title: `${p.alt || p.photographer || 'Photo'} · Pexels`.slice(0, 56),
+      credit: `Pexels · ${p.photographer || '#' + p.id}`
+    }));
+}
+
+async function fetchPixabayPool(settings) {
+  const apiKey = resolveOnlineApiKey(settings, 'pixabay');
+  if (!apiKey) throw new Error('API_KEY_REQUIRED');
+  const query = resolveStyleQuery(settings);
+  const params = new URLSearchParams({
+    key: apiKey,
+    image_type: 'photo',
+    orientation: 'horizontal',
+    min_width: '1920',
+    per_page: '30',
+    safesearch: 'false',
+    order: 'popular'
+  });
+  if (query) params.set('q', query);
+  const res = await fetch(`https://pixabay.com/api/?${params.toString()}`);
+  if (res.status === 400 || res.status === 401 || res.status === 403) throw new Error('API_KEY_INVALID');
+  if (!res.ok) throw new Error(`Pixabay HTTP ${res.status}`);
+  const data = await res.json();
+  const hits = Array.isArray(data?.hits) ? data.hits : [];
+  return shuffleArray(hits)
+    .filter((p) => p?.largeImageURL || p?.fullHDURL)
+    .map((p) => ({
+      imageUrl: p.fullHDURL || p.largeImageURL,
+      fallbackUrl: p.largeImageURL,
+      title: `${(p.tags || 'Photo').split(',')[0]} · Pixabay`,
+      credit: `Pixabay · ${p.user || '#' + p.id}`
     }));
 }
 
@@ -246,20 +467,39 @@ async function compressBlobToDataUrl(blob) {
   return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.86);
 }
 
+async function downloadAndCompressItem(item) {
+  const candidates = [item.imageUrl, item.fallbackUrl].filter(Boolean);
+  let lastErr = null;
+  for (const url of candidates) {
+    try {
+      const imgRes = await fetch(url);
+      if (!imgRes.ok) throw new Error(`Image HTTP ${imgRes.status}`);
+      const blob = await imgRes.blob();
+      const dataUrl = await compressBlobToDataUrl(blob);
+      const accent = await extractDominantAccent(dataUrl);
+      return { dataUrl, accent, resolvedUrl: url };
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error('Image download failed');
+}
+
 /**
  * Fetch next wallpaper from active pool (or refresh pool), compress client-side to WebP data URL,
  * compute dominant accent + hero center luminance, and store offline cache cleanly.
  */
 export async function fetchAndCacheOnlineWallpaper(settings, lang, options = {}) {
   const existing = options.existingCache ?? (await readOnlineWallpaperCache());
-  const source = ['bing', 'wallhaven', 'konachan', 'picsum'].includes(settings.onlineSource)
+  const source = ONLINE_WALLPAPER_SOURCES.includes(settings.onlineSource)
     ? settings.onlineSource
     : 'wallhaven';
   const style = settings.onlineStyle || 'all';
   const customQuery = settings.onlineCustomQuery || '';
   const categories = settings.onlineCategories || '111';
   const purity = settings.onlinePurity || '111';
-  const apiKeyHash = settings.onlineApiKey ? '1' : '';
+  const activeKey = resolveOnlineApiKey(settings, source);
+  const apiKeyHash = activeKey ? '1' : '';
 
   const sameConfig =
     existing &&
@@ -270,8 +510,13 @@ export async function fetchAndCacheOnlineWallpaper(settings, lang, options = {})
         (existing.purity || '111') === purity &&
         (existing.apiKeyHash || '') === apiKeyHash &&
         (style !== 'custom' || (existing.customQuery || '') === customQuery))) &&
-    (source !== 'konachan' ||
-      ((existing.purity || '111') === purity && (existing.customQuery || '') === customQuery));
+    ((source !== 'konachan' && source !== 'yandere') ||
+      ((existing.purity || '111') === purity && (existing.customQuery || '') === customQuery)) &&
+    ((source !== '360' && source !== 'wikimedia') || existing.style === style) &&
+    ((source !== 'unsplash' && source !== 'pexels' && source !== 'pixabay') ||
+      (existing.style === style &&
+        (existing.apiKeyHash || '') === apiKeyHash &&
+        (style !== 'custom' || (existing.customQuery || '') === customQuery)));
 
   const poolAge = Date.now() - (Number(existing?.poolFetchedAt) || 0);
   let pool = sameConfig && Array.isArray(existing?.pool) && existing.pool.length && poolAge < 12 * 60 * 60 * 1000
@@ -282,8 +527,14 @@ export async function fetchAndCacheOnlineWallpaper(settings, lang, options = {})
 
   if (!pool || poolIndex >= pool.length) {
     if (source === 'wallhaven') pool = await fetchWallhavenPool(settings);
-    else if (source === 'konachan') pool = await fetchKonachanPool(settings);
+    else if (source === '360') pool = await fetch360Pool(settings);
+    else if (source === 'yandere') pool = await fetchBooruPool('https://yande.re', 'Yande.re', 'yande.re', settings);
+    else if (source === 'konachan') pool = await fetchBooruPool('https://konachan.net', 'Konachan', 'konachan.net', settings);
+    else if (source === 'wikimedia') pool = await fetchWikimediaPool(settings);
     else if (source === 'picsum') pool = await fetchPicsumPool();
+    else if (source === 'unsplash') pool = await fetchUnsplashPool(settings);
+    else if (source === 'pexels') pool = await fetchPexelsPool(settings);
+    else if (source === 'pixabay') pool = await fetchPixabayPool(settings);
     else pool = await fetchBingPool(lang);
 
     poolFetchedAt = Date.now();
@@ -294,12 +545,26 @@ export async function fetchAndCacheOnlineWallpaper(settings, lang, options = {})
     throw new Error('No wallpapers returned from source');
   }
 
-  const chosen = pool[poolIndex % pool.length];
-  const imgRes = await fetch(chosen.imageUrl);
-  if (!imgRes.ok) throw new Error(`Image HTTP ${imgRes.status}`);
-  const blob = await imgRes.blob();
-  const dataUrl = await compressBlobToDataUrl(blob);
-  const accent = await extractDominantAccent(dataUrl);
+  const maxAttempts = Math.min(4, pool.length);
+  let lastDownloadErr = null;
+  let chosen = pool[poolIndex % pool.length];
+  let processed = null;
+  let usedIndex = poolIndex % pool.length;
+
+  for (let offset = 0; offset < maxAttempts; offset++) {
+    usedIndex = (poolIndex + offset) % pool.length;
+    chosen = pool[usedIndex];
+    try {
+      processed = await downloadAndCompressItem(chosen);
+      break;
+    } catch (err) {
+      lastDownloadErr = err;
+    }
+  }
+
+  if (!processed) {
+    throw lastDownloadErr || new Error('Unable to download wallpaper');
+  }
 
   const nextCache = {
     source,
@@ -308,15 +573,15 @@ export async function fetchAndCacheOnlineWallpaper(settings, lang, options = {})
     purity,
     apiKeyHash,
     customQuery,
-    imageUrl: chosen.imageUrl,
+    imageUrl: processed.resolvedUrl,
     title: chosen.title,
     credit: chosen.credit,
-    dataUrl,
-    accent,
+    dataUrl: processed.dataUrl,
+    accent: processed.accent,
     fetchedAt: Date.now(),
     poolFetchedAt,
     pool,
-    poolIndex
+    poolIndex: usedIndex
   };
   await writeOnlineWallpaperCache(nextCache);
   return nextCache;

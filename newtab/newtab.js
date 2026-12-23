@@ -8,6 +8,7 @@ import {
   ensureWallpaperHostPermission,
   fetchAndCacheOnlineWallpaper,
   readOnlineWallpaperCache,
+  resolveOnlineApiKey,
   shouldRotateOnlineWallpaper
 } from '../shared/online-wallpaper.js';
 import { computeRemainingSeconds, POMO_STATE_KEY, readPomoState } from '../shared/pomo-state.js';
@@ -396,10 +397,22 @@ function applyLocalizedCopy() {
   onlineNextBtn.textContent = t('onlineNextBtn');
   onlineSaveBtn.textContent = t('onlineSaveBtn');
   labelOnlineSource.textContent = t('onlineSourceLabel');
-  document.getElementById('opt-source-bing').textContent = t('sourceBing');
-  document.getElementById('opt-source-wallhaven').textContent = t('sourceWallhaven');
-  document.getElementById('opt-source-konachan').textContent = t('sourceKonachan');
-  document.getElementById('opt-source-picsum').textContent = t('sourcePicsum');
+  const sourceLabelIds = [
+    ['opt-source-bing', 'sourceBing'],
+    ['opt-source-wallhaven', 'sourceWallhaven'],
+    ['opt-source-360', 'source360'],
+    ['opt-source-yandere', 'sourceYandere'],
+    ['opt-source-konachan', 'sourceKonachan'],
+    ['opt-source-wikimedia', 'sourceWikimedia'],
+    ['opt-source-picsum', 'sourcePicsum'],
+    ['opt-source-unsplash', 'sourceUnsplash'],
+    ['opt-source-pexels', 'sourcePexels'],
+    ['opt-source-pixabay', 'sourcePixabay']
+  ];
+  for (const [elId, key] of sourceLabelIds) {
+    const optEl = document.getElementById(elId);
+    if (optEl) optEl.textContent = t(key);
+  }
   labelOnlineStyle.textContent = t('onlineStyleLabel');
   document.getElementById('opt-style-all').textContent = t('styleAll');
   document.getElementById('opt-style-anime').textContent = t('styleAnime');
@@ -880,15 +893,24 @@ function renderSettingsUI() {
   onlineWallpaperPanel.hidden = activeTab !== 'online';
 
   // Online wallpaper controls
-  const isWallhaven = settings.onlineSource === 'wallhaven';
-  const isKonachan = settings.onlineSource === 'konachan';
+  const src = settings.onlineSource;
+  const supportsStyle = ['wallhaven', '360', 'wikimedia', 'unsplash', 'pexels', 'pixabay'].includes(src);
+  const supportsCustomStyleOpt = ['wallhaven', 'unsplash', 'pexels', 'pixabay'].includes(src);
+  const supportsCategories = src === 'wallhaven';
+  const supportsPurity = ['wallhaven', 'konachan', 'yandere'].includes(src);
+  const requiresPersonalKey = ['unsplash', 'pexels', 'pixabay'].includes(src);
+  const showApiKeyRow = requiresPersonalKey || (src === 'wallhaven' && (settings.onlinePurity || '111')[2] === '1');
+  const supportsCustomRow = ['konachan', 'yandere'].includes(src) || (supportsCustomStyleOpt && settings.onlineStyle === 'custom');
+
   toggleOnlineWallpaper.checked = settings.onlineWallpaperEnabled;
   onlineActionRow.hidden = !settings.onlineWallpaperEnabled;
-  onlineSourceSelect.value = settings.onlineSource;
-  onlineStyleRow.hidden = !isWallhaven;
-  onlineStyleSelect.value = settings.onlineStyle;
-  onlineCategoriesBlock.hidden = !isWallhaven;
-  onlinePurityBlock.hidden = !isWallhaven && !isKonachan;
+  onlineSourceSelect.value = src;
+  onlineStyleRow.hidden = !supportsStyle;
+  const optStyleCustom = document.getElementById('opt-style-custom');
+  if (optStyleCustom) optStyleCustom.hidden = !supportsCustomStyleOpt;
+  onlineStyleSelect.value = !supportsCustomStyleOpt && settings.onlineStyle === 'custom' ? 'all' : settings.onlineStyle;
+  onlineCategoriesBlock.hidden = !supportsCategories;
+  onlinePurityBlock.hidden = !supportsPurity;
   for (const chip of onlineCatChips) {
     const idx = Number(chip.dataset.catIdx);
     chip.setAttribute('aria-pressed', String((settings.onlineCategories || '111')[idx] === '1'));
@@ -897,11 +919,18 @@ function renderSettingsUI() {
     const idx = Number(chip.dataset.purIdx);
     chip.setAttribute('aria-pressed', String((settings.onlinePurity || '111')[idx] === '1'));
   }
-  onlineApikeyRow.hidden = !isWallhaven || (settings.onlinePurity || '111')[2] !== '1';
+  const keyPlaceholderMap = {
+    wallhaven: 'onlineApiKeyPlaceholderWallhaven',
+    unsplash: 'onlineApiKeyPlaceholderUnsplash',
+    pexels: 'onlineApiKeyPlaceholderPexels',
+    pixabay: 'onlineApiKeyPlaceholderPixabay'
+  };
+  onlineApikeyRow.hidden = !showApiKeyRow;
+  onlineApikeyInput.placeholder = t(keyPlaceholderMap[src] || 'onlineApiKeyPlaceholder');
   if (document.activeElement !== onlineApikeyInput) {
-    onlineApikeyInput.value = settings.onlineApiKey || '';
+    onlineApikeyInput.value = resolveOnlineApiKey(settings, src);
   }
-  onlineCustomRow.hidden = !(isKonachan || (isWallhaven && settings.onlineStyle === 'custom'));
+  onlineCustomRow.hidden = !supportsCustomRow;
   if (document.activeElement !== onlineCustomInput) {
     onlineCustomInput.value = settings.onlineCustomQuery || '';
   }
@@ -1354,7 +1383,14 @@ function bindEvents() {
       return true;
     } catch (error) {
       console.warn('Online wallpaper fetch failed:', error);
-      if (announce) showToast(t('onlineFailToast'));
+      if (announce) {
+        if (error?.message === 'API_KEY_REQUIRED' || error?.message === 'API_KEY_INVALID') {
+          showToast(t('onlineKeyMissingToast'));
+          if (!onlineApikeyRow.hidden) onlineApikeyInput.focus();
+        } else {
+          showToast(t('onlineFailToast'));
+        }
+      }
       return false;
     } finally {
       onlineFetchBusy = false;
@@ -1436,6 +1472,11 @@ function bindEvents() {
       return;
     }
     await updateAndApply({ onlineSource: src });
+    if (['unsplash', 'pexels', 'pixabay'].includes(src) && !resolveOnlineApiKey(settings, src)) {
+      showToast(t('onlineKeyMissingToast'));
+      onlineApikeyInput.focus();
+      return;
+    }
     await refreshOnlineWallpaper(true);
   });
 
@@ -1474,7 +1515,14 @@ function bindEvents() {
   }
 
   onlineApikeyBtn.addEventListener('click', async () => {
-    await updateAndApply({ onlineApiKey: onlineApikeyInput.value.trim() });
+    const src = settings.onlineSource;
+    const keyVal = onlineApikeyInput.value.trim();
+    const nextKeys = { ...(settings.onlineApiKeys || {}) };
+    if (keyVal) nextKeys[src] = keyVal;
+    else delete nextKeys[src];
+    const patch = { onlineApiKeys: nextKeys };
+    if (src === 'wallhaven') patch.onlineApiKey = keyVal;
+    await updateAndApply(patch);
     if (settings.onlineWallpaperEnabled) await refreshOnlineWallpaper(true);
   });
 
