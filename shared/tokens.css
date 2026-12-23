@@ -5,26 +5,26 @@
     color-scheme: light dark;
 
     /* Theme tokens controlled by presets.js */
-    --aw-base-light: #eef6ff;
-    --aw-base-dark: #071224;
-    --aw-grad-1-light: #bae6fd;
-    --aw-grad-1-dark: #0c2748;
-    --aw-grad-2-light: #ddd6fe;
-    --aw-grad-2-dark: #1a1b4b;
-    --aw-grad-3-light: #e0f2fe;
-    --aw-grad-3-dark: #082f49;
-    --aw-orb-1-light: rgba(56, 189, 248, 0.55);
-    --aw-orb-1-dark: rgba(56, 189, 248, 0.34);
-    --aw-orb-2-light: rgba(129, 140, 248, 0.42);
-    --aw-orb-2-dark: rgba(99, 102, 241, 0.36);
-    --aw-orb-3-light: rgba(255, 255, 255, 0.72);
-    --aw-orb-3-dark: rgba(14, 165, 233, 0.22);
+    --aw-base-light: #dff1ff;
+    --aw-base-dark: #050f22;
+    --aw-grad-1-light: #7dd3fc;
+    --aw-grad-1-dark: #0c3560;
+    --aw-grad-2-light: #a5b4fc;
+    --aw-grad-2-dark: #251e62;
+    --aw-grad-3-light: #bae6fd;
+    --aw-grad-3-dark: #07405d;
+    --aw-orb-1-light: rgba(14, 165, 233, 0.56);
+    --aw-orb-1-dark: rgba(56, 189, 248, 0.48);
+    --aw-orb-2-light: rgba(99, 102, 241, 0.44);
+    --aw-orb-2-dark: rgba(129, 140, 248, 0.44);
+    --aw-orb-3-light: rgba(56, 189, 248, 0.42);
+    --aw-orb-3-dark: rgba(14, 165, 233, 0.36);
     --aw-accent-light: #0369a1;
     --aw-accent-dark: #38bdf8;
 
-    --aw-blur: 20px;
-    --aw-glass-alpha: 0.62;
-    --aw-dim-alpha: 0.16;
+    --aw-blur: 22px;
+    --aw-glass-alpha: 0.46;
+    --aw-dim-alpha: 0.08;
 
     --aw-base: light-dark(var(--aw-base-light), var(--aw-base-dark));
     --aw-grad-1: light-dark(var(--aw-grad-1-light), var(--aw-grad-1-dark));
@@ -48,27 +48,37 @@
     );
     --aw-surface-glass-strong: color-mix(
       in oklab,
-      var(--aw-surface-raw) min(92%, calc(var(--aw-glass-alpha) * 100% + 18%)),
+      var(--aw-surface-raw) min(92%, calc(var(--aw-glass-alpha) * 100% + 28%)),
       transparent
     );
     --aw-surface-hover: color-mix(
       in oklab,
-      var(--aw-surface-raw) min(96%, calc(var(--aw-glass-alpha) * 100% + 22%)),
+      var(--aw-surface-raw) min(94%, calc(var(--aw-glass-alpha) * 100% + 20%)),
       transparent
     );
 
     --aw-border-glass: light-dark(
-      rgba(255, 255, 255, 0.72),
-      rgba(255, 255, 255, 0.16)
+      rgba(255, 255, 255, 0.8),
+      rgba(255, 255, 255, 0.2)
     );
     --aw-border-subtle: light-dark(
       rgba(15, 23, 42, 0.14),
       rgba(248, 250, 252, 0.18)
     );
-    --aw-shadow-glass: light-dark(
-      0 12px 40px -10px rgba(15, 23, 42, 0.14),
-      0 16px 48px -12px rgba(0, 0, 0, 0.52)
+    --aw-glass-rim: light-dark(
+      inset 0 1px 0 rgba(255, 255, 255, 0.88),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22)
+    ),
+    light-dark(
+      inset 0 -1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.22)
     );
+    --aw-shadow-glass:
+      var(--aw-glass-rim),
+      light-dark(
+        0 14px 36px -12px rgba(15, 23, 42, 0.13),
+        0 18px 48px -12px rgba(0, 0, 0, 0.56)
+      );
     --aw-focus-ring: 0 0 0 3px color-mix(in oklab, var(--aw-accent) 45%, transparent);
 
     --aw-font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
