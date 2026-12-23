@@ -95,6 +95,23 @@
         <p class="visually-hidden" id="shortcuts-live-status" role="status" aria-live="polite"></p>
       </section>
 
+      <!-- First-Install Onboarding Tip -->
+      <aside class="onboarding-card" id="onboarding-card" hidden aria-labelledby="onboarding-title">
+        <div class="onboarding-top">
+          <span class="onboarding-badge" id="onboarding-badge">首次使用提示</span>
+          <button type="button" class="onboarding-close" id="onboarding-close-btn" aria-label="关闭首次引导提示">×</button>
+        </div>
+        <h2 class="onboarding-title" id="onboarding-title">为什么没有自动同步原版新标签页快捷方式？</h2>
+        <p class="onboarding-desc" id="onboarding-desc">
+          受 Chrome 浏览器安全沙箱限制，所有扩展均无法自动读取原版新标签页上手动固定的快捷方式。你可以随时点击「+ 添加快捷」建立常用入口，或一键从书签栏导入。
+        </p>
+        <div class="onboarding-actions">
+          <button type="button" class="primary-btn onboarding-btn" id="onboarding-add-btn">+ 添加快捷方式</button>
+          <button type="button" class="ghost-btn onboarding-btn" id="onboarding-bookmarks-btn">从书签栏导入</button>
+          <button type="button" class="ghost-btn onboarding-btn onboarding-dismiss" id="onboarding-dismiss-btn">知道了，不再提示</button>
+        </div>
+      </aside>
+
       <!-- Focus Note -->
       <section class="focus-section" id="focus-section" aria-label="今日聚焦">
         <div class="focus-card">
@@ -241,6 +258,7 @@
           <details class="setting-disclosure">
             <summary id="heading-config">备份与重置</summary>
             <div class="setting-card setting-card--disclosure">
+              <button type="button" class="setting-action-row" id="import-bookmarks-btn">从书签栏导入</button>
               <button type="button" class="setting-action-row" id="refresh-favicons-btn">刷新书签图标</button>
               <button type="button" class="setting-action-row" id="export-config-btn">导出配置 (JSON)</button>
               <label class="setting-action-row" for="import-config-input" id="import-config-label">导入配置</label>

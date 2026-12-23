@@ -1,3 +1,4 @@
+import { MAX_BOOKMARK_IMPORT, mergeBookmarkCandidates, readBookmarksBarItems } from '../shared/bookmarks-import.js';
 import { applyShortcutFavicon, clearFaviconCache } from '../shared/favicon.js';
 import { createTranslator, resolveLanguage } from '../shared/i18n.js';
 import {
@@ -49,6 +50,15 @@ const shortcutsGrid = document.getElementById('shortcuts-grid');
 const addShortcutInlineBtn = document.getElementById('add-shortcut-inline-btn');
 const addShortcutInlineLabel = document.getElementById('add-shortcut-inline-label');
 const shortcutsLiveStatus = document.getElementById('shortcuts-live-status');
+
+const onboardingCard = document.getElementById('onboarding-card');
+const onboardingBadge = document.getElementById('onboarding-badge');
+const onboardingTitle = document.getElementById('onboarding-title');
+const onboardingDesc = document.getElementById('onboarding-desc');
+const onboardingAddBtn = document.getElementById('onboarding-add-btn');
+const onboardingBookmarksBtn = document.getElementById('onboarding-bookmarks-btn');
+const onboardingDismissBtn = document.getElementById('onboarding-dismiss-btn');
+const onboardingCloseBtn = document.getElementById('onboarding-close-btn');
 
 const focusSection = document.getElementById('focus-section');
 const focusTagLabel = document.getElementById('focus-tag-label');
@@ -106,6 +116,7 @@ const toggleShortcuts = document.getElementById('toggle-shortcuts');
 const toggleFocus = document.getElementById('toggle-focus');
 
 const headingConfig = document.getElementById('heading-config');
+const importBookmarksBtn = document.getElementById('import-bookmarks-btn');
 const refreshFaviconsBtn = document.getElementById('refresh-favicons-btn');
 const exportConfigBtn = document.getElementById('export-config-btn');
 const importConfigLabel = document.getElementById('import-config-label');
@@ -251,10 +262,19 @@ function applyLocalizedCopy() {
   document.getElementById('lang-zh').textContent = t('langZh');
 
   headingConfig.textContent = t('advancedBackup');
+  importBookmarksBtn.textContent = t('importBookmarks');
   refreshFaviconsBtn.textContent = t('refreshFavicons');
   exportConfigBtn.textContent = t('exportConfig');
   importConfigLabel.textContent = t('importConfig');
   resetConfigBtn.textContent = t('resetConfig');
+
+  onboardingBadge.textContent = t('onboardingBadge');
+  onboardingTitle.textContent = t('onboardingTitle');
+  onboardingDesc.textContent = t('onboardingDesc');
+  onboardingAddBtn.textContent = t('onboardingAddBtn');
+  onboardingBookmarksBtn.textContent = t('onboardingBookmarksBtn');
+  onboardingDismissBtn.textContent = t('onboardingDismissBtn');
+  onboardingCloseBtn.setAttribute('aria-label', t('onboardingCloseAria'));
 
   closeShortcutModalBtn.setAttribute('aria-label', t('modalCloseAria'));
   shortcutTitleLabel.textContent = t('fieldName');
@@ -496,6 +516,7 @@ function renderSettingsUI() {
   greetingTextEl.hidden = !settings.showGreeting;
   searchSection.hidden = !settings.showSearch;
   shortcutsSection.hidden = !settings.showShortcuts;
+  onboardingCard.hidden = settings.onboardingDismissed;
   focusSection.hidden = !settings.showFocusNote;
 
   if (document.activeElement !== focusNoteInput) {
@@ -784,6 +805,36 @@ function bindEvents() {
     showToast(t('toastShortcutDeleted'));
   });
 
+  // First-install onboarding guide & optional Bookmarks Bar import
+  const dismissOnboarding = async () => {
+    await updateAndApply({ onboardingDismissed: true });
+  };
+
+  const handleImportBookmarks = async () => {
+    if (globalThis.chrome?.permissions?.request) {
+      const granted = await chrome.permissions.request({ permissions: ['bookmarks'] });
+      if (!granted) {
+        showToast(t('toastBookmarksDenied'));
+        return;
+      }
+    }
+    const candidates = await readBookmarksBarItems();
+    const maxCap = Math.max(MAX_BOOKMARK_IMPORT, settings.shortcuts.length + 8);
+    const { shortcuts: merged, added } = mergeBookmarkCandidates(candidates, settings.shortcuts, maxCap);
+    if (added > 0) {
+      await updateAndApply({ shortcuts: merged, onboardingDismissed: true });
+      showToast(t('toastBookmarksImported', { count: added }));
+    } else {
+      showToast(t('toastBookmarksEmpty'));
+    }
+  };
+
+  onboardingAddBtn.addEventListener('click', () => openShortcutModal(null));
+  onboardingBookmarksBtn.addEventListener('click', handleImportBookmarks);
+  onboardingDismissBtn.addEventListener('click', dismissOnboarding);
+  onboardingCloseBtn.addEventListener('click', dismissOnboarding);
+  importBookmarksBtn.addEventListener('click', handleImportBookmarks);
+
   // Refresh shortcut favicons manually
   refreshFaviconsBtn.addEventListener('click', async () => {
     await clearFaviconCache();
@@ -832,6 +883,7 @@ function bindEvents() {
     const resetState = {
       ...DEFAULT_SETTINGS,
       language: settings.language,
+      onboardingDismissed: true,
       shortcuts: getDefaultShortcuts(settings.language)
     };
     settings = await saveSettings(resetState);

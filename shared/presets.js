@@ -204,6 +204,7 @@ export const DEFAULT_SETTINGS = {
   showSearch: true,
   showShortcuts: true,
   showFocusNote: true,
+  onboardingDismissed: false,
   focusNote: '',
   shortcuts: DEFAULT_SHORTCUTS
 };
@@ -249,6 +250,11 @@ export function mergeWithDefaults(raw) {
     ? safe.searchEngine
     : DEFAULT_SETTINGS.searchEngine;
 
+  const onboardingDismissed =
+    typeof safe.onboardingDismissed === 'boolean'
+      ? safe.onboardingDismissed
+      : Boolean(raw && typeof raw === 'object');
+
   return {
     ...DEFAULT_SETTINGS,
     language,
@@ -269,6 +275,7 @@ export function mergeWithDefaults(raw) {
     showSearch: typeof safe.showSearch === 'boolean' ? safe.showSearch : DEFAULT_SETTINGS.showSearch,
     showShortcuts: typeof safe.showShortcuts === 'boolean' ? safe.showShortcuts : DEFAULT_SETTINGS.showShortcuts,
     showFocusNote: typeof safe.showFocusNote === 'boolean' ? safe.showFocusNote : DEFAULT_SETTINGS.showFocusNote,
+    onboardingDismissed,
     focusNote: typeof safe.focusNote === 'string' ? safe.focusNote.slice(0, 80) : '',
     shortcuts
   };
