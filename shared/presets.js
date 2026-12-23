@@ -245,6 +245,11 @@ export const DEFAULT_SETTINGS = {
   wallpaperRotatedDay: '',
   autoAccent: true,
   customAccent: null, // { light, dark } | null
+  onlineWallpaperEnabled: false,
+  onlineSource: 'bing', // 'bing' | 'wallhaven'
+  onlineStyle: 'nature', // 'nature' | 'minimal' | 'architecture' | 'space' | 'cyberpunk' | 'anime' | 'custom'
+  onlineCustomQuery: '',
+  onlineInterval: '6h', // 'tab' | '15m' | '1h' | '6h' | '24h' | 'manual'
   motionEnabled: true,
   blurStrength: 22, // px (8 - 40)
   glassOpacity: 46, // % (25 - 90)
@@ -389,6 +394,15 @@ export function mergeWithDefaults(raw) {
     wallpaperRotatedDay: typeof safe.wallpaperRotatedDay === 'string' ? safe.wallpaperRotatedDay : '',
     autoAccent: typeof safe.autoAccent === 'boolean' ? safe.autoAccent : DEFAULT_SETTINGS.autoAccent,
     customAccent,
+    onlineWallpaperEnabled: typeof safe.onlineWallpaperEnabled === 'boolean' ? safe.onlineWallpaperEnabled : false,
+    onlineSource: safe.onlineSource === 'wallhaven' ? 'wallhaven' : 'bing',
+    onlineStyle: ['nature', 'minimal', 'architecture', 'space', 'cyberpunk', 'anime', 'custom'].includes(safe.onlineStyle)
+      ? safe.onlineStyle
+      : 'nature',
+    onlineCustomQuery: typeof safe.onlineCustomQuery === 'string' ? safe.onlineCustomQuery.trim().slice(0, 48) : '',
+    onlineInterval: ['tab', '15m', '1h', '6h', '24h', 'manual'].includes(safe.onlineInterval)
+      ? safe.onlineInterval
+      : '6h',
     motionEnabled: typeof safe.motionEnabled === 'boolean' ? safe.motionEnabled : DEFAULT_SETTINGS.motionEnabled,
     blurStrength: clampNumber(safe.blurStrength, 4, 40, DEFAULT_SETTINGS.blurStrength),
     glassOpacity: clampNumber(safe.glassOpacity, 25, 90, DEFAULT_SETTINGS.glassOpacity),
@@ -521,7 +535,7 @@ export function applyPresetVariables(targetEl, settings) {
   const preset = getPresetById(settings.presetId);
   const { light, dark } = preset;
 
-  const useCustomAccent = Boolean(settings.customWallpaper && settings.autoAccent && settings.customAccent);
+  const useCustomAccent = Boolean((settings.customWallpaper || settings.onlineWallpaperEnabled) && settings.autoAccent && settings.customAccent);
   const accentLight = useCustomAccent ? settings.customAccent.light : light.accent;
   const accentDark = useCustomAccent ? settings.customAccent.dark : dark.accent;
 

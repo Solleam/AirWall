@@ -4,6 +4,12 @@ import { applyShortcutFavicon, clearFaviconCache } from '../shared/favicon.js';
 import { createTranslator, resolveLanguage } from '../shared/i18n.js';
 import { NOISE_STATE_KEY } from '../shared/noise-synth.js';
 import { buildOmniSuggestions } from '../shared/omnibox.js';
+import {
+  ensureWallpaperHostPermission,
+  fetchAndCacheOnlineWallpaper,
+  readOnlineWallpaperCache,
+  shouldRotateOnlineWallpaper
+} from '../shared/online-wallpaper.js';
 import { computeRemainingSeconds, POMO_STATE_KEY, readPomoState } from '../shared/pomo-state.js';
 import {
   DEFAULT_SETTINGS,
@@ -42,6 +48,8 @@ let suggestionTimer = null;
 let pomoSnapshot = null;
 let noiseSnapshot = null;
 let savedSessions = [];
+let onlineCache = null;
+let onlineFetchBusy = false;
 
 const systemDarkMedia = window.matchMedia('(prefers-color-scheme: dark)');
 const reducedMotionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -129,6 +137,21 @@ const wallpaperRotationSelect = document.getElementById('wallpaper-rotation-sele
 const autoAccentRow = document.getElementById('auto-accent-row');
 const labelToggleAutoAccent = document.getElementById('label-toggle-auto-accent');
 const toggleAutoAccent = document.getElementById('toggle-auto-accent');
+const labelToggleOnlineWallpaper = document.getElementById('label-toggle-online-wallpaper');
+const toggleOnlineWallpaper = document.getElementById('toggle-online-wallpaper');
+const onlineNextBtn = document.getElementById('online-next-btn');
+const onlineWallpaperPanel = document.getElementById('online-wallpaper-panel');
+const labelOnlineSource = document.getElementById('label-online-source');
+const onlineSourceSelect = document.getElementById('online-source-select');
+const onlineStyleRow = document.getElementById('online-style-row');
+const labelOnlineStyle = document.getElementById('label-online-style');
+const onlineStyleSelect = document.getElementById('online-style-select');
+const onlineCustomRow = document.getElementById('online-custom-row');
+const onlineCustomInput = document.getElementById('online-custom-input');
+const onlineApplyBtn = document.getElementById('online-apply-btn');
+const labelOnlineInterval = document.getElementById('label-online-interval');
+const onlineIntervalSelect = document.getElementById('online-interval-select');
+const wallpaperCreditEl = document.getElementById('wallpaper-credit');
 const wallpaperHintText = document.getElementById('wallpaper-hint-text');
 const headingGlass = document.getElementById('heading-glass');
 const blurLabel = document.getElementById('blur-label');
@@ -341,6 +364,28 @@ function applyLocalizedCopy() {
   document.getElementById('opt-rot-each').textContent = t('rotationEachTab');
   document.getElementById('opt-rot-daily').textContent = t('rotationDaily');
   labelToggleAutoAccent.textContent = t('toggleAutoAccent');
+  labelToggleOnlineWallpaper.textContent = t('toggleOnlineWallpaper');
+  onlineNextBtn.textContent = t('onlineNextBtn');
+  labelOnlineSource.textContent = t('onlineSourceLabel');
+  document.getElementById('opt-source-bing').textContent = t('sourceBing');
+  document.getElementById('opt-source-wallhaven').textContent = t('sourceWallhaven');
+  labelOnlineStyle.textContent = t('onlineStyleLabel');
+  document.getElementById('opt-style-nature').textContent = t('styleNature');
+  document.getElementById('opt-style-minimal').textContent = t('styleMinimal');
+  document.getElementById('opt-style-arch').textContent = t('styleArchitecture');
+  document.getElementById('opt-style-space').textContent = t('styleSpace');
+  document.getElementById('opt-style-cyber').textContent = t('styleCyberpunk');
+  document.getElementById('opt-style-anime').textContent = t('styleAnime');
+  document.getElementById('opt-style-custom').textContent = t('styleCustom');
+  onlineCustomInput.placeholder = t('onlineCustomQueryPlaceholder');
+  onlineApplyBtn.textContent = t('saveBtn');
+  labelOnlineInterval.textContent = t('onlineIntervalLabel');
+  document.getElementById('opt-int-tab').textContent = t('intervalTab');
+  document.getElementById('opt-int-15m').textContent = t('interval15m');
+  document.getElementById('opt-int-1h').textContent = t('interval1h');
+  document.getElementById('opt-int-6h').textContent = t('interval6h');
+  document.getElementById('opt-int-24h').textContent = t('interval24h');
+  document.getElementById('opt-int-manual').textContent = t('intervalManual');
   wallpaperHintText.textContent = t('wallpaperHint');
 
   headingGlass.textContent = t('sectionGlass');
@@ -406,7 +451,10 @@ function renderPresets() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'preset-card';
-    btn.setAttribute('aria-pressed', String(settings.presetId === preset.id && !settings.customWallpaper));
+    btn.setAttribute(
+      'aria-pressed',
+      String(settings.presetId === preset.id && !settings.customWallpaper && !settings.onlineWallpaperEnabled)
+    );
 
     const swatch = document.createElement('span');
     swatch.className = 'preset-swatch';
@@ -427,7 +475,7 @@ function renderPresets() {
     btn.append(swatch, meta);
 
     btn.addEventListener('click', async () => {
-      await updateAndApply({ presetId: preset.id, customWallpaper: '' });
+      await updateAndApply({ presetId: preset.id, customWallpaper: '', onlineWallpaperEnabled: false });
       showToast(t('toastPreset', { name: displayName }));
     });
 
@@ -596,7 +644,7 @@ function renderWallpaperGallery() {
   const hasGallery = gallery.length > 0;
   wallpaperGalleryWrap.hidden = !hasGallery;
   wallpaperRotationRow.hidden = gallery.length <= 1;
-  autoAccentRow.hidden = !settings.customWallpaper;
+  autoAccentRow.hidden = !settings.customWallpaper && !settings.onlineWallpaperEnabled;
   if (!hasGallery) return;
 
   wallpaperGallery.replaceChildren();
@@ -614,7 +662,7 @@ function renderWallpaperGallery() {
     imgBtn.appendChild(img);
     imgBtn.addEventListener('click', async () => {
       const accent = settings.autoAccent ? await extractDominantAccent(src) : settings.customAccent;
-      await updateAndApply({ customWallpaper: src, customAccent: accent });
+      await updateAndApply({ customWallpaper: src, customAccent: accent, onlineWallpaperEnabled: false });
     });
 
     const delBtn = document.createElement('button');
@@ -741,16 +789,40 @@ function renderSettingsUI() {
     delete wallpaperEl.dataset.daylight;
   }
 
-  // Custom wallpaper
-  if (settings.customWallpaper) {
-    customWallpaperImg.src = settings.customWallpaper;
+  // Active Wallpaper (Online Dynamic vs Local Custom vs Preset)
+  const activeOnlineSrc = settings.onlineWallpaperEnabled ? (onlineCache?.dataUrl || onlineCache?.imageUrl || '') : '';
+  const activeWallpaperSrc = activeOnlineSrc || settings.customWallpaper;
+
+  if (activeWallpaperSrc) {
+    customWallpaperImg.src = activeWallpaperSrc;
     wallpaperEl.dataset.hasCustom = 'true';
-    clearWallpaperBtn.hidden = false;
+    clearWallpaperBtn.hidden = !settings.customWallpaper;
   } else {
     customWallpaperImg.removeAttribute('src');
     wallpaperEl.dataset.hasCustom = 'false';
     clearWallpaperBtn.hidden = true;
   }
+
+  if (settings.onlineWallpaperEnabled && (onlineCache?.title || onlineCache?.credit)) {
+    wallpaperCreditEl.textContent = onlineCache.title || onlineCache.credit;
+    wallpaperCreditEl.title = onlineCache.credit || onlineCache.title || '';
+    wallpaperCreditEl.hidden = false;
+  } else {
+    wallpaperCreditEl.hidden = true;
+  }
+
+  // Online wallpaper controls
+  toggleOnlineWallpaper.checked = settings.onlineWallpaperEnabled;
+  onlineWallpaperPanel.hidden = !settings.onlineWallpaperEnabled;
+  onlineNextBtn.hidden = !settings.onlineWallpaperEnabled;
+  onlineSourceSelect.value = settings.onlineSource;
+  onlineStyleRow.hidden = settings.onlineSource !== 'wallhaven';
+  onlineStyleSelect.value = settings.onlineStyle;
+  onlineCustomRow.hidden = settings.onlineSource !== 'wallhaven' || settings.onlineStyle !== 'custom';
+  if (document.activeElement !== onlineCustomInput) {
+    onlineCustomInput.value = settings.onlineCustomQuery || '';
+  }
+  onlineIntervalSelect.value = settings.onlineInterval;
 
   // Language buttons
   for (const btn of langButtons) {
@@ -1140,7 +1212,8 @@ function bindEvents() {
       await updateAndApply({
         customWallpaper: dataUrl,
         customWallpapers: nextGallery,
-        customAccent: extracted
+        customAccent: extracted,
+        onlineWallpaperEnabled: false
       });
       showToast(t('toastWallpaperSet'));
     } catch (error) {
@@ -1160,10 +1233,88 @@ function bindEvents() {
 
   toggleAutoAccent.addEventListener('change', async () => {
     const enabled = toggleAutoAccent.checked;
-    const accent = enabled && settings.customWallpaper
-      ? await extractDominantAccent(settings.customWallpaper)
-      : null;
+    const src = settings.onlineWallpaperEnabled ? onlineCache?.dataUrl : settings.customWallpaper;
+    const accent = enabled && src ? await extractDominantAccent(src) : null;
     await updateAndApply({ autoAccent: enabled, customAccent: accent });
+  });
+
+  const refreshOnlineWallpaper = async (announce = true) => {
+    if (onlineFetchBusy || !settings.onlineWallpaperEnabled) return false;
+    onlineFetchBusy = true;
+    onlineNextBtn.disabled = true;
+    if (announce) showToast(t('onlineUpdatingToast'));
+    try {
+      const granted = await ensureWallpaperHostPermission(settings.onlineSource);
+      if (!granted) {
+        await updateAndApply({ onlineWallpaperEnabled: false });
+        showToast(t('onlinePermDeniedToast'));
+        return false;
+      }
+      const next = await fetchAndCacheOnlineWallpaper(settings, getLang(), { existingCache: onlineCache });
+      onlineCache = next;
+      if (settings.autoAccent && next.accent) {
+        await updateAndApply({ customAccent: next.accent });
+      } else {
+        applyAll();
+      }
+      if (announce) showToast(t('onlineUpdatedToast'));
+      return true;
+    } catch (error) {
+      console.warn('Online wallpaper fetch failed:', error);
+      if (announce) showToast(t('onlineFailToast'));
+      return false;
+    } finally {
+      onlineFetchBusy = false;
+      onlineNextBtn.disabled = false;
+    }
+  };
+
+  toggleOnlineWallpaper.addEventListener('change', async () => {
+    const enabled = toggleOnlineWallpaper.checked;
+    if (!enabled) {
+      await updateAndApply({ onlineWallpaperEnabled: false });
+      return;
+    }
+    const granted = await ensureWallpaperHostPermission(settings.onlineSource).catch(() => false);
+    if (!granted) {
+      toggleOnlineWallpaper.checked = false;
+      showToast(t('onlinePermDeniedToast'));
+      return;
+    }
+    await updateAndApply({ onlineWallpaperEnabled: true });
+    await refreshOnlineWallpaper(true);
+  });
+
+  onlineNextBtn.addEventListener('click', () => refreshOnlineWallpaper(true));
+
+  onlineSourceSelect.addEventListener('change', async () => {
+    const src = onlineSourceSelect.value;
+    const granted = await ensureWallpaperHostPermission(src).catch(() => false);
+    if (!granted) {
+      onlineSourceSelect.value = settings.onlineSource;
+      showToast(t('onlinePermDeniedToast'));
+      return;
+    }
+    await updateAndApply({ onlineSource: src });
+    await refreshOnlineWallpaper(true);
+  });
+
+  onlineStyleSelect.addEventListener('change', async () => {
+    await updateAndApply({ onlineStyle: onlineStyleSelect.value });
+    if (onlineStyleSelect.value !== 'custom') {
+      await refreshOnlineWallpaper(true);
+    } else {
+      onlineCustomInput.focus();
+    }
+  });
+
+  onlineApplyBtn.addEventListener('click', async () => {
+    await updateAndApply({ onlineCustomQuery: onlineCustomInput.value.trim() });
+    await refreshOnlineWallpaper(true);
+  });
+
+  onlineIntervalSelect.addEventListener('change', async () => {
+    await updateAndApply({ onlineInterval: onlineIntervalSelect.value });
   });
 
   preferredAiSelect.addEventListener('change', async () => {
@@ -1732,9 +1883,26 @@ async function init() {
     }
   }
   await maybeRotateWallpaper();
+  onlineCache = await readOnlineWallpaperCache();
+  if (settings.onlineWallpaperEnabled && settings.autoAccent && onlineCache?.accent) {
+    settings.customAccent = onlineCache.accent;
+  }
   applyAll();
   await refreshExternalStates();
   bindEvents();
+
+  if (settings.onlineWallpaperEnabled && shouldRotateOnlineWallpaper(onlineCache, settings, true)) {
+    fetchAndCacheOnlineWallpaper(settings, getLang(), { existingCache: onlineCache })
+      .then(async (next) => {
+        onlineCache = next;
+        if (settings.autoAccent && next.accent) {
+          await updateAndApply({ customAccent: next.accent });
+        } else {
+          applyAll();
+        }
+      })
+      .catch(() => {});
+  }
 
   if (globalThis.chrome?.storage?.onChanged) {
     chrome.storage.onChanged.addListener((changes, area) => {
@@ -1750,6 +1918,20 @@ async function init() {
     if (settings.colorScheme === 'daylight') {
       applyPresetVariables(document.documentElement, settings);
       wallpaperEl.dataset.daylight = getDaylightPhase();
+    }
+    if (settings.onlineWallpaperEnabled && !onlineFetchBusy && shouldRotateOnlineWallpaper(onlineCache, settings, false)) {
+      onlineFetchBusy = true;
+      fetchAndCacheOnlineWallpaper(settings, getLang(), { existingCache: onlineCache })
+        .then(async (next) => {
+          onlineCache = next;
+          if (settings.autoAccent && next.accent) {
+            await updateAndApply({ customAccent: next.accent });
+          } else {
+            applyAll();
+          }
+        })
+        .catch(() => {})
+        .finally(() => { onlineFetchBusy = false; });
     }
   }, 1000);
 }

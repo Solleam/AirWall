@@ -169,6 +169,7 @@
     </main>
 
     <footer class="bottom-hint">
+      <span id="wallpaper-credit" class="wallpaper-credit" hidden></span>
       <span id="status-toast" class="status-toast" role="status" aria-live="polite"></span>
     </footer>
   </div>
@@ -233,6 +234,51 @@
               <span id="label-toggle-auto-accent">提取壁纸主色调</span>
               <input type="checkbox" class="aw-switch" role="switch" id="toggle-auto-accent">
             </label>
+            <div class="setting-row setting-row--online-head">
+              <label class="online-toggle-label" for="toggle-online-wallpaper">
+                <span id="label-toggle-online-wallpaper">在线动态壁纸</span>
+              </label>
+              <div class="row-actions">
+                <button type="button" class="pill-action" id="online-next-btn" hidden>换一张</button>
+                <input type="checkbox" class="aw-switch" role="switch" id="toggle-online-wallpaper">
+              </div>
+            </div>
+            <div class="online-wallpaper-panel" id="online-wallpaper-panel" hidden>
+              <div class="setting-row">
+                <span id="label-online-source">壁纸图源</span>
+                <select class="setting-select" id="online-source-select">
+                  <option value="bing" id="opt-source-bing">Bing 每日精选</option>
+                  <option value="wallhaven" id="opt-source-wallhaven">Wallhaven 高清库</option>
+                </select>
+              </div>
+              <div class="setting-row" id="online-style-row" hidden>
+                <span id="label-online-style">壁纸风格</span>
+                <select class="setting-select" id="online-style-select">
+                  <option value="nature" id="opt-style-nature">自然风光</option>
+                  <option value="minimal" id="opt-style-minimal">极简抽象</option>
+                  <option value="architecture" id="opt-style-arch">建筑几何</option>
+                  <option value="space" id="opt-style-space">星空宇宙</option>
+                  <option value="cyberpunk" id="opt-style-cyber">赛博霓虹</option>
+                  <option value="anime" id="opt-style-anime">二次元风景</option>
+                  <option value="custom" id="opt-style-custom">自定义关键词</option>
+                </select>
+              </div>
+              <div class="online-custom-row" id="online-custom-row" hidden>
+                <input type="text" class="online-custom-input" id="online-custom-input" maxlength="48" placeholder="例如：雪山晨雾、深海极光">
+                <button type="button" class="pill-action" id="online-apply-btn">应用</button>
+              </div>
+              <div class="setting-row">
+                <span id="label-online-interval">更换时间间隔</span>
+                <select class="setting-select" id="online-interval-select">
+                  <option value="tab" id="opt-int-tab">每次打开新标签页</option>
+                  <option value="15m" id="opt-int-15m">每 15 分钟</option>
+                  <option value="1h" id="opt-int-1h">每 1 小时</option>
+                  <option value="6h" id="opt-int-6h">每 6 小时</option>
+                  <option value="24h" id="opt-int-24h">每 24 小时</option>
+                  <option value="manual" id="opt-int-manual">仅手动切换</option>
+                </select>
+              </div>
+            </div>
           </div>
           <p class="setting-hint" id="wallpaper-hint-text">100% 本地优先 · 零统计埋点 · 所有额外权限均按需触发。</p>
         </section>

@@ -35,6 +35,11 @@
     "history",
     "tabs"
   ],
+  "optional_host_permissions": [
+    "https://www.bing.com/*",
+    "https://wallhaven.cc/*",
+    "https://w.wallhaven.cc/*"
+  ],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' data: blob: https: http:;"
   }
