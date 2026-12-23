@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script src="../shared/theme-boot.js"></script>
+  <link rel="icon" type="image/png" sizes="48x48" href="../icons/icon-48.png">
+  <title>工具与小游戏 · AirWall</title>
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <link rel="stylesheet" href="../newtab/newtab.css">
+  <link rel="stylesheet" href="hub.css">
+</head>
+<body>
+  <!-- Inherited AirWall Atmospheric Wallpaper Canvas -->
+  <div class="wallpaper" id="wallpaper" aria-hidden="true">
+    <div class="wallpaper-gradient"></div>
+    <div class="wallpaper-orbs">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="wallpaper-breeze"></div>
+    <div class="wallpaper-prism"></div>
+    <img class="wallpaper-custom" id="custom-wallpaper-img" alt="">
+    <div class="wallpaper-dim"></div>
+    <div class="wallpaper-sheen"></div>
+  </div>
+
+  <div class="page-shell hub-shell">
+    <header class="hub-header">
+      <div class="hub-header-left">
+        <a href="../newtab/newtab.html" class="glass-pill-btn hub-home-link" id="hub-home-link">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span id="hub-back-newtab-label">返回新标签页</span>
+        </a>
+        <div class="hub-brand">
+          <h1 class="hub-title" id="hub-title">工具 / 小游戏</h1>
+          <p class="hub-subtitle" id="hub-subtitle">AirWall 轻量化桌面工具箱与灵感空间</p>
+        </div>
+      </div>
+
+      <div class="hub-tabs" id="hub-tabs" role="tablist" aria-label="工具分类">
+        <button type="button" class="hub-tab is-active" data-filter="all" role="tab" aria-selected="true" id="tab-all">全部</button>
+        <button type="button" class="hub-tab" data-filter="tools" role="tab" aria-selected="false" id="tab-tools">实用小工具</button>
+        <button type="button" class="hub-tab" data-filter="games" role="tab" aria-selected="false" id="tab-games">经典小游戏</button>
+        <button type="button" class="hub-tab" data-filter="ai" role="tab" aria-selected="false" id="tab-ai">AI 工具</button>
+      </div>
+    </header>
+
+    <main class="hub-main">
+      <!-- Launchpad Cards -->
+      <section class="hub-launchpad" id="hub-launchpad" aria-label="工具与游戏列表"></section>
+
+      <!-- Active Tool / Game Workspace -->
+      <section class="hub-stage" id="hub-stage" hidden aria-live="polite">
+        <div class="hub-stage-bar">
+          <button type="button" class="glass-pill-btn" id="hub-stage-back">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span id="hub-stage-back-label">返回列表</span>
+          </button>
+          <div class="hub-stage-meta">
+            <span class="hub-stage-badge" id="hub-stage-badge">小工具</span>
+            <h2 class="hub-stage-title" id="hub-stage-title">工具名称</h2>
+          </div>
+          <span class="hub-stage-hint" id="hub-stage-hint">Esc 返回</span>
+        </div>
+        <div class="hub-stage-body" id="hub-stage-body"></div>
+      </section>
+    </main>
+
+    <footer class="bottom-hint">
+      <span id="status-toast" class="status-toast" role="status" aria-live="polite"></span>
+    </footer>
+  </div>
+
+  <!-- Custom AI Link Modal -->
+  <dialog id="ai-dialog" class="modal" closedby="any" aria-labelledby="ai-modal-title">
+    <form class="modal-card" id="ai-form" novalidate>
+      <header class="modal-header">
+        <h2 class="modal-title" id="ai-modal-title">添加自定义 AI 工具</h2>
+        <button type="button" class="icon-btn" id="ai-modal-close" aria-label="关闭弹窗">×</button>
+      </header>
+      <div class="modal-fields">
+        <div class="field-group">
+          <label for="ai-name-input" id="ai-name-label">名称</label>
+          <input type="text" id="ai-name-input" maxlength="24" required placeholder="例如：Claude">
+        </div>
+        <div class="field-group">
+          <label for="ai-url-input" id="ai-url-label">网址</label>
+          <input type="url" id="ai-url-input" required placeholder="https://claude.ai">
+        </div>
+        <div class="field-group">
+          <label for="ai-desc-input" id="ai-desc-label">简介（可选）</label>
+          <input type="text" id="ai-desc-input" maxlength="36" placeholder="深度长文与编程助手">
+        </div>
+        <p class="field-error" id="ai-url-error" hidden>请输入有效的 http 或 https 网址。</p>
+      </div>
+      <footer class="modal-actions">
+        <div class="modal-actions-right">
+          <button type="button" class="ghost-btn" id="ai-cancel-btn">取消</button>
+          <button type="submit" class="primary-btn" id="ai-save-btn">添加</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <script type="module" src="hub.js"></script>
+</body>
+</html>

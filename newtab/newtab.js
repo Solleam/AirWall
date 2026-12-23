@@ -29,6 +29,7 @@ let suppressNextCardClick = false;
 // DOM refs
 const wallpaperEl = document.getElementById('wallpaper');
 const customWallpaperImg = document.getElementById('custom-wallpaper-img');
+const openHubText = document.getElementById('open-hub-text');
 const openSettingsBtn = document.getElementById('open-settings-btn');
 const openSettingsText = document.getElementById('open-settings-text');
 const closeSettingsBtn = document.getElementById('close-settings-btn');
@@ -238,6 +239,7 @@ function applyLocalizedCopy() {
   const lang = getLang();
   document.title = t('pageTitle');
 
+  openHubText.textContent = t('hubBtn');
   openSettingsText.textContent = t('customizeBtn');
 
   searchEngineLabel.textContent = t('searchEngineAria');
