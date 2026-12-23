@@ -171,6 +171,13 @@
     <footer class="bottom-hint">
       <div class="wallpaper-bar" id="wallpaper-bar" hidden>
         <span id="wallpaper-credit" class="wallpaper-credit-label"></span>
+        <button type="button" class="wallpaper-next-icon" id="quick-save-wallpaper-btn" hidden aria-label="保存当前在线壁纸到本地" title="保存当前在线壁纸到本地">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
         <button type="button" class="wallpaper-next-icon" id="quick-next-wallpaper-btn" aria-label="切换下一张壁纸" title="切换下一张壁纸">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="23 4 23 10 17 10"></polyline>
@@ -317,6 +324,7 @@
             </div>
             <div class="online-action-row" id="online-action-row" hidden>
               <button type="button" class="primary-btn online-next-full" id="online-next-btn">换一张壁纸</button>
+              <button type="button" class="ghost-btn" id="online-save-btn">保存壁纸</button>
             </div>
           </div>
 

@@ -148,6 +148,7 @@ const labelToggleOnlineWallpaper = document.getElementById('label-toggle-online-
 const toggleOnlineWallpaper = document.getElementById('toggle-online-wallpaper');
 const onlineActionRow = document.getElementById('online-action-row');
 const onlineNextBtn = document.getElementById('online-next-btn');
+const onlineSaveBtn = document.getElementById('online-save-btn');
 const onlineWallpaperPanel = document.getElementById('online-wallpaper-panel');
 const labelOnlineSource = document.getElementById('label-online-source');
 const onlineSourceSelect = document.getElementById('online-source-select');
@@ -170,6 +171,7 @@ const labelOnlineInterval = document.getElementById('label-online-interval');
 const onlineIntervalSelect = document.getElementById('online-interval-select');
 const wallpaperBarEl = document.getElementById('wallpaper-bar');
 const wallpaperCreditEl = document.getElementById('wallpaper-credit');
+const quickSaveWallpaperBtn = document.getElementById('quick-save-wallpaper-btn');
 const quickNextWallpaperBtn = document.getElementById('quick-next-wallpaper-btn');
 const wallpaperHintText = document.getElementById('wallpaper-hint-text');
 const headingGlass = document.getElementById('heading-glass');
@@ -377,6 +379,8 @@ function applyLocalizedCopy() {
   wpModePresetBtn.textContent = t('wallpaperModePreset');
   wpModeLocalBtn.textContent = t('wallpaperModeLocal');
   wpModeOnlineBtn.textContent = t('wallpaperModeOnline');
+  quickSaveWallpaperBtn.setAttribute('aria-label', t('onlineSaveAria'));
+  quickSaveWallpaperBtn.title = t('onlineSaveAria');
   quickNextWallpaperBtn.setAttribute('aria-label', t('quickNextWallpaperAria'));
   quickNextWallpaperBtn.title = t('quickNextWallpaperAria');
   headingCustomWallpaper.textContent = t('customWallpaperSection');
@@ -390,6 +394,7 @@ function applyLocalizedCopy() {
   labelToggleAutoAccent.textContent = t('toggleAutoAccent');
   labelToggleOnlineWallpaper.textContent = t('toggleOnlineWallpaper');
   onlineNextBtn.textContent = t('onlineNextBtn');
+  onlineSaveBtn.textContent = t('onlineSaveBtn');
   labelOnlineSource.textContent = t('onlineSourceLabel');
   document.getElementById('opt-source-bing').textContent = t('sourceBing');
   document.getElementById('opt-source-wallhaven').textContent = t('sourceWallhaven');
@@ -858,6 +863,9 @@ function renderSettingsUI() {
     wallpaperBarEl.hidden = true;
   }
 
+  const showSaveOnline = Boolean(settings.onlineWallpaperEnabled && activeOnlineSrc);
+  quickSaveWallpaperBtn.hidden = !showSaveOnline;
+  onlineSaveBtn.hidden = !showSaveOnline;
   // Wallpaper source tabs & panels
   const activeTab =
     wallpaperUiTab ||
@@ -1387,6 +1395,37 @@ function bindEvents() {
   });
 
   onlineNextBtn.addEventListener('click', () => refreshOnlineWallpaper(true));
+
+  const saveCurrentOnlineWallpaper = async () => {
+    if (!settings.onlineWallpaperEnabled) return;
+    const src = onlineCache?.dataUrl || onlineCache?.imageUrl;
+    if (!src) return;
+    let href = src;
+    let revokeUrl = null;
+    try {
+      if (!src.startsWith('data:')) {
+        const res = await fetch(src);
+        if (!res.ok) throw new Error('Download failed');
+        const blob = await res.blob();
+        revokeUrl = URL.createObjectURL(blob);
+        href = revokeUrl;
+      }
+      const ext = href.startsWith('data:image/jpeg') ? 'jpg' : href.startsWith('data:image/png') ? 'png' : 'webp';
+      const sourceTag = (onlineCache?.source || settings.onlineSource || 'online').replace(/[^a-z0-9_-]/gi, '');
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = `airwall-${sourceTag}-${Date.now()}.${ext}`;
+      a.click();
+      showToast(t('onlineSavedToast'));
+    } catch {
+      showToast(t('onlineFailToast'));
+    } finally {
+      if (revokeUrl) setTimeout(() => URL.revokeObjectURL(revokeUrl), 1000);
+    }
+  };
+
+  quickSaveWallpaperBtn.addEventListener('click', saveCurrentOnlineWallpaper);
+  onlineSaveBtn.addEventListener('click', saveCurrentOnlineWallpaper);
 
   onlineSourceSelect.addEventListener('change', async () => {
     const src = onlineSourceSelect.value;
