@@ -18,6 +18,7 @@ import {
 
 let settings = mergeWithDefaults(null);
 let editingShortcutId = null;
+let onboardingStep = 1;
 let toastTimer = null;
 
 const systemDarkMedia = window.matchMedia('(prefers-color-scheme: dark)');
@@ -57,8 +58,11 @@ const onboardingTitle = document.getElementById('onboarding-title');
 const onboardingDesc = document.getElementById('onboarding-desc');
 const onboardingAddBtn = document.getElementById('onboarding-add-btn');
 const onboardingBookmarksBtn = document.getElementById('onboarding-bookmarks-btn');
+const onboardingPrevBtn = document.getElementById('onboarding-prev-btn');
+const onboardingNextBtn = document.getElementById('onboarding-next-btn');
 const onboardingDismissBtn = document.getElementById('onboarding-dismiss-btn');
 const onboardingCloseBtn = document.getElementById('onboarding-close-btn');
+const onboardingBottomPointer = document.getElementById('onboarding-bottom-pointer');
 
 const focusSection = document.getElementById('focus-section');
 const focusTagLabel = document.getElementById('focus-tag-label');
@@ -143,6 +147,28 @@ function getLang() {
 
 function t(key, vars) {
   return createTranslator(getLang())(key, vars);
+}
+
+function renderOnboardingCard() {
+  if (!onboardingCard) return;
+  const isStep2 = onboardingStep === 2;
+  onboardingCard.dataset.step = String(onboardingStep);
+  onboardingBadge.textContent = t(isStep2 ? 'onboardingBadge2' : 'onboardingBadge1');
+  onboardingTitle.textContent = t(isStep2 ? 'onboardingTitle2' : 'onboardingTitle1');
+  onboardingDesc.textContent = t(isStep2 ? 'onboardingDesc2' : 'onboardingDesc1');
+  onboardingAddBtn.textContent = t('onboardingAddBtn');
+  onboardingBookmarksBtn.textContent = t('onboardingBookmarksBtn');
+  onboardingPrevBtn.textContent = t('onboardingPrevBtn');
+  onboardingNextBtn.textContent = t('onboardingNextBtn');
+  onboardingDismissBtn.textContent = t('onboardingFinishBtn');
+  onboardingCloseBtn.setAttribute('aria-label', t('onboardingCloseAria'));
+
+  onboardingAddBtn.hidden = isStep2;
+  onboardingBookmarksBtn.hidden = isStep2;
+  onboardingNextBtn.hidden = isStep2;
+  onboardingPrevBtn.hidden = !isStep2;
+  onboardingDismissBtn.hidden = !isStep2;
+  onboardingBottomPointer.hidden = !isStep2;
 }
 
 function getPresetDisplayName(preset) {
@@ -268,14 +294,7 @@ function applyLocalizedCopy() {
   importConfigLabel.textContent = t('importConfig');
   resetConfigBtn.textContent = t('resetConfig');
 
-  onboardingBadge.textContent = t('onboardingBadge');
-  onboardingTitle.textContent = t('onboardingTitle');
-  onboardingDesc.textContent = t('onboardingDesc');
-  onboardingAddBtn.textContent = t('onboardingAddBtn');
-  onboardingBookmarksBtn.textContent = t('onboardingBookmarksBtn');
-  onboardingDismissBtn.textContent = t('onboardingDismissBtn');
-  onboardingCloseBtn.setAttribute('aria-label', t('onboardingCloseAria'));
-
+  renderOnboardingCard();
   closeShortcutModalBtn.setAttribute('aria-label', t('modalCloseAria'));
   shortcutTitleLabel.textContent = t('fieldName');
   shortcutTitleInput.placeholder = t('fieldNamePlaceholder');
@@ -831,6 +850,14 @@ function bindEvents() {
 
   onboardingAddBtn.addEventListener('click', () => openShortcutModal(null));
   onboardingBookmarksBtn.addEventListener('click', handleImportBookmarks);
+  onboardingNextBtn.addEventListener('click', () => {
+    onboardingStep = 2;
+    renderOnboardingCard();
+  });
+  onboardingPrevBtn.addEventListener('click', () => {
+    onboardingStep = 1;
+    renderOnboardingCard();
+  });
   onboardingDismissBtn.addEventListener('click', dismissOnboarding);
   onboardingCloseBtn.addEventListener('click', dismissOnboarding);
   importBookmarksBtn.addEventListener('click', handleImportBookmarks);

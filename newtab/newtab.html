@@ -95,20 +95,28 @@
         <p class="visually-hidden" id="shortcuts-live-status" role="status" aria-live="polite"></p>
       </section>
 
-      <!-- First-Install Onboarding Tip -->
-      <aside class="onboarding-card" id="onboarding-card" hidden aria-labelledby="onboarding-title">
+      <!-- First-Install Dynamic Stepped Onboarding Guide -->
+      <aside class="onboarding-card" id="onboarding-card" data-step="1" hidden aria-labelledby="onboarding-title">
         <div class="onboarding-top">
-          <span class="onboarding-badge" id="onboarding-badge">首次使用提示</span>
+          <span class="onboarding-badge" id="onboarding-badge">引导 1 / 2 · 快捷方式</span>
           <button type="button" class="onboarding-close" id="onboarding-close-btn" aria-label="关闭首次引导提示">×</button>
         </div>
         <h2 class="onboarding-title" id="onboarding-title">为什么没有自动同步原版新标签页快捷方式？</h2>
         <p class="onboarding-desc" id="onboarding-desc">
-          受 Chrome 浏览器安全沙箱限制，所有扩展均无法自动读取原版新标签页上手动固定的快捷方式。你可以随时点击「+ 添加快捷」建立常用入口，或一键从书签栏导入。
+          受 Chrome 安全沙箱限制，所有扩展均无法自动读取原版新标签页上手动固定的快捷方式。你可以随时点击「+ 添加快捷」建立常用入口，或一键从书签栏导入。
         </p>
         <div class="onboarding-actions">
           <button type="button" class="primary-btn onboarding-btn" id="onboarding-add-btn">+ 添加快捷方式</button>
           <button type="button" class="ghost-btn onboarding-btn" id="onboarding-bookmarks-btn">从书签栏导入</button>
-          <button type="button" class="ghost-btn onboarding-btn onboarding-dismiss" id="onboarding-dismiss-btn">知道了，不再提示</button>
+          <button type="button" class="ghost-btn onboarding-btn" id="onboarding-prev-btn" hidden>‹ 上一步</button>
+          <button type="button" class="ghost-btn onboarding-btn onboarding-next" id="onboarding-next-btn">下一步 ›</button>
+          <button type="button" class="primary-btn onboarding-btn onboarding-dismiss" id="onboarding-dismiss-btn" hidden>完成，不再提示</button>
+        </div>
+        <div class="onboarding-bottom-pointer" id="onboarding-bottom-pointer" aria-hidden="true" hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="4" x2="12" y2="19"></line>
+            <polyline points="6 13 12 19 18 13"></polyline>
+          </svg>
         </div>
       </aside>
 
