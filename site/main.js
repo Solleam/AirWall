@@ -5,33 +5,33 @@ const isZh = document.documentElement.lang.toLowerCase().startsWith('zh');
 const PRESETS = {
   'ether-mist': {
     label: isZh ? '晴空微风 · Ether Mist' : 'Ether Mist',
-    light: { bg: 'linear-gradient(135deg, #e0f2fe, #eef6ff, #ddd6fe)', o1: 'rgba(56,189,248,.55)', o2: 'rgba(129,140,248,.42)' },
-    dark: { bg: 'linear-gradient(135deg, #071224, #0c2748, #1a1b4b)', o1: 'rgba(56,189,248,.34)', o2: 'rgba(99,102,241,.36)' }
+    light: { bg: 'linear-gradient(135deg, #7dd3fc, #dff1ff, #a5b4fc)', o1: 'rgba(14,165,233,.56)', o2: 'rgba(99,102,241,.44)' },
+    dark: { bg: 'linear-gradient(135deg, #050f22, #0c3560, #251e62)', o1: 'rgba(56,189,248,.48)', o2: 'rgba(129,140,248,.44)' }
   },
   'aurora-silk': {
     label: isZh ? '极光轻纱 · Aurora Silk' : 'Aurora Silk',
-    light: { bg: 'linear-gradient(135deg, #a7f3d0, #ecfdf5, #e9d5ff)', o1: 'rgba(16,185,129,.45)', o2: 'rgba(56,189,248,.45)' },
-    dark: { bg: 'linear-gradient(135deg, #04161a, #06332f, #261447)', o1: 'rgba(16,185,129,.34)', o2: 'rgba(168,85,247,.28)' }
+    light: { bg: 'linear-gradient(135deg, #6ee7b7, #dcfcf0, #c4b5fd)', o1: 'rgba(16,185,129,.50)', o2: 'rgba(14,165,233,.48)' },
+    dark: { bg: 'linear-gradient(135deg, #03151b, #064e3b, #2e1659)', o1: 'rgba(16,185,129,.46)', o2: 'rgba(168,85,247,.38)' }
   },
   'peach-cloud': {
     label: isZh ? '暮色云岚 · Sunset Cloud' : 'Sunset Cloud',
-    light: { bg: 'linear-gradient(135deg, #fed7aa, #fff5f5, #fbcfe8)', o1: 'rgba(251,146,60,.46)', o2: 'rgba(244,114,182,.42)' },
-    dark: { bg: 'linear-gradient(135deg, #190c18, #3b152a, #431d19)', o1: 'rgba(244,114,182,.30)', o2: 'rgba(251,146,60,.26)' }
+    light: { bg: 'linear-gradient(135deg, #fdba74, #ffedf2, #f9a8d4)', o1: 'rgba(249,115,22,.48)', o2: 'rgba(236,72,153,.44)' },
+    dark: { bg: 'linear-gradient(135deg, #190a1a, #531838, #552116)', o1: 'rgba(244,114,182,.42)', o2: 'rgba(251,146,60,.36)' }
   },
   'glacier-glass': {
     label: isZh ? '冰川棱镜 · Glacier Prism' : 'Glacier Prism',
-    light: { bg: 'linear-gradient(135deg, #cbd5e1, #f1f5f9, #e0f2fe)', o1: 'rgba(100,116,139,.30)', o2: 'rgba(56,189,248,.36)' },
-    dark: { bg: 'linear-gradient(135deg, #090d16, #152033, #0f172a)', o1: 'rgba(96,165,250,.26)', o2: 'rgba(56,189,248,.20)' }
+    light: { bg: 'linear-gradient(135deg, #93c5fd, #e2effc, #bae6fd)', o1: 'rgba(59,130,246,.44)', o2: 'rgba(34,211,238,.42)' },
+    dark: { bg: 'linear-gradient(135deg, #070e1c, #14335c, #1e1b4b)', o1: 'rgba(96,165,250,.42)', o2: 'rgba(34,211,238,.36)' }
   },
   'forest-dew': {
     label: isZh ? '森氧晨露 · Forest Dew' : 'Forest Dew',
-    light: { bg: 'linear-gradient(135deg, #bbf7d0, #f2f9f1, #d9f99d)', o1: 'rgba(74,222,128,.42)', o2: 'rgba(45,212,191,.36)' },
-    dark: { bg: 'linear-gradient(135deg, #07140e, #102d1f, #0c2c2c)', o1: 'rgba(52,211,153,.28)', o2: 'rgba(45,212,191,.22)' }
+    light: { bg: 'linear-gradient(135deg, #86efac, #e5f9eb, #99f6e4)', o1: 'rgba(34,197,94,.46)', o2: 'rgba(20,184,166,.44)' },
+    dark: { bg: 'linear-gradient(135deg, #04140d, #0e3f28, #0b3b3c)', o1: 'rgba(52,211,153,.40)', o2: 'rgba(45,212,191,.34)' }
   },
   'obsidian-air': {
     label: isZh ? '曜石微澜 · Obsidian Air' : 'Obsidian Air',
-    light: { bg: 'linear-gradient(135deg, #e2e8f0, #f4f4f8, #ddd6fe)', o1: 'rgba(99,102,241,.30)', o2: 'rgba(148,163,184,.35)' },
-    dark: { bg: 'linear-gradient(135deg, #06070b, #121521, #1b1630)', o1: 'rgba(129,140,248,.26)', o2: 'rgba(167,139,250,.20)' }
+    light: { bg: 'linear-gradient(135deg, #a5b4fc, #eaeaff, #93c5fd)', o1: 'rgba(99,102,241,.46)', o2: 'rgba(139,92,246,.40)' },
+    dark: { bg: 'linear-gradient(135deg, #05070e, #1a2042, #2d1c52)', o1: 'rgba(129,140,248,.44)', o2: 'rgba(167,139,250,.38)' }
   }
 };
 

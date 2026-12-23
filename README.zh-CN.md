@@ -6,7 +6,7 @@
 
   <img src="icons/icon-128.png" width="96" height="96" alt="AirWall Logo">
   <h1>AirWall</h1>
-  <p><strong>面向全球用户的轻盈通透玻璃拟态 Chrome 新标签页与动态壁纸主题</strong></p>
+  <p><strong>轻盈通透的空气感玻璃拟态 Chrome 新标签页、智能 OmniBox 与本地百宝箱</strong></p>
   <p>
     <a href="https://airwall.solleam.com/"><b>官方网站 (airwall.solleam.com)</b></a> ·
     <a href="https://airwall.solleam.com/en/"><b>English Site (airwall.solleam.com/en/)</b></a>
@@ -15,48 +15,55 @@
     <img src="https://img.shields.io/badge/Manifest-V3-0369a1?style=flat-square" alt="Manifest V3">
     <img src="https://img.shields.io/badge/Stack-Vanilla%20HTML%2FCSS%2FJS-047857?style=flat-square" alt="Vanilla Web">
     <img src="https://img.shields.io/badge/%E5%8F%8C%E8%AF%AD%E6%94%AF%E6%8C%81-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-be185d?style=flat-square" alt="双语支持">
-    <img src="https://img.shields.io/badge/Permissions-storage%20%26%20favicon-4338ca?style=flat-square" alt="最小权限">
+    <img src="https://img.shields.io/badge/Permissions-%E6%9D%83%E9%99%90%E6%8C%89%E9%9C%80%E7%94%B3%E8%AF%B7-4338ca?style=flat-square" alt="权限按需申请">
     <img src="https://img.shields.io/badge/License-GPL--3.0-0f766e?style=flat-square" alt="GPL-3.0 协议">
-    <img src="https://img.shields.io/badge/Privacy-100%25%20Local-0f172a?style=flat-square" alt="本地隐私">
+    <img src="https://img.shields.io/badge/Privacy-100%25%20%E6%9C%AC%E5%9C%B0%E4%BC%98%E5%85%88-0f172a?style=flat-square" alt="本地隐私">
   </p>
 </div>
 
-**AirWall** 是一款基于 **Chrome Manifest V3** 原生构建的新标签页（New Tab）壁纸与主题扩展。它以「轻盈、通透、低干扰」为设计核心，内置多套纯 CSS 驱动的空气感动态渐变壁纸与玻璃拟态组件，支持浅/深色自动适配、本地壁纸上传、**中英文双语一键切换**与多标签页即时同步，全程零外部依赖、零网络追踪。
+**AirWall** 是一款基于 **Chrome Manifest V3** 原生打造的空气感玻璃拟态新标签页与轻量化桌面工作台。它将 **6 套高通透棱镜渐变壁纸**、**昼夜流转光影**、**多壁纸轮换与主色调自动取色**、**OmniBox 命令搜索栏**（`=算式`、`ai 提问`、`@引擎`、`/工具`）、**多场景书签分组**、**一键标签页工作组收纳**以及独立的 **「工具 / 小游戏」空间**（前置自拍镜、计算器、备忘录贴纸、跨页常驻白噪音、番茄专注钟、坦克大战、俄罗斯方块与 AI 导航）融为一体，全程**无广告、无资讯流、零隐私埋点**。
 
 ---
 
 ## 界面预览
 
-### 新标签页（浅色模式 · 晴空微风 / 深色模式 · 极光轻纱）
+### 新标签页（晴空浅色 · 极光深色）
 
 <table>
   <tr>
     <td align="center" width="50%">
       <img src="docs/images/preview-light.png" alt="AirWall 浅色模式预览">
       <br>
-      <sub><b>晴空浅色（晴空微风 Ether Mist）</b></sub>
+      <sub><b>晴空浅色 — 场景分组切换、OmniBox 搜索与实时状态胶囊</b></sub>
     </td>
     <td align="center" width="50%">
       <img src="docs/images/preview-dark.png" alt="AirWall 深色模式预览">
       <br>
-      <sub><b>静谧深色（极光轻纱 Aurora Silk）</b></sub>
+      <sub><b>静谧深色 — 高透极光玻璃质感与置顶便签联动</b></sub>
     </td>
   </tr>
 </table>
 
-### 主题定制抽屉 & 工具栏快捷弹窗
+### 工具 / 小游戏大厅 · 主题定制抽屉 · 工具栏弹窗
 
 <table>
+  <tr>
+    <td align="center" width="100%" colspan="2">
+      <img src="docs/images/preview-hub.png" alt="AirWall 工具与小游戏大厅预览">
+      <br>
+      <sub><b>工具 / 小游戏大厅 — 自拍镜、计算器、贴纸、跨页白噪音、番茄钟、坦克大战、俄罗斯方块与 AI 导航</b></sub>
+    </td>
+  </tr>
   <tr>
     <td align="center" width="64%">
       <img src="docs/images/preview-dark-drawer.png" alt="AirWall 右侧主题定制抽屉">
       <br>
-      <sub><b>新标签页右侧滑出「主题定制」面板</b></sub>
+      <sub><b>右侧滑出「主题定制」面板（昼夜流转、5 图壁纸画廊、云同步与工作组恢复）</b></sub>
     </td>
     <td align="center" width="36%">
       <img src="docs/images/preview-popup.png" width="280" alt="AirWall 工具栏弹窗">
       <br>
-      <sub><b>Chrome 工具栏弹窗（暮色云岚）</b></sub>
+      <sub><b>Chrome 工具栏快捷弹窗与一键收纳标签页</b></sub>
     </td>
   </tr>
 </table>
@@ -65,18 +72,28 @@
 
 ## 核心特性
 
-- **中英文双语体验（`English` / `简体中文`）**：原生支持 Chrome `_locales` 多语言清单与自动浏览器语言识别，可在「主题定制」抽屉与工具栏弹窗中一键切换界面语言。
-- **极简无干扰桌面与有序设置层级**：桌面仅保留右上角一颗「主题定制」入口；其余功能按 iPhone 式交互哲学梳理为四层有序结构（外观与壁纸 → 玻璃质感 → 桌面组件 → 语言与维护），常用优先、低频收拢。
-- **空气感玻璃拟态视觉**：采用原生 CSS `backdrop-filter`、`color-scheme: light dark`、`light-dark()` 与 `color-mix(in oklab, ...)` 构建自适应玻璃层，首屏同步注入主题偏好，打开新标签页不闪屏。
-- **6 套内置动态壁纸与微风呼吸动效**：纯 CSS 渐变、柔光光斑慢速漂移与微风扫光层渲染，本地自定义壁纸亦支持轻柔呼吸动效；可随时在抽屉或弹窗关闭，并尊重系统 `prefers-reduced-motion` 与高对比度模式（`forced-colors`）。
-- **本地自定义壁纸**：支持上传任意本地图片，在浏览器端自动通过 `<canvas>` 压缩裁剪（最大 1920×1080 WebP/JPEG）后离线保存于 `chrome.storage.local`。
-- **玻璃质感实时精调**：在右侧「主题定制」抽屉中拖动滑块即可实时预览 **背景模糊度（4–40px）**、**玻璃通透度（25–90%）** 与 **背景遮罩浓度（0–60%）**。
-- **高效新标签页组件**：
-  - **等宽数字时钟与问候语**：支持 12/24 小时制切换、可选秒数显示、根据语言与时段展示本地化日期和问候。
-  - **聚合搜索栏**：内置 Google、Bing、DuckDuckGo、百度、GitHub 切换；支持输入域名/URL 直接跳转；**兼容中文输入法（IME）组合输入**，拼音选词回车不会误提交。
-  - **8 列居中快捷导航坞**：每行最多整齐排布 8 个紧凑玻璃书签（不足一行自动居中），支持**动态获取网站真实 Favicon 图标**（12 小时缓存自动复检、失败优雅回退首字母徽章、支持手动刷新图标）、**丝滑 FLIP 拖拽排序与 `Alt + 方向键` 键盘换位**；「添加快捷」入口平时自动隐藏不占桌面空间，悬停/聚焦或进入「主题定制」即可随时添加。
-  - **今日聚焦便签**：轻量单行专注备忘，输入后自动防抖保存。
-- **工具栏 Popup 实时联动**：点击浏览器右上角 AirWall 图标即可快速切换语言、浅/深色模式、壁纸主题、动态微风与组件开关，所有已打开的新标签页会通过 `chrome.storage.onChanged` 毫秒级同步更新。
+- **高通透空气玻璃视觉 &amp; 6 套棱镜流光壁纸**：内置多层氛围梯度、棱镜折射光影层（`.wallpaper-prism`）与上下内高光玻璃边缘；首屏同步注入主题，零闪屏加载，全面适配系统减弱动态效果与高对比度模式。
+- **昼夜流转 + 多壁纸轮换 + 自动取色**：
+  - 外观支持 **跟随系统 / 浅色 / 深色 / 昼夜流转**，从清晨、晴昼、落日到深夜自动流转氛围光影。
+  - 支持在本地保存最多 **5 张自定义壁纸**缩略图画廊，可设「固定当前 / 每次新标签页轮换 / 每日更换」，并自动提取图片饱和主色调作为全页 `--aw-accent` 主题色。
+- **OmniBox 智能搜索与玻璃引擎菜单（按 `/` 快速聚焦）**：
+  - 原生毛玻璃 Popover 引擎菜单，告别生硬的系统 `<select>` 下拉框；内置 Google、Bing、DuckDuckGo、百度、GitHub，并完整兼容中文输入法 `isComposing` 防误触。
+  - **`= 算式` 实时计算**：输入 `= (12 + 8) * 3` 立即显示答案，回车一键复制。
+  - **`ai 提问` 一键直达**：自动复制问题并唤醒你在设置中指定的默认 AI（ChatGPT / Claude / Gemini / DeepSeek / Kimi / Perplexity）。
+  - **`@引擎` &amp; `/工具` 快捷指令**：输入 `@gh` `@b` 秒切引擎；输入 `/mirror` `/tank` `/notes` `/noise` 直跳对应工具。
+  - **多源实时联想**：同步检索全部分组快捷方式、已授权书签及浏览历史（均严格按需申请权限）。
+- **多场景书签分组（`日常` / `工作` / `灵感`）**：
+  - 快捷栏上方提供轻量化分组切换药丸（支持 `Alt + 1/2/3` 快捷键），最多 8 列对称排布，支持动态 Favicon 图标获取、丝滑 FLIP 拖拽与 `Alt + 方向键` 排序，并内建两步式首次安装引导与云端同步书签栏一键导入。
+- **「工具 / 小游戏」独立灵感空间（[hub/hub.html](hub/hub.html)）**：
+  - **自拍镜**：仅在点击开启后通过 `getUserMedia` 调用前置摄像头，支持镜像翻转、屏幕补光滑块、多镜头切换与本地 PNG 拍照保存。
+  - **计算器**：安全递归下降算式解析，支持键盘直输、计算历史回填与复制。
+  - **备忘录贴纸**：多色玻璃便利贴自动本地保存，置顶内容会柔和联动显示在新标签页「今日聚焦」右侧。
+  - **后台常驻白噪音混音**：纯 Web Audio API 合成春雨、海浪、壁炉、林风、粉红专注白噪，通过 Chrome **Offscreen Document** 实现切回新标签页后持续播音，并在主屏左上角展示极简可点停胶囊。
+  - **同步番茄专注钟**：25 / 5 / 15 分钟倒计时与轻柔提示音，实时状态与新标签页胶囊双向同步。
+  - **经典小游戏**：**坦克大战**（13×13 砖墙/钢墙/草丛/护盾波次/触屏按键）与 **俄罗斯方块**（7-bag 随机/幽灵落点/暂存/硬降落），本地记录最高分。
+  - **AI 效率工具导航**：内置主流 AI 工具 + 常用指令模板一键复制 + 自定义 AI 链接管理。
+- **标签页一键收纳与跨设备云同步**：
+  - 在 Popup 或主题抽屉点击「收纳当前窗口标签页」，将所有打开网页存为工作组随时整组恢复；支持一键开启 `chrome.storage.sync` 跨设备云同步与 JSON 导入导出。
 
 ---
 
@@ -84,12 +101,12 @@
 
 | 预设 ID | 中文名称 | 英文名称 | 视觉调性 | 强调色（浅色 / 深色） |
 | :--- | :--- | :--- | :--- | :--- |
-| `ether-mist` | **晴空微风** | Ether Mist | 清透天蓝、冰晶青与柔白空气层 | `#0369a1` / `#38bdf8` |
-| `aurora-silk` | **极光轻纱** | Aurora Silk | 翡翠青、薄荷蓝与微紫极光 | `#047857` / `#34d399` |
-| `peach-cloud` | **暮色云岚** | Sunset Cloud | 柔粉桃、暖杏橙与晚霞紫 | `#be185d` / `#f472b6` |
-| `glacier-glass` | **冰川棱镜** | Glacier Prism | 冷冽银灰、极地冰蓝与深海靛 | `#1d4ed8` / `#60a5fa` |
-| `forest-dew` | **森氧晨露** | Forest Dew | 青柠浅绿、松烟墨绿与晨雾 | `#15803d` / `#4ade80` |
-| `obsidian-air` | **曜石微澜** | Obsidian Air | 极简低饱和灰蓝与深空质感 | `#4338ca` / `#818cf8` |
+| `ether-mist` | **晴空微风** | Ether Mist | 晶莹冰天蓝、紫罗兰雾与通透棱镜光 | `#0369a1` / `#38bdf8` |
+| `aurora-silk` | **极光轻纱** | Aurora Silk | 翡翠薄荷、碧海青与极光微紫辉光 | `#047857` / `#34d399` |
+| `peach-cloud` | **暮色云岚** | Sunset Cloud | 柔杏暖橙、蔷薇粉与暮色紫岚 | `#be185d` / `#f472b6` |
+| `glacier-glass` | **冰川棱镜** | Glacier Prism | 清冽冰蓝、极地青与蓝靛冷光 | `#1d4ed8` / `#60a5fa` |
+| `forest-dew` | **森氧晨露** | Forest Dew | 晨露翠绿、浅松碧与森氧微光 | `#15803d` / `#4ade80` |
+| `obsidian-air` | **曜石微澜** | Obsidian Air | 靛蓝微光、淡薰衣草雾与深邃曜石 | `#4338ca` / `#818cf8` |
 
 ---
 
@@ -99,88 +116,68 @@
    ```zsh
    git clone git@github.com:Solleam/AirWall.git
    ```
-2. 打开 Chrome 浏览器，访问地址栏：
-   ```text
-   chrome://extensions/
-   ```
-3. 打开右上角的 **开发者模式（Developer mode）**。
-4. 点击左上角 **加载已解压的扩展程序（Load unpacked）**，选择克隆下来的 `AirWall` 文件夹。
-5. 建议在工具栏右上角「拼图」菜单中将 **AirWall** 固定，新建标签页即可体验。
+2. 打开 Chrome 访问 `chrome://extensions/` 并开启右上角 **开发者模式**。
+3. 点击 **加载已解压的扩展程序（Load unpacked）**，选择克隆的 `AirWall` 文件夹。
+4. 在扩展菜单固定 **AirWall**，即可随时通过弹窗一键收纳标签页或切换主题。
 
 ---
 
-## 快捷键与使用技巧
+## 快捷键与效率技巧
 
 | 操作 | 说明 |
 | :--- | :--- |
-| `/` | 在空闲状态下快速将焦点移至搜索框 |
-| `Enter` | 提交搜索或直接打开输入的网址（支持中文输入法防误触） |
-| 拖拽卡片 / `Alt + 方向键` | 调整快捷方式顺序（拖拽中按 `Esc` 可取消还原） |
-| 悬停书签区 / 主题定制 | 唤出隐藏的「+ 添加快捷」入口 |
-| 悬停快捷卡片 → `⋯` | 编辑或删除对应的快捷导航网站 |
-| `Esc` / 点击空白遮罩 | 关闭右侧「主题定制」抽屉或「快捷方式编辑」弹窗 |
-| 刷新图标 / 导出 / 恢复默认 | 重新拉取网站图标或导出/导入 `airwall-config.json` |
+| `/` | 空闲时一键聚焦顶部 OmniBox 搜索框 |
+| `= 算式` / `ai 提问` | 实时计算并复制答案 / 复制提问直达首选 AI |
+| `@引擎` / `/工具` | 秒切搜索引擎（`@g` `@b` `@bd` `@ddg` `@gh`）或直跳小工具（`/tank` `/noise` `/mirror`） |
+| `Alt + 1 / 2 / 3` | 在「日常」「工作」「灵感」三组书签工作区间秒速切换 |
+| 拖拽 / `Alt + 方向键` | 自由调整快捷方式顺序（拖拽中按 `Esc` 可取消还原） |
+| `Esc` / 点击遮罩 | 退出当前工具、关闭抽屉或编辑弹窗 |
 
 ---
 
-## 项目结构与架构
+## 项目结构
 
 ```text
 AirWall/
 ├── LICENSE                       # GNU General Public License v3.0 开源协议
-├── NOTICE                        # 原始开发者署名与名称/图标版权保留声明
-├── manifest.json                 # Chrome Extension Manifest V3 配置
-├── _locales/
-│   ├── en/messages.json          # 英文扩展元数据
-│   └── zh_CN/messages.json       # 简体中文扩展元数据
+├── NOTICE                        # 原作者署名与名称/图标版权声明
+├── manifest.json                 # Chrome MV3 清单（storage, favicon, offscreen + 按需可选权限）
+├── _locales/                     # 中英文扩展名称与描述
 ├── background/
-│   └── service-worker.js         # 扩展安装时初始化默认配置
-├── icons/
-│   ├── icon-16.png               # 工具栏小图标 (16×16)
-│   ├── icon-48.png               # 扩展管理页图标 (48×48)
-│   └── icon-128.png              # 商店与展示图标 (128×128)
+│   └── service-worker.js         # 首次安装初始化、书签兜底读取与 Offscreen 音频协调
+├── offscreen/
+│   ├── audio.html & audio.js     # MV3 离屏白噪音常驻播放宿主
 ├── shared/
-│   ├── theme-boot.js             # 首屏同步脚本，防止深浅色切换闪屏 (FOUC)
-│   ├── tokens.css                # light-dark() 与玻璃拟态 CSS 设计令牌
-│   ├── i18n.js                   # 中英文双语词典与语言解析工具
-│   ├── favicon.js                # 网站真实 Favicon 动态获取与 12 小时缓存
-│   └── presets.js                # 预设色板、默认配置、存储读写与 URL 校验
-├── newtab/
-│   ├── newtab.html               # 新标签页文档结构与弹窗/抽屉标记
-│   ├── newtab.css                # 空气感背景动效、玻璃卡片与抽屉样式
-│   └── newtab.js                 # 时钟、搜索、拖拽排序快捷方式与设置面板
-├── popup/
-│   ├── popup.html                # 工具栏弹出面板
-│   ├── popup.css                 # 弹窗玻璃拟态样式
-│   └── popup.js                  # 快速切换语言、主题与组件显隐
-├── site/                         # 官方双语展示网站 (airwall.solleam.com)
-└── docs/
-    └── images/                   # 中英文 README 预览截图
-```
-
-### 状态同步架构
-
-```mermaid
-flowchart LR
-  SW["service-worker.js<br/>(onInstalled 写入默认配置)"] -->|初始化| Store[("chrome.storage.local<br/>airwall_settings")]
-  Popup["工具栏弹窗<br/>popup.js"] -->|saveSettings| Store
-  NewTab["新标签页<br/>newtab.js"] -->|saveSettings| Store
-  Store -->|chrome.storage.onChanged| NewTab
-  Store -->|chrome.storage.onChanged| Popup
-  Boot["shared/theme-boot.js<br/>(同步读取 localStorage)"] -->|首屏防闪屏| NewTab
-  Boot -->|首屏防闪屏| Popup
+│   ├── theme-boot.js             # 首屏同步脚本，防止浅/深/昼夜切换闪屏
+│   ├── tokens.css                # 玻璃拟态令牌与高光边框变量
+│   ├── i18n.js                   # 中英文双语词典
+│   ├── presets.js                # 壁纸预设、工作区、昼夜模式、本地与云同步存储
+│   ├── color-extract.js          # 自定义壁纸 Canvas 主色调自动提取
+│   ├── math-eval.js              # CSP 安全的递归下降算式解析器
+│   ├── omnibox.js                # OmniBox 命令与多源联想引擎
+│   ├── noise-synth.js            # Web Audio 5 轨声景合成引擎
+│   ├── pomo-state.js             # 跨页同步番茄专注钟状态
+│   ├── sessions.js               # 当前窗口标签页工作组收纳与恢复
+│   ├── bookmarks-import.js       # 兼容账号同步书签栏的导入工具
+│   └── favicon.js                # 网站真实 Favicon 动态获取与 12 小时缓存
+├── newtab/                       # 主桌面、OmniBox、工作区、引导流与定制抽屉
+├── hub/                          # 工具 / 小游戏大厅与独立模块化工具/游戏
+├── popup/                        # 工具栏快捷控制与窗口标签页收纳弹窗
+├── site/                         # 官方双语展示站 (airwall.solleam.com)
+└── docs/images/                  # 中英文高清预览截图
 ```
 
 ---
 
 ## 隐私与权限声明
 
-- **最小权限原则**：`manifest.json` 仅申请 `"storage"` 与 `"favicon"` 权限，不申请 `tabs`、`history`、`bookmarks` 或任何网页注入权限。
-- **完全离线存储**：所有主题设置、快捷导航、今日聚焦文字及自定义本地壁纸均只存储在用户本地浏览器中，不向任何第三方服务器发送数据。
+- **基础权限**：仅默认声明 `"storage"`（保存本地配置）、`"favicon"`（显示网站图标）与 `"offscreen"`（仅在你手动开启白噪音时用于后台持续播音）。
+- **可选权限按需触发**：`"bookmarks"`、`"history"`、`"tabs"` 仅在你明确点击「从书签栏导入」「开启浏览历史联想」「收纳当前窗口标签页」时按需请求授权；「自拍镜」仅在点击开启后于本地调用前置摄像头并随时彻底释放轨道。
+- **100% 本地优先**：零远程统计、零广告追踪、本地壁纸不上传任何服务器。
 
 ---
 
 ## 开源协议与版权声明
 
-- **源代码协议（[LICENSE](LICENSE)）**：本项目源代码采用 **GNU GPL v3.0** 协议开源。基于本项目进行二次开发或公开分发衍生作品时，**必须继续以 GPL-3.0 协议保持开源**，**不得删除 `LICENSE` 与 `NOTICE` 协议声明文件**，并须**明确署名原始开发者 [Solleam](https://github.com/Solleam/AirWall)**。
-- **名称与图标版权保留（[NOTICE](NOTICE)）**：依据 GPL-3.0 第 7(e) 条，“**AirWall**” 插件名称及官方图标资产（`icons/icon-*.png`、`site/img/logo.png`、`site/favicon.png`）保留全部版权，归原始开发者 **Solleam** 所有。未经原作者书面许可，衍生项目不得直接沿用“AirWall”名称或上述官方图标对外发布。
+- **源代码协议（[LICENSE](LICENSE)）**：本项目采用 **GNU GPL v3.0** 协议开源。基于本项目进行修改或公开分发衍生作品时，**必须继续以 GPL-3.0 协议开源**、**不得删除 `LICENSE` 与 `NOTICE` 文件**，并须**明确注明原始开发者 [Solleam](https://github.com/Solleam)**。
+- **名称与图标版权保留（[NOTICE](NOTICE)）**：依据 GPL-3.0 第 7(e) 条，“**AirWall**” 插件名称与官方图标资产（`icons/icon-*.png`、`site/img/logo.png`、`site/favicon.png`）保留全部版权，归原始开发者 **Solleam** 所有。

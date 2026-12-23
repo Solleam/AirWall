@@ -6,7 +6,7 @@
 
   <img src="icons/icon-128.png" width="96" height="96" alt="AirWall Logo">
   <h1>AirWall</h1>
-  <p><strong>An airy frosted-glass Chrome New Tab &amp; dynamic wallpaper theme built for global users</strong></p>
+  <p><strong>An airy liquid frosted-glass Chrome New Tab, Smart OmniBox &amp; Offline Toolbox built for global users</strong></p>
   <p>
     <a href="https://airwall.solleam.com/en/"><b>Official Website (airwall.solleam.com/en/)</b></a> ·
     <a href="https://airwall.solleam.com/"><b>中文官网 (airwall.solleam.com)</b></a>
@@ -15,13 +15,13 @@
     <img src="https://img.shields.io/badge/Manifest-V3-0369a1?style=flat-square" alt="Manifest V3">
     <img src="https://img.shields.io/badge/Stack-Vanilla%20HTML%2FCSS%2FJS-047857?style=flat-square" alt="Vanilla Web">
     <img src="https://img.shields.io/badge/i18n-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-be185d?style=flat-square" alt="Bilingual EN & ZH">
-    <img src="https://img.shields.io/badge/Permissions-storage%20%26%20favicon-4338ca?style=flat-square" alt="Minimal Permissions">
+    <img src="https://img.shields.io/badge/Permissions-On--Demand%20Only-4338ca?style=flat-square" alt="On-Demand Permissions">
     <img src="https://img.shields.io/badge/License-GPL--3.0-0f766e?style=flat-square" alt="GPL-3.0 License">
-    <img src="https://img.shields.io/badge/Privacy-100%25%20Local-0f172a?style=flat-square" alt="100% Local">
+    <img src="https://img.shields.io/badge/Privacy-100%25%20Local--First-0f172a?style=flat-square" alt="100% Local-First">
   </p>
 </div>
 
-**AirWall** is a lightweight **Chrome Manifest V3** New Tab theme and wallpaper extension designed around airy frosted-glass aesthetics. It ships with 6 animated CSS gradient presets, automatic light/dark adaptation with zero flash on load, local custom wallpaper support, one-click **English / 简体中文** language switching, and zero network telemetry.
+**AirWall** is a lightweight **Chrome Manifest V3** New Tab workspace and frosted-glass theme built around luminous, translucent liquid-glass aesthetics. It combines **6 crystalline prism gradient themes**, an **Auto Daylight solar cycle**, **multi-wallpaper rotation with Canvas auto-accent extraction**, a **smart OmniBox command bar** (`=`, `ai `, `@`, `/`), **multi-workspace shortcut groups**, **tab session saving**, and a separated **Tools &amp; Games Hub** (Selfie Mirror, Calculator, Sticky Notes, background-persistent Offscreen White Noise, Pomodoro, Tank Battle, Tetris, and AI Directory) — all with **zero ads, zero feeds, zero tracking**.
 
 ---
 
@@ -34,29 +34,36 @@
     <td align="center" width="50%">
       <img src="docs/images/preview-en-light.png" alt="AirWall Light Mode Preview">
       <br>
-      <sub><b>Light Mode — Ether Mist</b></sub>
+      <sub><b>Light Mode — Workspaces, Smart OmniBox &amp; Live Status Pill</b></sub>
     </td>
     <td align="center" width="50%">
       <img src="docs/images/preview-en-dark.png" alt="AirWall Dark Mode Preview">
       <br>
-      <sub><b>Dark Mode — Aurora Silk</b></sub>
+      <sub><b>Dark Mode — Luminous Aurora Glass &amp; Pinned Focus</b></sub>
     </td>
   </tr>
 </table>
 
-### AirWall Studio Drawer & Toolbar Popup
+### Tools &amp; Games Hub, AirWall Studio Drawer &amp; Toolbar Popup
 
 <table>
+  <tr>
+    <td align="center" width="100%" colspan="2">
+      <img src="docs/images/preview-en-hub.png" alt="AirWall Tools & Games Hub Preview">
+      <br>
+      <sub><b>Tools &amp; Games Hub — Mirror, Calculator, Notes, Background Noise, Pomodoro, Tank Battle, Tetris &amp; AI</b></sub>
+    </td>
+  </tr>
   <tr>
     <td align="center" width="64%">
       <img src="docs/images/preview-en-dark-drawer.png" alt="AirWall Studio Customization Drawer">
       <br>
-      <sub><b>Slide-Over "AirWall Studio" Customization Panel</b></sub>
+      <sub><b>Slide-Over "AirWall Studio" Panel (Daylight, Gallery, Cloud Sync &amp; Sessions)</b></sub>
     </td>
     <td align="center" width="36%">
       <img src="docs/images/preview-en-popup.png" width="280" alt="AirWall Toolbar Popup">
       <br>
-      <sub><b>Toolbar Popup Controls (Sunset Cloud)</b></sub>
+      <sub><b>Toolbar Popup Controls &amp; Tab Session Saver</b></sub>
     </td>
   </tr>
 </table>
@@ -65,18 +72,31 @@
 
 ## Key Features
 
-- **Bilingual Global Experience (`EN` / `简体中文`)**: Automatically matches your browser language (`chrome.i18n` + `_locales/en` & `_locales/zh_CN`), with one-click switching inside the **AirWall Studio** drawer and **Toolbar Popup**.
-- **Distraction-Free Desktop Chrome**: Keeps only a single frosted **Customize** pill in the top-right corner — secondary controls are neatly organized inside an **iOS-inspired 4-tier settings hierarchy** (Appearance & Wallpaper → Glassmorphism → Desktop Widgets → Language & Data).
-- **Airy Frosted-Glass Design**: Powered by native `backdrop-filter`, `color-scheme: light dark`, `light-dark()`, and `color-mix(in oklab, ...)`, with a synchronous boot script to prevent light/dark flash (FOUC).
-- **6 Built-In Animated Presets & Breeze Motion**: Pure CSS multi-layer gradients, drifting ambient orbs, and an ambient breeze layer — plus gentle Ken Burns breathing for custom wallpapers, controllable anytime via the Customize drawer or Toolbar Popup and respectful of `prefers-reduced-motion` and `forced-colors`.
-- **Custom Local Wallpaper**: Pick any local image; AirWall compresses it client-side via `<canvas>` (up to 1920×1080 WebP/JPEG) and saves it strictly inside `chrome.storage.local`.
-- **Live Glassmorphism Sliders**: Tune **Backdrop Blur (4–40px)**, **Glass Opacity (25–90%)**, and **Background Dim (0–60%)** with instant live preview.
-- **Focused Productivity Widgets**:
-  - **Tabular Clock & Greeting**: Toggle 12/24-hour format, seconds, and localized greetings.
-  - **IME-Safe Search Bar**: Switch between Google, Bing, DuckDuckGo, Baidu, and GitHub, navigate directly to typed URLs, and compose CJK text safely without premature Enter submission.
-  - **Compact 8-Column Shortcuts Dock**: Symmetrically centered up to 8 cards per row; supports **live dynamic website favicons** (with 12-hour TTL revalidation, monogram fallback, and manual **Refresh Icons**), **smooth FLIP drag-and-drop & `Alt + Arrow` keyboard reordering**, and an on-demand `+ Add` pill that stays hidden at rest to keep the desktop pure.
-  - **Today's Focus**: Lightweight single-line daily goal note with debounced auto-save.
-- **Instant Cross-Surface Sync**: Changes made in the toolbar popup immediately sync to all open New Tab pages via `chrome.storage.onChanged`.
+- **Luminous Airy Glassmorphism &amp; 6 Prism Presets**: Multi-layer CSS mesh gradients, prism refraction caustics, top/bottom specular glass rims, zero-flash pre-paint `color-scheme` boot, and `prefers-reduced-motion` / `forced-colors` accessibility support.
+- **Auto Daylight Cycle &amp; Multi-Wallpaper Album**:
+  - Choose **System**, **Light**, **Dark**, or **Daylight** mode to automatically transition lighting across dawn, noon, sunset, and night.
+  - Store up to **5 local wallpapers** (compressed client-side via `<canvas>`), rotate **manually / every New Tab / daily**, and automatically extract an accessible `--aw-accent` theme color from your active photo.
+- **Smart OmniBox Command Bar (`/` to focus)**:
+  - **Frosted Popover Engine Selector**: Switch Google, Bing, DuckDuckGo, Baidu, and GitHub without native OS `<select>` popups.
+  - **`=` Instant Calculator**: Type `= (12 + 8) * 3` for live CSP-safe evaluation; press `Enter` to copy the result.
+  - **`ai <prompt>` Launcher**: Type `ai summarize this` to copy your prompt and launch directly into your preferred AI assistant (ChatGPT, Claude, Gemini, DeepSeek, Kimi, Perplexity).
+  - **`@engine` &amp; `/tool` Commands**: Switch engines on the fly (`@gh`, `@b`, `@ddg`) or jump straight into `/mirror`, `/calc`, `/notes`, `/noise`, `/pomo`, `/tank`, or `/tetris`.
+  - **Multi-Source Suggestions**: Searches shortcuts across workspaces, granted Chrome bookmarks, and optional Chrome history cleanly.
+- **Multi-Workspace Bookmark Dock**:
+  - Switch between **Daily**, **Work**, and **Explore** workspaces via pills or `Alt + 1 / 2 / 3` shortcuts.
+  - Symmetrically centered up to 8 cards per row, featuring **live website favicons** (12-hour TTL revalidation + manual refresh), **FLIP pointer drag-and-drop &amp; `Alt + Arrow` reordering**, and an on-demand `+ Add` bar hidden at rest.
+  - Includes a **2-step First-Install Onboarding Guide** explaining Chrome's NTP sandbox with one-click synced/local Bookmarks Bar import and bottom attribution-bar hiding instructions.
+- **Separated Tools &amp; Games Hub (`hub/hub.html`)**:
+  - **Selfie Mirror**: Front webcam preview via `getUserMedia` (requested strictly on user click), horizontal flip, screen fill light, multi-camera selector, and local PNG snapshot download.
+  - **Calculator**: Expression calculator with keyboard input, history tape, and copy button.
+  - **Sticky Notes**: Multi-color frosted notes persisted locally; top pinned notes softly appear on your New Tab focus bar.
+  - **Background-Persistent White Noise**: Pure Web Audio synthesized mixer (`Rain`, `Ocean`, `Fireplace`, `Wind`, `Pink Noise`) with sleep timer — runs persistently across tabs via MV3 **Offscreen Audio** while showing a discreet live capsule top-left on your New Tab page.
+  - **Synchronized Pomodoro Timer**: 25m / 5m / 15m timer with Web Audio chime and live countdown pill synced to the New Tab page.
+  - **Classic Mini Games**: **Tank Battle** (13×13 destructible brick/steel arena + AI enemy waves + D-pad) and **Tetris** (7-bag, ghost piece, hold, hard drop) with local high scores.
+  - **AI Directory &amp; Custom Links**: Curated AI tools + 1-click Prompt Snippets bar + custom AI link manager.
+- **Tab Session Saver, Cloud Sync &amp; Global Bilingual UI**:
+  - Save all open HTTP/HTTPS tabs in the current window as a restorable session directly from the **Popup** or **AirWall Studio** drawer.
+  - Optional **Chrome Cloud Sync** (`chrome.storage.sync`) for shortcuts &amp; preferences (automatically excluding heavy local image blobs), plus JSON config export/import and instant **English / 简体中文** switching.
 
 ---
 
@@ -84,12 +104,12 @@
 
 | Preset ID | Name (EN) | Name (ZH) | Visual Palette | Accent (Light / Dark) |
 | :--- | :--- | :--- | :--- | :--- |
-| `ether-mist` | **Ether Mist** | 晴空微风 | Crisp sky blue, ice cyan & soft white mist | `#0369a1` / `#38bdf8` |
-| `aurora-silk` | **Aurora Silk** | 极光轻纱 | Emerald teal, mint blue & subtle aurora violet | `#047857` / `#34d399` |
-| `peach-cloud` | **Sunset Cloud** | 暮色云岚 | Soft peach, warm apricot & twilight rose | `#be185d` / `#f472b6` |
-| `glacier-glass` | **Glacier Prism** | 冰川棱镜 | Cool silver slate, polar ice & deep indigo | `#1d4ed8` / `#60a5fa` |
-| `forest-dew` | **Forest Dew** | 森氧晨露 | Fresh lime leaf, pine emerald & morning haze | `#15803d` / `#4ade80` |
-| `obsidian-air` | **Obsidian Air** | 曜石微澜 | Minimal desaturated slate blue & deep obsidian | `#4338ca` / `#818cf8` |
+| `ether-mist` | **Ether Mist** | 晴空微风 | Crystalline sky cyan, periwinkle &amp; prism mist | `#0369a1` / `#38bdf8` |
+| `aurora-silk` | **Aurora Silk** | 极光轻纱 | Emerald mint, ice aqua &amp; luminous aurora violet | `#047857` / `#34d399` |
+| `peach-cloud` | **Sunset Cloud** | 暮色云岚 | Apricot glow, rose quartz &amp; twilight amethyst | `#be185d` / `#f472b6` |
+| `glacier-glass` | **Glacier Prism** | 冰川棱镜 | Translucent glacier blue, cyan ice &amp; sapphire slate | `#1d4ed8` / `#60a5fa` |
+| `forest-dew` | **Forest Dew** | 森氧晨露 | Fresh emerald dew, mint teal &amp; spring lime | `#15803d` / `#4ade80` |
+| `obsidian-air` | **Obsidian Air** | 曜石微澜 | Iris indigo, cool lavender mist &amp; deep obsidian | `#4338ca` / `#818cf8` |
 
 ---
 
@@ -99,88 +119,71 @@
    ```zsh
    git clone git@github.com:Solleam/AirWall.git
    ```
-2. Open Chrome and navigate to:
-   ```text
-   chrome://extensions/
-   ```
+2. Open Chrome and navigate to `chrome://extensions/`.
 3. Enable **Developer mode** in the top-right corner.
-4. Click **Load unpacked** and select the cloned `AirWall` directory.
-5. Pin **AirWall** from the extensions puzzle menu for instant access to the toolbar popup.
+4. Click **Load unpacked** and select the cloned `AirWall` folder.
+5. Pin **AirWall** from the extensions puzzle menu for instant access to **Tab Session Saver** and theme controls.
 
 ---
 
-## Shortcuts & Tips
+## Shortcuts &amp; Tips
 
 | Action | Description |
 | :--- | :--- |
-| `/` | Focus the search bar from anywhere on an idle New Tab page |
-| `Enter` | Submit search or open a typed URL directly (IME composition safe) |
+| `/` | Focus the Smart OmniBox search bar from anywhere on an idle New Tab page |
+| `= expr` / `ai prompt` | Inline calculator evaluation / copy prompt and launch preferred AI assistant |
+| `@engine` / `/tool` | Switch search engine (`@g`, `@b`, `@bd`, `@ddg`, `@gh`) or launch Hub tools (`/tank`, `/noise`, `/mirror`) |
+| `Alt + 1 / 2 / 3` | Switch between **Daily**, **Work**, and **Explore** bookmark workspaces |
 | Drag / `Alt + Arrow` | Reorder shortcut cards smoothly (`Esc` cancels mid-drag) |
-| Hover dock / Customize | Reveal the on-demand `+ Add` shortcut pill without cluttering the desktop |
-| Hover shortcut → `⋯` | Edit or delete an existing shortcut tile |
-| `Esc` / Backdrop click | Dismiss the AirWall Studio drawer or Shortcut modal |
-| Refresh Icons / Export / Reset | Re-fetch shortcut favicons or back up/restore `airwall-config.json` |
+| Hover dock / Customize | Reveal the on-demand `+ Add` shortcut button without cluttering the desktop |
+| `Esc` / Backdrop click | Close Settings drawer, Shortcut modal, or return to Hub launchpad |
 
 ---
 
-## Project Structure & Architecture
+## Project Structure &amp; Architecture
 
 ```text
 AirWall/
 ├── LICENSE                       # GNU General Public License v3.0
 ├── NOTICE                        # Attribution & AirWall brand/icon rights notice
-├── manifest.json                 # Chrome Extension Manifest V3 definition
-├── _locales/
-│   ├── en/messages.json          # English store & extension metadata
-│   └── zh_CN/messages.json       # Simplified Chinese store & extension metadata
+├── manifest.json                 # Chrome Extension MV3 definition (storage, favicon, offscreen + optional perms)
+├── _locales/                     # Extension metadata i18n (en / zh_CN)
 ├── background/
-│   └── service-worker.js         # Seeds default settings on first install
-├── icons/
-│   ├── icon-16.png               # Toolbar icon (16×16)
-│   ├── icon-48.png               # Extension page icon (48×48)
-│   └── icon-128.png              # Store & display icon (128×128)
+│   └── service-worker.js         # First-install seeding, bookmark fallback & offscreen audio coordinator
+├── offscreen/
+│   ├── audio.html                # MV3 offscreen playback host
+│   └── audio.js                  # Persistent Web Audio noise playback across tabs
 ├── shared/
-│   ├── theme-boot.js             # Synchronous pre-paint color-scheme loader
-│   ├── tokens.css                # light-dark() & glassmorphism design tokens
-│   ├── i18n.js                   # Bilingual EN / zh-CN translation dictionary
-│   ├── favicon.js                # Dynamic favicon resolution & 12h TTL cache
-│   └── presets.js                # Presets, storage sync, and URL sanitization
-├── newtab/
-│   ├── newtab.html               # New Tab markup, drawer & shortcut modal
-│   ├── newtab.css                # Ambient orbs, frosted cards & drawer motion
-│   └── newtab.js                 # Clock, IME-safe search, DnD shortcuts & settings
-├── popup/
-│   ├── popup.html                # Toolbar popup markup
-│   ├── popup.css                 # Compact frosted popup styles
-│   └── popup.js                  # Quick theme, preset, language & widget toggles
+│   ├── theme-boot.js             # Pre-paint light/dark/daylight FOUC prevention
+│   ├── tokens.css                # Design tokens, liquid-glass rims & light-dark() variables
+│   ├── i18n.js                   # Bilingual EN / zh-CN dictionaries
+│   ├── presets.js                # Presets, workspaces, daylight logic, local & cloud sync storage
+│   ├── color-extract.js          # Client-side dominant accent extractor for custom wallpapers
+│   ├── math-eval.js              # CSP-safe recursive-descent expression parser
+│   ├── omnibox.js                # Smart OmniBox engine (=, ai, @, /, bookmarks, history)
+│   ├── noise-synth.js            # Pure Web Audio multi-channel soundscape synthesizer
+│   ├── pomo-state.js             # Shared Pomodoro timer clock state
+│   ├── sessions.js               # Window tab session saver & restorer
+│   ├── bookmarks-import.js       # Synced & local Bookmarks Bar tree extractor
+│   └── favicon.js                # Dynamic favicon resolution & 12h TTL cache
+├── newtab/                       # Clean New Tab start page, OmniBox, workspaces & Studio drawer
+├── hub/                          # Separated Tools & Games Hub (mirror, calc, notes, noise, pomo, tank, tetris, AI)
+├── popup/                        # Toolbar quick controls & Tab Session Saver
 ├── site/                         # Official bilingual website (airwall.solleam.com)
-└── docs/
-    └── images/                   # Localized EN & ZH screenshots for README
-```
-
-### State Synchronization Flow
-
-```mermaid
-flowchart LR
-  SW["service-worker.js<br/>(onInstalled defaults)"] -->|Init| Store[("chrome.storage.local<br/>airwall_settings")]
-  Popup["Toolbar Popup<br/>popup.js"] -->|saveSettings| Store
-  NewTab["New Tab<br/>newtab.js"] -->|saveSettings| Store
-  Store -->|chrome.storage.onChanged| NewTab
-  Store -->|chrome.storage.onChanged| Popup
-  Boot["shared/theme-boot.js<br/>(sync localStorage read)"] -->|Zero-FOUC paint| NewTab
-  Boot -->|Zero-FOUC paint| Popup
+└── docs/images/                  # Localized EN & ZH screenshots for README
 ```
 
 ---
 
-## Privacy & Permissions
+## Privacy &amp; Permissions
 
-- **Minimal Permission**: Requests only `"storage"` and `"favicon"` in `manifest.json` — no `tabs`, `history`, `bookmarks`, or host permissions.
-- **100% Local Data**: All preferences, shortcuts, focus notes, and uploaded wallpapers stay strictly in your local browser storage.
+- **Required Permissions**: Uses only `"storage"` (preferences &amp; local data), `"favicon"` (bookmark icons), and `"offscreen"` (optional background playback when you turn on White Noise).
+- **On-Demand Optional Permissions**: `"bookmarks"`, `"history"`, and `"tabs"` are requested **only when you explicitly click** Import Bookmarks, Enable History Search, or Save Open Tabs. Webcam access (`getUserMedia`) in **Selfie Mirror** starts only when you click **Start Camera** and stops tracks immediately when closed.
+- **100% Local-First**: Zero analytics, zero ad trackers, zero external uploads.
 
 ---
 
-## License & Brand Copyright
+## License &amp; Brand Copyright
 
-- **Source Code ([LICENSE](LICENSE))**: Licensed under the **GNU General Public License v3.0 (GPL-3.0)**. Any modified or derivative work you distribute **must remain open source under GPL-3.0**, **must retain the `LICENSE` and `NOTICE` files**, and **must clearly credit the original developer [Solleam](https://github.com/Solleam/AirWall)**.
-- **Name & Icons ([NOTICE](NOTICE))**: Pursuant to GPL-3.0 Section 7(e), the **"AirWall"** name and official icon/logo artwork (`icons/icon-*.png`, `site/img/logo.png`, `site/favicon.png`) are copyrighted and reserved to **Solleam**. Public forks or derivative extensions must use their own distinct name and icons unless written permission is granted.
+- **Source Code ([LICENSE](LICENSE))**: Licensed under the **GNU General Public License v3.0 (GPL-3.0)**. Derivative distributions **must remain open source under GPL-3.0**, **must retain `LICENSE` and `NOTICE`**, and **must credit original developer [Solleam](https://github.com/Solleam)**.
+- **Name &amp; Icons ([NOTICE](NOTICE))**: Pursuant to GPL-3.0 Section 7(e), the **"AirWall"** name and official icon/logo artwork (`icons/icon-*.png`, `site/img/logo.png`, `site/favicon.png`) are copyrighted and reserved to **Solleam**.
