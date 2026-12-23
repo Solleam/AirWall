@@ -21,7 +21,7 @@
   </p>
 </div>
 
-**AirWall** is a lightweight **Chrome Manifest V3** New Tab workspace and frosted-glass theme built around luminous, translucent liquid-glass aesthetics. It combines **6 crystalline prism gradient themes**, an **Auto Daylight solar cycle**, **multi-wallpaper rotation with Canvas auto-accent extraction**, a **smart OmniBox command bar** (`=`, `ai `, `@`, `/`), **multi-workspace shortcut groups**, **tab session saving**, and a separated **Tools &amp; Games Hub** (Selfie Mirror, Calculator, Sticky Notes, background-persistent Offscreen White Noise, Pomodoro, Tank Battle, Tetris, and AI Directory) — all with **zero ads, zero feeds, zero tracking**.
+**AirWall** is a lightweight **Chrome Manifest V3** New Tab workspace and frosted-glass theme built around luminous, translucent liquid-glass aesthetics. It combines **6 crystalline prism gradient themes**, an **Auto Daylight solar cycle**, **multi-wallpaper rotation &amp; 10 global/domestic dynamic online wallpaper sources** (with Canvas WebP offline caching, auto-accent &amp; contrast extraction, and one-click local save), a **smart OmniBox command bar** (`=`, `ai `, `@`, `/`), **multi-workspace shortcut groups**, **tab session saving**, and a separated **Tools &amp; Games Hub** (Selfie Mirror, Calculator, Sticky Notes, background-persistent Offscreen White Noise, Pomodoro, Tank Battle, Tetris, and AI Directory) — all with **zero ads, zero feeds, zero tracking**.
 
 ---
 
@@ -73,9 +73,12 @@
 ## Key Features
 
 - **Luminous Airy Glassmorphism &amp; 6 Prism Presets**: Multi-layer CSS mesh gradients, prism refraction caustics, top/bottom specular glass rims, zero-flash pre-paint `color-scheme` boot, and `prefers-reduced-motion` / `forced-colors` accessibility support.
-- **Auto Daylight Cycle &amp; Multi-Wallpaper Album**:
+- **Auto Daylight Cycle, Local Album &amp; 10 Online Wallpaper Sources**:
   - Choose **System**, **Light**, **Dark**, or **Daylight** mode to automatically transition lighting across dawn, noon, sunset, and night.
-  - Store up to **5 local wallpapers** (compressed client-side via `<canvas>`), rotate **manually / every New Tab / daily**, and automatically extract an accessible `--aw-accent` theme color from your active photo.
+  - Switch seamlessly in **AirWall Studio** between **Presets**, **Album** (up to **5 local wallpapers** compressed via `<canvas>`), and **Online** dynamic wallpapers with configurable rotation (**Every New Tab / 15m / 1h / 6h / 24h / Manual**) and automatic `--aw-accent` + center-luminance (`--aw-photo-tone`) adaptive contrast.
+  - **7 Keyless Out-of-the-Box Sources**: **Wallhaven HD** (multi-select General / Anime / People categories &amp; SFW / Sketchy / NSFW purity), **360 壁纸 / 360 Wallpaper** (China high-speed 4K / Portraits / Nature / Anime / Minimal), **Yande.re**, **Konachan**, **Wikimedia Commons Featured** (nature, architecture, astronomy &amp; fine art), **Picsum Photography**, and **Bing Daily**.
+  - **3 Global Photo Sources via Personal Free Key**: **Unsplash**, **Pexels 4K**, and **Pixabay** (personal keys are saved per source in local storage only and never synced).
+  - **Quick Actions**: Switch to the next wallpaper directly from the bottom-left bar or click **Save Wallpaper** (shown strictly while an online wallpaper is active) to download a local copy without requiring extra Chrome permissions.
 - **Smart OmniBox Command Bar (`/` to focus)**:
   - **Frosted Popover Engine Selector**: Switch Google, Bing, DuckDuckGo, Baidu, and GitHub without native OS `<select>` popups.
   - **`=` Instant Calculator**: Type `= (12 + 8) * 3` for live CSP-safe evaluation; press `Enter` to copy the result.
@@ -158,7 +161,8 @@ AirWall/
 │   ├── tokens.css                # Design tokens, liquid-glass rims & light-dark() variables
 │   ├── i18n.js                   # Bilingual EN / zh-CN dictionaries
 │   ├── presets.js                # Presets, workspaces, daylight logic, local & cloud sync storage
-│   ├── color-extract.js          # Client-side dominant accent extractor for custom wallpapers
+│   ├── online-wallpaper.js       # 10 online wallpaper sources, WebP cache & per-source key helpers
+│   ├── color-extract.js          # Client-side dominant accent & luminance contrast extractor
 │   ├── math-eval.js              # CSP-safe recursive-descent expression parser
 │   ├── omnibox.js                # Smart OmniBox engine (=, ai, @, /, bookmarks, history)
 │   ├── noise-synth.js            # Pure Web Audio multi-channel soundscape synthesizer
@@ -178,7 +182,7 @@ AirWall/
 ## Privacy &amp; Permissions
 
 - **Required Permissions**: Uses only `"storage"` (preferences &amp; local data), `"favicon"` (bookmark icons), and `"offscreen"` (optional background playback when you turn on White Noise).
-- **On-Demand Optional Permissions**: `"bookmarks"`, `"history"`, and `"tabs"` are requested **only when you explicitly click** Import Bookmarks, Enable History Search, or Save Open Tabs. Webcam access (`getUserMedia`) in **Selfie Mirror** starts only when you click **Start Camera** and stops tracks immediately when closed.
+- **On-Demand Optional Permissions**: `"bookmarks"`, `"history"`, `"tabs"`, and online wallpaper `optional_host_permissions` are requested **only when you explicitly click** Import Bookmarks, Enable History Search, Save Open Tabs, or enable a specific online wallpaper source. Webcam access (`getUserMedia`) in **Selfie Mirror** starts only when you click **Start Camera** and stops tracks immediately when closed.
 - **100% Local-First**: Zero analytics, zero ad trackers, zero external uploads.
 
 ---

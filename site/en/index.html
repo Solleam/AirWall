@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>AirWall — Minimalist Frosted-Glass Chrome New Tab, Smart OmniBox &amp; Offline Toolbox</title>
-  <meta name="description" content="AirWall is a free, open-source Chrome Manifest V3 New Tab workspace with liquid frosted-glass presets, Daylight cycle, auto-accent wallpapers, OmniBox commands (=calc, ai prompt), multi-workspace bookmarks, tab session saver, and offline tools &amp; games.">
-  <meta name="keywords" content="AirWall,Chrome New Tab extension,frosted glass New Tab,glassmorphism start page,OmniBox New Tab,tab session saver,white noise extension,open source Chrome extension,Manifest V3">
+  <meta name="description" content="AirWall is a free, open-source Chrome Manifest V3 New Tab workspace with liquid frosted-glass presets, Daylight cycle, 10 global/domestic online dynamic wallpaper sources with local save &amp; auto-contrast, OmniBox commands (=calc, ai prompt), multi-workspace bookmarks, tab session saver, and offline tools &amp; games.">
+  <meta name="keywords" content="AirWall,Chrome New Tab extension,frosted glass New Tab,glassmorphism start page,online wallpaper New Tab,Wallhaven,Unsplash,Pexels,OmniBox New Tab,tab session saver,white noise extension,Manifest V3">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="author" content="Solleam">
   <link rel="canonical" href="https://airwall.solleam.com/en/">
@@ -82,7 +82,8 @@
           },
           "featureList": [
             "Luminous frosted-glass UI with 6 prism gradient themes & live sliders",
-            "Auto Daylight solar cycle, 5-image wallpaper gallery rotation & auto-accent extraction",
+            "Auto Daylight solar cycle, 5-image local gallery & 10 global/domestic online wallpaper sources (Wallhaven, 360 Wallpaper, Yande.re, Konachan, Wikimedia Commons, Picsum, Bing, plus Unsplash, Pexels 4K & Pixabay via personal free key)",
+            "Canvas WebP offline wallpaper caching, automatic accent & photo-tone contrast adjustment, and context-aware Save Current Wallpaper download",
             "Smart OmniBox search (=math, ai prompts, @engine switches, /tool launches)",
             "Multi-workspace bookmark dock with dynamic favicons & FLIP drag-and-drop",
             "Separated Tools & Games Hub: Selfie Mirror, Calculator, Sticky Notes, persistent Offscreen White Noise, Pomodoro, Tank Battle, Tetris & AI Directory",
@@ -140,10 +141,10 @@
             },
             {
               "@type": "Question",
-              "name": "How do I move my shortcuts and settings to another device?",
+              "name": "Which online wallpaper platforms are supported, and can I save a wallpaper locally?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Enable Chrome Cloud Sync inside Customize, or click Export anytime to download airwall-config.json and import it on your new browser."
+                "text": "AirWall includes 7 keyless sources out of the box (Wallhaven HD, 360 Wallpaper 4K, Yande.re, Konachan, Wikimedia Commons Featured, Picsum, and Bing Daily) plus Unsplash, Pexels 4K, and Pixabay via your own free personal API key. When an online wallpaper is active, a Save Wallpaper button appears in both the bottom-left bar and Studio drawer for one-click local download."
               }
             }
           ]
@@ -348,10 +349,10 @@
             </picture>
           </div>
           <div class="aw-copy">
-            <span class="aw-tag">Daylight Cycle · Album &amp; Accent</span>
-            <h3>Ordered 4-Tier Studio: Solar Transitions, Rotation &amp; Auto-Accent</h3>
-            <p>Switch on <strong>Daylight</strong> mode to gently evolve lighting from dawn through sunset and night, store up to <strong>5 local wallpapers</strong> for per-tab or daily rotation, and automatically extract an accessible <code>--aw-accent</code> color from your active wallpaper.</p>
-            <p>Toggle <strong>Chrome Cloud Sync</strong> anytime to keep your workspaces and preferences synced across profiles.</p>
+            <span class="aw-tag">Daylight · 10 Online Wallpaper Sources &amp; Auto-Contrast</span>
+            <h3>3-Mode Studio: Global Wallpaper Engines, Smart Contrast &amp; Local Save</h3>
+            <p>Turn on <strong>Daylight</strong> lighting or switch cleanly between <strong>Presets</strong>, your <strong>5-photo local Album</strong>, and <strong>10 Online Wallpaper Sources</strong> — 7 keyless (<strong>Wallhaven, 360 Wallpaper 4K, Yande.re, Konachan, Wikimedia Featured, Picsum, Bing</strong>) plus <strong>Unsplash, Pexels 4K &amp; Pixabay</strong> with your own free key.</p>
+            <p>Includes timed rotation, Canvas WebP caching, automatic accent &amp; luminance contrast adaptation, a context-aware <strong>Save Wallpaper</strong> download button when online wallpapers are active, and optional Chrome Cloud Sync.</p>
           </div>
         </div>
 
@@ -440,7 +441,7 @@
               </svg>
             </div>
             <h4>On-Demand Permissions Only</h4>
-            <p>Baseline needs only <code>storage</code>, <code>favicon</code> &amp; background <code>offscreen</code> audio; bookmarks, history, tabs &amp; webcam unlock solely when you click them.</p>
+            <p>Baseline needs only <code>storage</code>, <code>favicon</code> &amp; background <code>offscreen</code> audio; bookmarks, history, tabs, webcam &amp; online wallpaper hosts unlock solely when activated, and personal API keys stay strictly local.</p>
           </article>
 
           <article class="aw-bento-card">
@@ -541,6 +542,10 @@
           <details>
             <summary>How do I move my shortcuts and settings to another device?</summary>
             <p>Open <b>Customize</b>, scroll to the bottom, and click <b>Export</b> to download <code>airwall-config.json</code>, then import it on your new browser.</p>
+          </details>
+          <details>
+            <summary>Which online wallpaper sources are supported, and can I save a photo?</summary>
+            <p>AirWall includes 7 keyless sources (<b>Wallhaven HD, 360 Wallpaper 4K, Yande.re, Konachan, Wikimedia Commons Featured, Picsum &amp; Bing</b>) and lets you plug in free personal keys for <b>Unsplash, Pexels 4K &amp; Pixabay</b>. While an online wallpaper is active, a <b>Save Wallpaper</b> button appears in the bottom-left bar and Studio drawer for instant local download.</p>
           </details>
         </div>
       </div>
