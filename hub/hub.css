@@ -120,6 +120,34 @@
     border-radius: var(--aw-radius-pill);
   }
 
+  .ai-prompt-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ai-prompt-label {
+    font-size: 12px;
+    color: var(--aw-text-muted);
+  }
+
+  .ai-prompt-chip {
+    padding: 4px 11px;
+    border-radius: var(--aw-radius-pill);
+    border: 1px solid var(--aw-border-glass);
+    background: var(--aw-surface-glass);
+    color: var(--aw-text);
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .ai-prompt-chip:hover {
+    border-color: var(--aw-accent);
+    color: var(--aw-accent);
+  }
+
   .hub-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));

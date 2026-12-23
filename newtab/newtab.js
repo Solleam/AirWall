@@ -1,25 +1,47 @@
 import { MAX_BOOKMARK_IMPORT, mergeBookmarkCandidates, readBookmarksBarItems } from '../shared/bookmarks-import.js';
+import { extractDominantAccent } from '../shared/color-extract.js';
 import { applyShortcutFavicon, clearFaviconCache } from '../shared/favicon.js';
 import { createTranslator, resolveLanguage } from '../shared/i18n.js';
+import { NOISE_STATE_KEY } from '../shared/noise-synth.js';
+import { buildOmniSuggestions } from '../shared/omnibox.js';
+import { computeRemainingSeconds, POMO_STATE_KEY, readPomoState } from '../shared/pomo-state.js';
 import {
   DEFAULT_SETTINGS,
   SEARCH_ENGINES,
   STORAGE_KEY,
   WALLPAPER_PRESETS,
   applyPresetVariables,
+  getDaylightPhase,
   getDefaultShortcuts,
+  getDefaultWorkspaces,
   loadSettings,
   mergeWithDefaults,
+  pullSyncedSettings,
+  resolveEffectiveColorScheme,
   sanitizeUrl,
   saveSettings,
   syncColorSchemePreference,
   syncLanguagePreference
 } from '../shared/presets.js';
+import {
+  ensureOptionalPermission,
+  loadTabSessions,
+  restoreTabSession,
+  saveCurrentWindowSession,
+  SESSIONS_KEY,
+  writeTabSessions
+} from '../shared/sessions.js';
 
 let settings = mergeWithDefaults(null);
 let editingShortcutId = null;
 let onboardingStep = 1;
 let toastTimer = null;
+let liveSuggestions = [];
+let activeSuggestionIdx = -1;
+let suggestionTimer = null;
+let pomoSnapshot = null;
+let noiseSnapshot = null;
+let savedSessions = [];
 
 const systemDarkMedia = window.matchMedia('(prefers-color-scheme: dark)');
 const reducedMotionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -30,6 +52,8 @@ let suppressNextCardClick = false;
 const wallpaperEl = document.getElementById('wallpaper');
 const customWallpaperImg = document.getElementById('custom-wallpaper-img');
 const openHubText = document.getElementById('open-hub-text');
+const liveStatusPill = document.getElementById('live-status-pill');
+const liveStatusText = document.getElementById('live-status-text');
 const openSettingsBtn = document.getElementById('open-settings-btn');
 const openSettingsText = document.getElementById('open-settings-text');
 const closeSettingsBtn = document.getElementById('close-settings-btn');
@@ -42,12 +66,17 @@ const clockDateEl = document.getElementById('clock-date');
 const searchSection = document.getElementById('search-section');
 const searchForm = document.getElementById('search-form');
 const searchEngineSelect = document.getElementById('search-engine');
+const engineTriggerBtn = document.getElementById('engine-trigger-btn');
+const engineTriggerText = document.getElementById('engine-trigger-text');
+const engineMenu = document.getElementById('engine-menu');
+const searchSuggestionsEl = document.getElementById('search-suggestions');
 const searchEngineLabel = document.getElementById('search-engine-label');
 const searchInput = document.getElementById('search-input');
 const searchInputLabel = document.getElementById('search-input-label');
 const searchSubmitBtn = document.getElementById('search-submit-btn');
 
 const shortcutsSection = document.getElementById('shortcuts-section');
+const workspaceBar = document.getElementById('workspace-bar');
 const shortcutsGrid = document.getElementById('shortcuts-grid');
 const addShortcutInlineBtn = document.getElementById('add-shortcut-inline-btn');
 const addShortcutInlineLabel = document.getElementById('add-shortcut-inline-label');
@@ -69,6 +98,7 @@ const focusSection = document.getElementById('focus-section');
 const focusTagLabel = document.getElementById('focus-tag-label');
 const focusNoteLabel = document.getElementById('focus-note-label');
 const focusNoteInput = document.getElementById('focus-note-input');
+const pinnedNoteChip = document.getElementById('pinned-note-chip');
 const statusToast = document.getElementById('status-toast');
 
 // Settings controls
@@ -83,12 +113,22 @@ const schemeButtons = document.querySelectorAll('[data-scheme]');
 const schemeSystemBtn = document.getElementById('scheme-system');
 const schemeLightBtn = document.getElementById('scheme-light');
 const schemeDarkBtn = document.getElementById('scheme-dark');
+const schemeDaylightBtn = document.getElementById('scheme-daylight');
 const systemSchemeHint = document.getElementById('system-scheme-hint');
 const presetGrid = document.getElementById('preset-grid');
 const headingCustomWallpaper = document.getElementById('heading-custom-wallpaper');
 const uploadImageText = document.getElementById('upload-image-text');
 const wallpaperFileInput = document.getElementById('wallpaper-file-input');
 const clearWallpaperBtn = document.getElementById('clear-wallpaper-btn');
+const wallpaperGalleryWrap = document.getElementById('wallpaper-gallery-wrap');
+const wallpaperGallery = document.getElementById('wallpaper-gallery');
+const wallpaperGalleryHint = document.getElementById('wallpaper-gallery-hint');
+const wallpaperRotationRow = document.getElementById('wallpaper-rotation-row');
+const labelWallpaperRotation = document.getElementById('label-wallpaper-rotation');
+const wallpaperRotationSelect = document.getElementById('wallpaper-rotation-select');
+const autoAccentRow = document.getElementById('auto-accent-row');
+const labelToggleAutoAccent = document.getElementById('label-toggle-auto-accent');
+const toggleAutoAccent = document.getElementById('toggle-auto-accent');
 const wallpaperHintText = document.getElementById('wallpaper-hint-text');
 const headingGlass = document.getElementById('heading-glass');
 const blurLabel = document.getElementById('blur-label');
@@ -121,12 +161,22 @@ const toggleShortcuts = document.getElementById('toggle-shortcuts');
 const toggleFocus = document.getElementById('toggle-focus');
 
 const headingConfig = document.getElementById('heading-config');
+const labelPreferredAi = document.getElementById('label-preferred-ai');
+const preferredAiSelect = document.getElementById('preferred-ai-select');
+const labelToggleSync = document.getElementById('label-toggle-sync');
+const toggleSync = document.getElementById('toggle-sync');
+const syncHintText = document.getElementById('sync-hint-text');
+const saveTabsBtn = document.getElementById('save-tabs-btn');
 const importBookmarksBtn = document.getElementById('import-bookmarks-btn');
+const enableHistoryBtn = document.getElementById('enable-history-btn');
 const refreshFaviconsBtn = document.getElementById('refresh-favicons-btn');
 const exportConfigBtn = document.getElementById('export-config-btn');
 const importConfigLabel = document.getElementById('import-config-label');
 const importConfigInput = document.getElementById('import-config-input');
 const resetConfigBtn = document.getElementById('reset-config-btn');
+const savedSessionsWrap = document.getElementById('saved-sessions-wrap');
+const headingSessions = document.getElementById('heading-sessions');
+const savedSessionsList = document.getElementById('saved-sessions-list');
 
 // Shortcut modal
 const shortcutDialog = document.getElementById('shortcut-dialog');
@@ -217,8 +267,9 @@ function updateClock() {
 }
 
 function isDarkEffective() {
-  if (settings.colorScheme === 'dark') return true;
-  if (settings.colorScheme === 'light') return false;
+  const effective = resolveEffectiveColorScheme(settings.colorScheme);
+  if (effective === 'dark') return true;
+  if (effective === 'light') return false;
   return systemDarkMedia.matches;
 }
 
@@ -226,13 +277,32 @@ function populateSearchEngines() {
   const engineNames = t('engines');
   const current = settings.searchEngine;
   searchEngineSelect.replaceChildren();
+  engineMenu.replaceChildren();
+
+  let activeLabel = 'Google';
   for (const engine of SEARCH_ENGINES) {
+    const label = (engineNames && engineNames[engine.id]) || engine.name;
     const option = document.createElement('option');
     option.value = engine.id;
-    option.textContent = (engineNames && engineNames[engine.id]) || engine.name;
+    option.textContent = label;
     searchEngineSelect.appendChild(option);
+
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'engine-menu-item';
+    item.setAttribute('role', 'option');
+    item.setAttribute('aria-selected', String(engine.id === current));
+    item.textContent = label;
+    item.addEventListener('click', async () => {
+      engineMenu.hidePopover?.();
+      await updateAndApply({ searchEngine: engine.id });
+    });
+    engineMenu.appendChild(item);
+
+    if (engine.id === current) activeLabel = label;
   }
   searchEngineSelect.value = current;
+  engineTriggerText.textContent = activeLabel;
 }
 
 function applyLocalizedCopy() {
@@ -260,10 +330,17 @@ function applyLocalizedCopy() {
   schemeSystemBtn.textContent = t('schemeSystem');
   schemeLightBtn.textContent = t('schemeLight');
   schemeDarkBtn.textContent = t('schemeDark');
+  schemeDaylightBtn.textContent = t('schemeDaylight');
 
   headingCustomWallpaper.textContent = t('customWallpaperSection');
   uploadImageText.textContent = t('uploadImage');
   clearWallpaperBtn.textContent = t('clearWallpaper');
+  wallpaperGalleryHint.textContent = t('wallpaperGalleryHint', { count: (settings.customWallpapers || []).length });
+  labelWallpaperRotation.textContent = t('wallpaperRotationLabel');
+  document.getElementById('opt-rot-manual').textContent = t('rotationManual');
+  document.getElementById('opt-rot-each').textContent = t('rotationEachTab');
+  document.getElementById('opt-rot-daily').textContent = t('rotationDaily');
+  labelToggleAutoAccent.textContent = t('toggleAutoAccent');
   wallpaperHintText.textContent = t('wallpaperHint');
 
   headingGlass.textContent = t('sectionGlass');
@@ -290,11 +367,17 @@ function applyLocalizedCopy() {
   document.getElementById('lang-zh').textContent = t('langZh');
 
   headingConfig.textContent = t('advancedBackup');
+  labelPreferredAi.textContent = t('preferredAiLabel');
+  labelToggleSync.textContent = t('toggleSync');
+  syncHintText.textContent = t('syncHint');
+  saveTabsBtn.textContent = t('saveTabsSessionBtn');
   importBookmarksBtn.textContent = t('importBookmarks');
+  enableHistoryBtn.textContent = t('enableHistorySearch');
   refreshFaviconsBtn.textContent = t('refreshFavicons');
   exportConfigBtn.textContent = t('exportConfig');
   importConfigLabel.textContent = t('importConfig');
   resetConfigBtn.textContent = t('resetConfig');
+  headingSessions.textContent = t('sessionsHeading');
 
   renderOnboardingCard();
   closeShortcutModalBtn.setAttribute('aria-label', t('modalCloseAria'));
@@ -487,11 +570,176 @@ function renderShortcuts() {
   }
 }
 
+function renderWorkspaces() {
+  if (!workspaceBar) return;
+  const list = settings.workspaces || [];
+  const zh = getLang() === 'zh-CN';
+  workspaceBar.replaceChildren();
+  workspaceBar.hidden = list.length <= 1;
+  for (const ws of list) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'workspace-pill';
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(ws.id === settings.activeWorkspaceId));
+    btn.textContent = zh ? ws.nameZh : ws.nameEn;
+    btn.addEventListener('click', async () => {
+      if (ws.id === settings.activeWorkspaceId) return;
+      await updateAndApply({ activeWorkspaceId: ws.id, shortcuts: ws.shortcuts });
+    });
+    workspaceBar.appendChild(btn);
+  }
+}
+
+function renderWallpaperGallery() {
+  const gallery = settings.customWallpapers || [];
+  const hasGallery = gallery.length > 0;
+  wallpaperGalleryWrap.hidden = !hasGallery;
+  wallpaperRotationRow.hidden = gallery.length <= 1;
+  autoAccentRow.hidden = !settings.customWallpaper;
+  if (!hasGallery) return;
+
+  wallpaperGallery.replaceChildren();
+  gallery.forEach((src, idx) => {
+    const item = document.createElement('div');
+    item.className = 'wallpaper-thumb' + (src === settings.customWallpaper ? ' is-active' : '');
+
+    const imgBtn = document.createElement('button');
+    imgBtn.type = 'button';
+    imgBtn.style.cssText = 'padding:0;border:0;width:100%;height:100%;background:none;cursor:pointer;';
+    imgBtn.setAttribute('aria-label', `Wallpaper ${idx + 1}`);
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = '';
+    imgBtn.appendChild(img);
+    imgBtn.addEventListener('click', async () => {
+      const accent = settings.autoAccent ? await extractDominantAccent(src) : settings.customAccent;
+      await updateAndApply({ customWallpaper: src, customAccent: accent });
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'wallpaper-thumb-del';
+    delBtn.textContent = '×';
+    delBtn.setAttribute('aria-label', 'Delete wallpaper');
+    delBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const nextGallery = gallery.filter((_, i) => i !== idx);
+      const nextActive = settings.customWallpaper === src ? (nextGallery[0] || '') : settings.customWallpaper;
+      const nextAccent = nextActive && settings.autoAccent ? await extractDominantAccent(nextActive) : null;
+      await updateAndApply({
+        customWallpapers: nextGallery,
+        customWallpaper: nextActive,
+        customAccent: nextAccent
+      });
+    });
+
+    item.append(imgBtn, delBtn);
+    wallpaperGallery.appendChild(item);
+  });
+}
+
+function renderSavedSessions() {
+  savedSessionsWrap.hidden = !savedSessions.length;
+  savedSessionsList.replaceChildren();
+  const zh = getLang() === 'zh-CN';
+  for (const sess of savedSessions) {
+    const row = document.createElement('div');
+    row.className = 'session-row';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'session-restore-btn';
+    btn.textContent = `${sess.name} (${sess.tabs?.length || 0}${zh ? ' 页' : ' tabs'})`;
+    btn.addEventListener('click', async () => {
+      const count = await restoreTabSession(sess);
+      showToast(t('sessionRestoredToast', { count }));
+    });
+
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'session-del-btn';
+    del.textContent = '×';
+    del.setAttribute('aria-label', 'Delete session');
+    del.addEventListener('click', async () => {
+      savedSessions = await writeTabSessions(savedSessions.filter((s) => s.id !== sess.id));
+      renderSavedSessions();
+    });
+
+    row.append(btn, del);
+    savedSessionsList.appendChild(row);
+  }
+}
+
+function renderLivePill() {
+  if (!liveStatusPill) return;
+  const rem = pomoSnapshot ? computeRemainingSeconds(pomoSnapshot) : 0;
+  const pomoActive = Boolean(pomoSnapshot?.running && rem > 0);
+  const noiseActive = Boolean(noiseSnapshot?.playing);
+
+  if (!pomoActive && !noiseActive) {
+    liveStatusPill.hidden = true;
+    return;
+  }
+  const parts = [];
+  if (noiseActive) parts.push(t('livePillNoise'));
+  if (pomoActive) {
+    const mm = String(Math.floor(rem / 60)).padStart(2, '0');
+    const ss = String(rem % 60).padStart(2, '0');
+    parts.push(`${t('livePillFocus')} ${mm}:${ss}`);
+  }
+  liveStatusText.textContent = parts.join(' · ');
+  liveStatusPill.href = pomoActive ? '../hub/hub.html?tool=pomodoro' : '../hub/hub.html?tool=noise';
+  liveStatusPill.hidden = false;
+}
+
+async function refreshExternalStates() {
+  try {
+    pomoSnapshot = await readPomoState();
+    if (globalThis.chrome?.storage?.local) {
+      const res = await chrome.storage.local.get([NOISE_STATE_KEY, 'airwall_sticky_notes']);
+      noiseSnapshot = res?.[NOISE_STATE_KEY] || null;
+      const notes = Array.isArray(res?.airwall_sticky_notes) ? res.airwall_sticky_notes : [];
+      const pinned = notes.find((n) => n.pinned && String(n.text || '').trim());
+      if (pinned) {
+        const snippet = String(pinned.text).split('\n')[0].trim().slice(0, 26);
+        pinnedNoteChip.textContent = `${t('pinnedNotePrefix')}: ${snippet}`;
+        pinnedNoteChip.hidden = false;
+      } else {
+        pinnedNoteChip.hidden = true;
+      }
+    } else {
+      const rawNoise = localStorage.getItem(NOISE_STATE_KEY);
+      noiseSnapshot = rawNoise ? JSON.parse(rawNoise) : null;
+      const rawNotes = localStorage.getItem('airwall_sticky_notes');
+      const notes = rawNotes ? JSON.parse(rawNotes) : [];
+      const pinned = Array.isArray(notes) ? notes.find((n) => n.pinned && String(n.text || '').trim()) : null;
+      if (pinned) {
+        const snippet = String(pinned.text).split('\n')[0].trim().slice(0, 26);
+        pinnedNoteChip.textContent = `${t('pinnedNotePrefix')}: ${snippet}`;
+        pinnedNoteChip.hidden = false;
+      } else {
+        pinnedNoteChip.hidden = true;
+      }
+    }
+    savedSessions = await loadTabSessions();
+    renderSavedSessions();
+    renderLivePill();
+  } catch {
+    // Ignore optional cross-feature read errors.
+  }
+}
+
 function renderSettingsUI() {
   applyLocalizedCopy();
   populateSearchEngines();
 
   wallpaperEl.dataset.motion = settings.motionEnabled ? 'running' : 'paused';
+  if (settings.colorScheme === 'daylight') {
+    wallpaperEl.dataset.daylight = getDaylightPhase();
+  } else {
+    delete wallpaperEl.dataset.daylight;
+  }
 
   // Custom wallpaper
   if (settings.customWallpaper) {
@@ -514,7 +762,16 @@ function renderSettingsUI() {
     btn.setAttribute('aria-checked', String(btn.dataset.scheme === settings.colorScheme));
   }
   const sysLabel = systemDarkMedia.matches ? t('modeDark') : t('modeLight');
-  systemSchemeHint.textContent = t('systemSchemeHint', { mode: sysLabel });
+  systemSchemeHint.textContent = settings.colorScheme === 'daylight'
+    ? t('daylightHint')
+    : t('systemSchemeHint', { mode: sysLabel });
+
+  // Wallpaper album, rotation, accent & sync controls
+  wallpaperRotationSelect.value = settings.wallpaperRotation;
+  toggleAutoAccent.checked = settings.autoAccent;
+  preferredAiSelect.value = settings.preferredAiId;
+  toggleSync.checked = settings.syncEnabled;
+  renderWallpaperGallery();
 
   // Sliders
   blurRange.value = String(settings.blurStrength);
@@ -546,6 +803,7 @@ function renderSettingsUI() {
   searchEngineSelect.value = settings.searchEngine;
 
   renderPresets();
+  renderWorkspaces();
   renderShortcuts();
   updateClock();
 }
@@ -562,9 +820,114 @@ async function updateAndApply(patch) {
   applyAll();
 }
 
-function handleSearchSubmit() {
+function hideSuggestions() {
+  liveSuggestions = [];
+  activeSuggestionIdx = -1;
+  searchSuggestionsEl.replaceChildren();
+  searchSuggestionsEl.hidden = true;
+}
+
+function renderSuggestions(items) {
+  liveSuggestions = items;
+  if (!items.length) {
+    hideSuggestions();
+    return;
+  }
+  if (activeSuggestionIdx >= items.length) activeSuggestionIdx = 0;
+
+  searchSuggestionsEl.replaceChildren();
+  items.forEach((item, idx) => {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'suggestion-row' + (idx === activeSuggestionIdx ? ' is-active' : '');
+    row.setAttribute('role', 'option');
+
+    const badge = document.createElement('span');
+    badge.className = 'suggestion-badge';
+    badge.textContent = item.badge;
+
+    const meta = document.createElement('div');
+    meta.className = 'suggestion-meta';
+    const title = document.createElement('span');
+    title.className = 'suggestion-title';
+    title.textContent = item.title;
+    const sub = document.createElement('span');
+    sub.className = 'suggestion-sub';
+    sub.textContent = item.subtitle;
+    meta.append(title, sub);
+
+    row.append(badge, meta);
+    row.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      executeSuggestion(item);
+    });
+    searchSuggestionsEl.appendChild(row);
+  });
+  searchSuggestionsEl.hidden = false;
+}
+
+async function executeSuggestion(item) {
+  if (!item) return;
+  if (item.kind === 'calc') {
+    try {
+      await navigator.clipboard.writeText(item.value);
+    } catch {
+      // Clipboard may be restricted in headless contexts.
+    }
+    showToast(t('toastCalcCopied', { value: item.value }));
+    searchInput.value = item.value;
+    hideSuggestions();
+    return;
+  }
+  if (item.kind === 'ai') {
+    if (item.prompt) {
+      try {
+        await navigator.clipboard.writeText(item.prompt);
+      } catch {
+        // Ignore clipboard errors.
+      }
+      showToast(t('toastAiLaunched', { name: item.aiName }));
+    }
+    window.open(item.url, '_blank', 'noopener,noreferrer');
+    hideSuggestions();
+    return;
+  }
+  if (item.kind === 'engine') {
+    await updateAndApply({ searchEngine: item.engineId });
+    if (item.query) {
+      const eng = SEARCH_ENGINES.find((e) => e.id === item.engineId) ?? SEARCH_ENGINES[0];
+      window.location.assign(`${eng.url}${encodeURIComponent(item.query)}`);
+    } else {
+      searchInput.value = '';
+      hideSuggestions();
+    }
+    return;
+  }
+  if (item.kind === 'hub') {
+    const dest = item.toolId ? `../hub/hub.html?tool=${encodeURIComponent(item.toolId)}` : '../hub/hub.html';
+    window.location.assign(dest);
+    return;
+  }
+  if (item.kind === 'url' && item.url) {
+    window.location.assign(item.url);
+  }
+}
+
+async function handleSearchSubmit() {
+  if (activeSuggestionIdx >= 0 && liveSuggestions[activeSuggestionIdx]) {
+    await executeSuggestion(liveSuggestions[activeSuggestionIdx]);
+    return;
+  }
   const query = searchInput.value.trim();
   if (!query) return;
+
+  if (query.startsWith('=') || /^ai(\s+|$)/i.test(query) || query.startsWith('@') || query.startsWith('/')) {
+    const quick = await buildOmniSuggestions(query, { settings, lang: getLang() });
+    if (quick[0] && quick[0].kind !== 'hint') {
+      await executeSuggestion(quick[0]);
+      return;
+    }
+  }
 
   const looksLikeUrl = /^(https?:\/\/)|^([a-zA-Z0-9-]+\.[a-zA-Z]{2,})(\/.*)?$/.test(query) && !query.includes(' ');
   if (looksLikeUrl) {
@@ -669,12 +1032,59 @@ function bindEvents() {
     renderSettingsUI();
   });
 
-  // Search (IME-safe Enter submit)
+  // Position engine popover below trigger button
+  engineMenu.addEventListener('beforetoggle', (event) => {
+    if (event.newState === 'open') {
+      const rect = engineTriggerBtn.getBoundingClientRect();
+      engineMenu.style.left = `${rect.left}px`;
+      engineMenu.style.top = `${rect.bottom + 8}px`;
+      engineTriggerBtn.setAttribute('aria-expanded', 'true');
+    } else {
+      engineTriggerBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  // Search (IME-safe Enter submit + OmniBox live suggestions)
   searchEngineSelect.addEventListener('change', async () => {
     await updateAndApply({ searchEngine: searchEngineSelect.value });
   });
 
+  searchInput.addEventListener('input', () => {
+    if (suggestionTimer) clearTimeout(suggestionTimer);
+    const val = searchInput.value;
+    if (!val.trim()) {
+      hideSuggestions();
+      return;
+    }
+    suggestionTimer = setTimeout(async () => {
+      const items = await buildOmniSuggestions(val, { settings, lang: getLang() });
+      activeSuggestionIdx = val.trim().startsWith('=') ? 0 : -1;
+      renderSuggestions(items);
+    }, 65);
+  });
+
+  searchInput.addEventListener('blur', () => {
+    setTimeout(hideSuggestions, 120);
+  });
+
   searchInput.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' && liveSuggestions.length) {
+      event.preventDefault();
+      activeSuggestionIdx = (activeSuggestionIdx + 1) % liveSuggestions.length;
+      renderSuggestions(liveSuggestions);
+      return;
+    }
+    if (event.key === 'ArrowUp' && liveSuggestions.length) {
+      event.preventDefault();
+      activeSuggestionIdx = (activeSuggestionIdx - 1 + liveSuggestions.length) % liveSuggestions.length;
+      renderSuggestions(liveSuggestions);
+      return;
+    }
+    if (event.key === 'Escape' && !searchSuggestionsEl.hidden) {
+      event.preventDefault();
+      hideSuggestions();
+      return;
+    }
     if (event.key === 'Enter') {
       event.preventDefault();
       if (event.isComposing || event.keyCode === 229) return;
@@ -687,19 +1097,24 @@ function bindEvents() {
     handleSearchSubmit();
   });
 
-  // '/' shortcut focuses search when idle
-  document.addEventListener('keydown', (event) => {
+  // '/' shortcut focuses search & Alt+1..3 switches workspaces when idle
+  document.addEventListener('keydown', async (event) => {
     if (
-      event.key === '/' &&
       !settingsDrawer.open &&
       !shortcutDialog.open &&
       document.activeElement?.tagName !== 'INPUT' &&
       document.activeElement?.tagName !== 'TEXTAREA' &&
       document.activeElement?.tagName !== 'SELECT'
     ) {
-      if (settings.showSearch) {
+      if (event.key === '/' && settings.showSearch) {
         event.preventDefault();
         searchInput.focus();
+      } else if (event.altKey && ['1', '2', '3'].includes(event.key)) {
+        const target = (settings.workspaces || [])[Number(event.key) - 1];
+        if (target && target.id !== settings.activeWorkspaceId) {
+          event.preventDefault();
+          await updateAndApply({ activeWorkspaceId: target.id, shortcuts: target.shortcuts });
+        }
       }
     }
   });
@@ -713,14 +1128,20 @@ function bindEvents() {
     }, 280);
   });
 
-  // Custom wallpaper upload
+  // Custom wallpaper upload (multi-image gallery + auto accent extraction)
   wallpaperFileInput.addEventListener('change', async () => {
     const file = wallpaperFileInput.files?.[0];
     wallpaperFileInput.value = '';
     if (!file) return;
     try {
       const dataUrl = await compressImageToDataUrl(file);
-      await updateAndApply({ customWallpaper: dataUrl });
+      const nextGallery = [dataUrl, ...(settings.customWallpapers || []).filter((u) => u !== dataUrl)].slice(0, 5);
+      const extracted = settings.autoAccent ? await extractDominantAccent(dataUrl) : settings.customAccent;
+      await updateAndApply({
+        customWallpaper: dataUrl,
+        customWallpapers: nextGallery,
+        customAccent: extracted
+      });
       showToast(t('toastWallpaperSet'));
     } catch (error) {
       console.error('Failed to process wallpaper image:', error);
@@ -729,8 +1150,47 @@ function bindEvents() {
   });
 
   clearWallpaperBtn.addEventListener('click', async () => {
-    await updateAndApply({ customWallpaper: '' });
+    await updateAndApply({ customWallpaper: '', customAccent: null });
     showToast(t('toastWallpaperClear'));
+  });
+
+  wallpaperRotationSelect.addEventListener('change', async () => {
+    await updateAndApply({ wallpaperRotation: wallpaperRotationSelect.value });
+  });
+
+  toggleAutoAccent.addEventListener('change', async () => {
+    const enabled = toggleAutoAccent.checked;
+    const accent = enabled && settings.customWallpaper
+      ? await extractDominantAccent(settings.customWallpaper)
+      : null;
+    await updateAndApply({ autoAccent: enabled, customAccent: accent });
+  });
+
+  preferredAiSelect.addEventListener('change', async () => {
+    await updateAndApply({ preferredAiId: preferredAiSelect.value });
+  });
+
+  toggleSync.addEventListener('change', async () => {
+    const enabled = toggleSync.checked;
+    await updateAndApply({ syncEnabled: enabled });
+  });
+
+  saveTabsBtn.addEventListener('click', async () => {
+    const res = await saveCurrentWindowSession();
+    if (res.status === 'denied') {
+      showToast(t('sessionDeniedToast'));
+    } else if (res.status === 'empty' || res.status === 'unavailable') {
+      showToast(t('sessionEmptyToast'));
+    } else {
+      savedSessions = res.sessions || [];
+      renderSavedSessions();
+      showToast(t('sessionSavedToast', { count: res.count }));
+    }
+  });
+
+  enableHistoryBtn.addEventListener('click', async () => {
+    const granted = await ensureOptionalPermission('history').catch(() => false);
+    showToast(t(granted ? 'historyGrantedToast' : 'historyDeniedToast'));
   });
 
   // Glass sliders (live preview on input, persist on change)
@@ -1246,11 +1706,52 @@ function setupShortcutReordering() {
   });
 }
 
+async function maybeRotateWallpaper() {
+  const gallery = settings.customWallpapers || [];
+  if (gallery.length <= 1 || settings.wallpaperRotation === 'manual') return;
+  const today = new Date().toISOString().slice(0, 10);
+  if (settings.wallpaperRotation === 'daily' && settings.wallpaperRotatedDay === today) return;
+
+  const curIdx = gallery.indexOf(settings.customWallpaper);
+  const nextIdx = (curIdx + 1) % gallery.length;
+  const nextWallpaper = gallery[nextIdx];
+  const nextAccent = settings.autoAccent ? await extractDominantAccent(nextWallpaper) : settings.customAccent;
+  settings = await saveSettings({
+    customWallpaper: nextWallpaper,
+    customAccent: nextAccent,
+    wallpaperRotatedDay: today
+  });
+}
+
 async function init() {
   settings = await loadSettings();
+  if (settings.syncEnabled) {
+    const synced = await pullSyncedSettings();
+    if (synced && (!settings.syncUpdatedAt || (synced.syncUpdatedAt || 0) > settings.syncUpdatedAt)) {
+      settings = await saveSettings(synced);
+    }
+  }
+  await maybeRotateWallpaper();
   applyAll();
+  await refreshExternalStates();
   bindEvents();
-  setInterval(updateClock, 1000);
+
+  if (globalThis.chrome?.storage?.onChanged) {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'local' && (changes[POMO_STATE_KEY] || changes[NOISE_STATE_KEY] || changes[SESSIONS_KEY] || changes.airwall_sticky_notes)) {
+        refreshExternalStates();
+      }
+    });
+  }
+
+  setInterval(() => {
+    updateClock();
+    renderLivePill();
+    if (settings.colorScheme === 'daylight') {
+      applyPresetVariables(document.documentElement, settings);
+      wallpaperEl.dataset.daylight = getDaylightPhase();
+    }
+  }, 1000);
 }
 
 init();

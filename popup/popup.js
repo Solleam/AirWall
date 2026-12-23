@@ -5,12 +5,15 @@ import {
   applyPresetVariables,
   loadSettings,
   mergeWithDefaults,
+  resolveEffectiveColorScheme,
   saveSettings,
   syncColorSchemePreference,
   syncLanguagePreference
 } from '../shared/presets.js';
+import { loadTabSessions, restoreTabSession, saveCurrentWindowSession } from '../shared/sessions.js';
 
 let settings = mergeWithDefaults(null);
+let sessions = [];
 const systemDarkMedia = window.matchMedia('(prefers-color-scheme: dark)');
 
 const popupSubtitle = document.getElementById('popup-subtitle');
@@ -22,6 +25,10 @@ const schemeButtons = document.querySelectorAll('[data-scheme]');
 const popupSchemeSystem = document.getElementById('popup-scheme-system');
 const popupSchemeLight = document.getElementById('popup-scheme-light');
 const popupSchemeDark = document.getElementById('popup-scheme-dark');
+const popupSchemeDaylight = document.getElementById('popup-scheme-daylight');
+const popupSaveTabsBtn = document.getElementById('popup-save-tabs-btn');
+const popupStatusMsg = document.getElementById('popup-status-msg');
+const popupSessionList = document.getElementById('popup-session-list');
 const popupPresetsLabel = document.getElementById('popup-presets-label');
 const presetGrid = document.getElementById('popup-preset-grid');
 const popupTogglesLabel = document.getElementById('popup-toggles-label');
@@ -45,8 +52,9 @@ function t(key, vars) {
 }
 
 function isDarkEffective() {
-  if (settings.colorScheme === 'dark') return true;
-  if (settings.colorScheme === 'light') return false;
+  const effective = resolveEffectiveColorScheme(settings.colorScheme);
+  if (effective === 'dark') return true;
+  if (effective === 'light') return false;
   return systemDarkMedia.matches;
 }
 
@@ -64,6 +72,8 @@ function applyLocalizedCopy() {
   popupSchemeSystem.textContent = t('schemeSystem');
   popupSchemeLight.textContent = t('schemeLight');
   popupSchemeDark.textContent = t('schemeDark');
+  popupSchemeDaylight.textContent = t('schemeDaylight');
+  popupSaveTabsBtn.textContent = t('saveTabsSessionBtn');
 
   popupPresetsLabel.textContent = t('presetsSection');
   popupTogglesLabel.textContent = t('popupQuickToggles');
@@ -119,6 +129,24 @@ function render() {
   toggleFocus.checked = settings.showFocusNote;
 
   renderPresets();
+  renderSessions();
+}
+
+function renderSessions() {
+  const zh = getLang() === 'zh-CN';
+  popupSessionList.replaceChildren();
+  popupSessionList.hidden = !sessions.length;
+  for (const sess of sessions.slice(0, 3)) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'popup-session-chip';
+    btn.textContent = `${zh ? '恢复' : 'Restore'}: ${sess.name} (${sess.tabs?.length || 0})`;
+    btn.addEventListener('click', async () => {
+      const count = await restoreTabSession(sess);
+      popupStatusMsg.textContent = t('sessionRestoredToast', { count });
+    });
+    popupSessionList.appendChild(btn);
+  }
 }
 
 async function updateAndApply(patch) {
@@ -163,6 +191,19 @@ function bindEvents() {
     });
   }
 
+  popupSaveTabsBtn.addEventListener('click', async () => {
+    const res = await saveCurrentWindowSession();
+    if (res.status === 'denied') {
+      popupStatusMsg.textContent = t('sessionDeniedToast');
+    } else if (res.status === 'empty' || res.status === 'unavailable') {
+      popupStatusMsg.textContent = t('sessionEmptyToast');
+    } else {
+      sessions = res.sessions || [];
+      renderSessions();
+      popupStatusMsg.textContent = t('sessionSavedToast', { count: res.count });
+    }
+  });
+
   globalThis.chrome?.storage?.onChanged?.addListener((changes, areaName) => {
     if (areaName !== 'local' || !changes[STORAGE_KEY]) return;
     settings = mergeWithDefaults(changes[STORAGE_KEY].newValue);
@@ -172,6 +213,7 @@ function bindEvents() {
 
 async function init() {
   settings = await loadSettings();
+  sessions = await loadTabSessions();
   render();
   bindEvents();
 }

@@ -15,7 +15,7 @@ import { mountNoise } from './tools/noise.js';
 import { mountPomodoro } from './tools/pomodoro.js';
 import { mountTetris } from './tools/tetris.js';
 import { mountTankBattle } from './tools/tank.js';
-import { BUILTIN_AI_TOOLS, loadCustomAiTools, saveCustomAiTools } from './tools/ai-directory.js';
+import { AI_PROMPT_SNIPPETS, BUILTIN_AI_TOOLS, loadCustomAiTools, saveCustomAiTools } from './tools/ai-directory.js';
 
 let settings = mergeWithDefaults(null);
 let activeFilter = 'all';
@@ -188,8 +188,8 @@ function applyCopy() {
   backNewtabLabel.textContent = zh ? '返回新标签页' : 'Back to New Tab';
   hubTitleEl.textContent = zh ? '工具 / 小游戏' : 'Tools & Games';
   hubSubtitleEl.textContent = zh
-    ? 'AirWall 轻量化桌面工具箱与灵感空间'
-    : 'AirWall lightweight utilities, arcade games, and AI directory';
+    ? 'AirWall 轻量化桌面工具箱 · 100% 本地隐私零埋点'
+    : 'AirWall lightweight utilities & games · 100% local privacy';
   tabAll.textContent = zh ? '全部' : 'All';
   tabTools.textContent = zh ? '实用小工具' : 'Utilities';
   tabGames.textContent = zh ? '经典小游戏' : 'Mini Games';
@@ -378,7 +378,31 @@ function renderLaunchpad() {
       ...BUILTIN_AI_TOOLS.map((item) => createAiCard(item, false)),
       ...customAiTools.map((item) => createAiCard(item, true))
     ];
-    launchpadEl.appendChild(renderSection(zh ? 'AI 效率工具' : 'AI Directory', aiCards, addAiBtn));
+    const aiSection = renderSection(zh ? 'AI 效率工具' : 'AI Directory', aiCards, addAiBtn);
+    const promptBar = document.createElement('div');
+    promptBar.className = 'ai-prompt-bar';
+    const promptLabel = document.createElement('span');
+    promptLabel.className = 'ai-prompt-label';
+    promptLabel.textContent = zh ? '常用指令模板（点击复制）：' : 'Quick prompts (click to copy):';
+    promptBar.appendChild(promptLabel);
+    for (const snip of AI_PROMPT_SNIPPETS) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'ai-prompt-chip';
+      chip.textContent = zh ? snip.labelZh : snip.labelEn;
+      chip.addEventListener('click', async () => {
+        const text = zh ? snip.textZh : snip.textEn;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          // Ignore clipboard errors.
+        }
+        showToast(zh ? `已复制「${snip.labelZh}」指令，打开任意 AI 粘贴即可` : `Copied "${snip.labelEn}" prompt`);
+      });
+      promptBar.appendChild(chip);
+    }
+    aiSection.insertBefore(promptBar, aiSection.lastElementChild);
+    launchpadEl.appendChild(aiSection);
   }
 }
 

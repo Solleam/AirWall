@@ -93,6 +93,37 @@ export const BUILTIN_AI_TOOLS = [
   }
 ];
 
+export const AI_PROMPT_SNIPPETS = [
+  {
+    id: 'sum',
+    labelZh: '总结重点',
+    labelEn: 'Summarize',
+    textZh: '请用简洁要点总结以下内容的核心结论与行动建议：\n',
+    textEn: 'Summarize the key takeaways and action items concisely:\n'
+  },
+  {
+    id: 'polish',
+    labelZh: '双语润色',
+    labelEn: 'Polish Prose',
+    textZh: '请帮我润色以下文字，使其更自然、专业、简洁：\n',
+    textEn: 'Polish the following text to sound natural, clear, and concise:\n'
+  },
+  {
+    id: 'code',
+    labelZh: '代码审查',
+    labelEn: 'Code Review',
+    textZh: '请审查以下代码的潜在 Bug、边界情况和性能改进点：\n',
+    textEn: 'Review this code for bugs, edge cases, and performance issues:\n'
+  },
+  {
+    id: 'plan',
+    labelZh: '拆解方案',
+    labelEn: 'Break Down Plan',
+    textZh: '请帮我把以下目标拆解为可执行的分步方案与关键指标：\n',
+    textEn: 'Break this goal down into actionable steps and milestones:\n'
+  }
+];
+
 export async function loadCustomAiTools() {
   const list = await readHubData(AI_CUSTOM_KEY, []);
   return Array.isArray(list) ? list : [];

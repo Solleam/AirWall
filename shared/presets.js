@@ -188,16 +188,70 @@ export function getDefaultShortcuts(language) {
   return resolveLanguage(language) === 'zh-CN' ? DEFAULT_SHORTCUTS_ZH : DEFAULT_SHORTCUTS_EN;
 }
 
+export const DEFAULT_WORKSPACES = [
+  { id: 'daily', nameZh: '日常', nameEn: 'Daily' },
+  { id: 'work', nameZh: '工作', nameEn: 'Work' },
+  { id: 'ai', nameZh: '灵感', nameEn: 'Explore' }
+];
+
+export const DEFAULT_WORKSPACE_SHORTCUTS_ZH = {
+  daily: DEFAULT_SHORTCUTS_ZH,
+  work: [
+    { id: 'sc-w-github', title: 'GitHub', url: 'https://github.com' },
+    { id: 'sc-w-notion', title: 'Notion', url: 'https://www.notion.so' },
+    { id: 'sc-w-cf', title: 'Cloudflare', url: 'https://dash.cloudflare.com' },
+    { id: 'sc-w-figma', title: 'Figma', url: 'https://www.figma.com' }
+  ],
+  ai: [
+    { id: 'sc-a-chatgpt', title: 'ChatGPT', url: 'https://chatgpt.com' },
+    { id: 'sc-a-claude', title: 'Claude', url: 'https://claude.ai' },
+    { id: 'sc-a-gemini', title: 'Gemini', url: 'https://gemini.google.com' },
+    { id: 'sc-a-deepseek', title: 'DeepSeek', url: 'https://chat.deepseek.com' }
+  ]
+};
+
+export const DEFAULT_WORKSPACE_SHORTCUTS_EN = {
+  daily: DEFAULT_SHORTCUTS_EN,
+  work: [
+    { id: 'sc-w-github', title: 'GitHub', url: 'https://github.com' },
+    { id: 'sc-w-notion', title: 'Notion', url: 'https://www.notion.so' },
+    { id: 'sc-w-linear', title: 'Linear', url: 'https://linear.app' },
+    { id: 'sc-w-figma', title: 'Figma', url: 'https://www.figma.com' }
+  ],
+  ai: [
+    { id: 'sc-a-chatgpt', title: 'ChatGPT', url: 'https://chatgpt.com' },
+    { id: 'sc-a-claude', title: 'Claude', url: 'https://claude.ai' },
+    { id: 'sc-a-gemini', title: 'Gemini', url: 'https://gemini.google.com' },
+    { id: 'sc-a-perplexity', title: 'Perplexity', url: 'https://www.perplexity.ai' }
+  ]
+};
+
+export function getDefaultWorkspaces(language) {
+  const isZh = resolveLanguage(language) === 'zh-CN';
+  const map = isZh ? DEFAULT_WORKSPACE_SHORTCUTS_ZH : DEFAULT_WORKSPACE_SHORTCUTS_EN;
+  return DEFAULT_WORKSPACES.map((ws) => ({
+    ...ws,
+    shortcuts: map[ws.id].map((item) => ({ ...item }))
+  }));
+}
+
 export const DEFAULT_SETTINGS = {
   language: 'auto', // 'auto' | 'en' | 'zh-CN'
-  colorScheme: 'system', // 'system' | 'light' | 'dark'
+  colorScheme: 'system', // 'system' | 'light' | 'dark' | 'daylight'
   presetId: 'ether-mist',
   customWallpaper: '', // Compressed local data URL or empty
+  customWallpapers: [], // Up to 5 local wallpaper data URLs
+  wallpaperRotation: 'manual', // 'manual' | 'each-tab' | 'daily'
+  wallpaperRotatedDay: '',
+  autoAccent: true,
+  customAccent: null, // { light, dark } | null
   motionEnabled: true,
   blurStrength: 22, // px (8 - 40)
   glassOpacity: 46, // % (25 - 90)
   overlayDim: 8, // % (0 - 60)
   searchEngine: 'google',
+  preferredAiId: 'ai-chatgpt',
+  syncEnabled: false,
   use24Hour: true,
   showSeconds: false,
   showGreeting: true,
@@ -206,6 +260,11 @@ export const DEFAULT_SETTINGS = {
   showFocusNote: true,
   onboardingDismissed: false,
   focusNote: '',
+  activeWorkspaceId: 'daily',
+  workspaces: DEFAULT_WORKSPACES.map((ws) => ({
+    ...ws,
+    shortcuts: DEFAULT_WORKSPACE_SHORTCUTS_EN[ws.id].map((item) => ({ ...item }))
+  })),
   shortcuts: DEFAULT_SHORTCUTS
 };
 
@@ -222,25 +281,86 @@ export function mergeWithDefaults(raw) {
       ? safe.language
       : DEFAULT_SETTINGS.language;
 
-  const rawShortcuts = Array.isArray(safe.shortcuts) ? safe.shortcuts : getDefaultShortcuts(language);
-  const shortcuts = rawShortcuts
-    .map((item, idx) => {
-      if (!item || typeof item !== 'object') return null;
-      const title = String(item.title ?? '').trim().slice(0, 24);
-      const url = sanitizeUrl(item.url);
-      if (!title || !url) return null;
+  function cleanShortcuts(rawList, fallbackList) {
+    const src = Array.isArray(rawList) ? rawList : fallbackList;
+    return src
+      .map((item, idx) => {
+        if (!item || typeof item !== 'object') return null;
+        const title = String(item.title ?? '').trim().slice(0, 24);
+        const url = sanitizeUrl(item.url);
+        if (!title || !url) return null;
+        return {
+          id: typeof item.id === 'string' && item.id ? item.id : `sc-${idx}`,
+          title,
+          url
+        };
+      })
+      .filter(Boolean);
+  }
+
+  const fallbackWorkspaces = getDefaultWorkspaces(language);
+  const rawWorkspaces = Array.isArray(safe.workspaces) && safe.workspaces.length
+    ? safe.workspaces
+    : null;
+
+  let workspaces;
+  if (rawWorkspaces) {
+    workspaces = rawWorkspaces.slice(0, 5).map((ws, idx) => {
+      const def = fallbackWorkspaces[idx] || fallbackWorkspaces[0];
       return {
-        id: typeof item.id === 'string' && item.id ? item.id : `sc-${idx}`,
-        title,
-        url
+        id: typeof ws?.id === 'string' && ws.id ? ws.id : `ws-${idx}`,
+        nameZh: String(ws?.nameZh || ws?.name || def.nameZh).slice(0, 12),
+        nameEn: String(ws?.nameEn || ws?.name || def.nameEn).slice(0, 14),
+        shortcuts: cleanShortcuts(ws?.shortcuts, [])
       };
-    })
-    .filter(Boolean);
+    });
+  } else {
+    workspaces = fallbackWorkspaces;
+  }
+
+  const activeWorkspaceId = workspaces.some((ws) => ws.id === safe.activeWorkspaceId)
+    ? safe.activeWorkspaceId
+    : workspaces[0].id;
+
+  // Preserve compatibility when callers pass patch { shortcuts } directly or upgrade from legacy schema
+  const activeWs = workspaces.find((ws) => ws.id === activeWorkspaceId) || workspaces[0];
+  let shortcuts;
+  if (Array.isArray(safe.shortcuts)) {
+    shortcuts = cleanShortcuts(safe.shortcuts, getDefaultShortcuts(language));
+    activeWs.shortcuts = shortcuts;
+  } else if (rawWorkspaces) {
+    shortcuts = activeWs.shortcuts;
+  } else {
+    shortcuts = activeWs.shortcuts;
+  }
 
   const colorScheme =
-    safe.colorScheme === 'light' || safe.colorScheme === 'dark' || safe.colorScheme === 'system'
+    safe.colorScheme === 'light' ||
+    safe.colorScheme === 'dark' ||
+    safe.colorScheme === 'system' ||
+    safe.colorScheme === 'daylight'
       ? safe.colorScheme
       : DEFAULT_SETTINGS.colorScheme;
+
+  const customWallpapers = Array.isArray(safe.customWallpapers)
+    ? safe.customWallpapers.filter((u) => typeof u === 'string' && u.startsWith('data:image/')).slice(0, 5)
+    : [];
+  const primaryWallpaper =
+    typeof safe.customWallpaper === 'string' && safe.customWallpaper.startsWith('data:image/')
+      ? safe.customWallpaper
+      : '';
+  if (primaryWallpaper && !customWallpapers.includes(primaryWallpaper)) {
+    customWallpapers.unshift(primaryWallpaper);
+    if (customWallpapers.length > 5) customWallpapers.length = 5;
+  }
+
+  const customAccent =
+    safe.customAccent &&
+    typeof safe.customAccent === 'object' &&
+    typeof safe.customAccent.light === 'string' &&
+    typeof safe.customAccent.dark === 'string'
+      ? { light: safe.customAccent.light, dark: safe.customAccent.dark }
+      : null;
 
   const presetId = WALLPAPER_PRESETS.some((p) => p.id === safe.presetId)
     ? safe.presetId
@@ -260,15 +380,22 @@ export function mergeWithDefaults(raw) {
     language,
     colorScheme,
     presetId,
-    customWallpaper:
-      typeof safe.customWallpaper === 'string' && safe.customWallpaper.startsWith('data:image/')
-        ? safe.customWallpaper
-        : '',
+    customWallpaper: primaryWallpaper,
+    customWallpapers,
+    wallpaperRotation:
+      safe.wallpaperRotation === 'each-tab' || safe.wallpaperRotation === 'daily'
+        ? safe.wallpaperRotation
+        : 'manual',
+    wallpaperRotatedDay: typeof safe.wallpaperRotatedDay === 'string' ? safe.wallpaperRotatedDay : '',
+    autoAccent: typeof safe.autoAccent === 'boolean' ? safe.autoAccent : DEFAULT_SETTINGS.autoAccent,
+    customAccent,
     motionEnabled: typeof safe.motionEnabled === 'boolean' ? safe.motionEnabled : DEFAULT_SETTINGS.motionEnabled,
     blurStrength: clampNumber(safe.blurStrength, 4, 40, DEFAULT_SETTINGS.blurStrength),
     glassOpacity: clampNumber(safe.glassOpacity, 25, 90, DEFAULT_SETTINGS.glassOpacity),
     overlayDim: clampNumber(safe.overlayDim, 0, 60, DEFAULT_SETTINGS.overlayDim),
     searchEngine,
+    preferredAiId: typeof safe.preferredAiId === 'string' && safe.preferredAiId ? safe.preferredAiId : 'ai-chatgpt',
+    syncEnabled: typeof safe.syncEnabled === 'boolean' ? safe.syncEnabled : false,
     use24Hour: typeof safe.use24Hour === 'boolean' ? safe.use24Hour : DEFAULT_SETTINGS.use24Hour,
     showSeconds: typeof safe.showSeconds === 'boolean' ? safe.showSeconds : DEFAULT_SETTINGS.showSeconds,
     showGreeting: typeof safe.showGreeting === 'boolean' ? safe.showGreeting : DEFAULT_SETTINGS.showGreeting,
@@ -277,8 +404,29 @@ export function mergeWithDefaults(raw) {
     showFocusNote: typeof safe.showFocusNote === 'boolean' ? safe.showFocusNote : DEFAULT_SETTINGS.showFocusNote,
     onboardingDismissed,
     focusNote: typeof safe.focusNote === 'string' ? safe.focusNote.slice(0, 80) : '',
+    activeWorkspaceId,
+    workspaces,
     shortcuts
   };
+}
+
+function buildSyncPayload(next) {
+  const {
+    customWallpaper: _cw,
+    customWallpapers: _cws,
+    ...rest
+  } = next;
+  return { ...rest, syncUpdatedAt: Date.now() };
+}
+
+export async function pullSyncedSettings() {
+  if (!globalThis.chrome?.storage?.sync) return null;
+  try {
+    const res = await chrome.storage.sync.get(STORAGE_KEY);
+    return res?.[STORAGE_KEY] || null;
+  } catch {
+    return null;
+  }
 }
 
 export async function loadSettings() {
@@ -300,6 +448,9 @@ export async function saveSettings(patch) {
   const next = mergeWithDefaults({ ...current, ...patch });
   if (globalThis.chrome?.storage?.local) {
     await chrome.storage.local.set({ [STORAGE_KEY]: next });
+    if (next.syncEnabled && globalThis.chrome?.storage?.sync) {
+      chrome.storage.sync.set({ [STORAGE_KEY]: buildSyncPayload(next) }).catch(() => {});
+    }
   } else {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -327,14 +478,32 @@ export function syncLanguagePreference(language) {
   return resolved;
 }
 
+export function resolveEffectiveColorScheme(scheme, now = new Date()) {
+  if (scheme === 'light' || scheme === 'dark') return scheme;
+  if (scheme === 'daylight') {
+    const h = now.getHours();
+    return h >= 6 && h < 19 ? 'light' : 'dark';
+  }
+  return null;
+}
+
+export function getDaylightPhase(now = new Date()) {
+  const h = now.getHours();
+  if (h >= 5 && h < 9) return 'dawn';
+  if (h >= 9 && h < 16) return 'day';
+  if (h >= 16 && h < 19) return 'sunset';
+  return 'night';
+}
+
 export function syncColorSchemePreference(scheme) {
   const meta = document.querySelector('meta[name="color-scheme"]');
-  const resolved = scheme === 'light' || scheme === 'dark' ? scheme : 'light dark';
+  const effective = resolveEffectiveColorScheme(scheme);
+  const resolved = effective === 'light' || effective === 'dark' ? effective : 'light dark';
   if (meta) {
     meta.setAttribute('content', resolved);
   }
   try {
-    if (scheme === 'light' || scheme === 'dark') {
+    if (scheme === 'light' || scheme === 'dark' || scheme === 'daylight') {
       localStorage.setItem(COLOR_SCHEME_LS_KEY, scheme);
     } else {
       localStorage.removeItem(COLOR_SCHEME_LS_KEY);
@@ -352,6 +521,10 @@ export function applyPresetVariables(targetEl, settings) {
   const preset = getPresetById(settings.presetId);
   const { light, dark } = preset;
 
+  const useCustomAccent = Boolean(settings.customWallpaper && settings.autoAccent && settings.customAccent);
+  const accentLight = useCustomAccent ? settings.customAccent.light : light.accent;
+  const accentDark = useCustomAccent ? settings.customAccent.dark : dark.accent;
+
   const pairs = [
     ['--aw-base', light.base, dark.base],
     ['--aw-grad-1', light.grad1, dark.grad1],
@@ -360,7 +533,7 @@ export function applyPresetVariables(targetEl, settings) {
     ['--aw-orb-1', light.orb1, dark.orb1],
     ['--aw-orb-2', light.orb2, dark.orb2],
     ['--aw-orb-3', light.orb3, dark.orb3],
-    ['--aw-accent', light.accent, dark.accent]
+    ['--aw-accent', accentLight, accentDark]
   ];
 
   for (const [name, lightVal, darkVal] of pairs) {

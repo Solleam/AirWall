@@ -27,10 +27,13 @@
   },
   "permissions": [
     "storage",
-    "favicon"
+    "favicon",
+    "offscreen"
   ],
   "optional_permissions": [
-    "bookmarks"
+    "bookmarks",
+    "history",
+    "tabs"
   ],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' data: blob: https: http:;"

@@ -29,11 +29,18 @@
   <div class="page-shell">
     <!-- Whisper-quiet Top Triggers -->
     <header class="topbar">
-      <a
-        href="../hub/hub.html"
-        class="glass-pill-btn hub-trigger"
-        id="open-hub-btn"
-      >
+      <div class="topbar-left">
+        <a href="../hub/hub.html" class="glass-pill-btn live-status-pill" id="live-status-pill" hidden>
+          <span class="live-status-dot" aria-hidden="true"></span>
+          <span id="live-status-text"></span>
+        </a>
+      </div>
+      <div class="topbar-right">
+        <a
+          href="../hub/hub.html"
+          class="glass-pill-btn hub-trigger"
+          id="open-hub-btn"
+        >
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="3" width="7" height="7" rx="2"></rect>
           <rect x="14" y="3" width="7" height="7" rx="2"></rect>
@@ -62,6 +69,7 @@
         </svg>
         <span id="open-settings-text">主题定制</span>
       </button>
+      </div>
     </header>
 
     <!-- Center Dashboard -->
@@ -77,7 +85,14 @@
         <form class="search-bar" id="search-form" role="search">
           <div class="engine-select-wrap">
             <label for="search-engine" class="visually-hidden" id="search-engine-label">选择搜索引擎</label>
-            <select id="search-engine" class="engine-select"></select>
+            <select id="search-engine" class="visually-hidden"></select>
+            <button type="button" class="engine-trigger-btn" id="engine-trigger-btn" popovertarget="engine-menu" aria-haspopup="listbox" aria-expanded="false">
+              <span id="engine-trigger-text">Google</span>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div id="engine-menu" class="engine-menu" popover="auto" role="listbox"></div>
           </div>
           <label for="search-input" class="visually-hidden" id="search-input-label">搜索关键词或输入网址</label>
           <input
@@ -86,7 +101,7 @@
             type="search"
             autocomplete="off"
             spellcheck="false"
-            placeholder="搜索网页，或输入网址直达 (按 / 快速聚焦)"
+            placeholder="搜索网页、=算式、ai 提问、/工具 (按 / 快速聚焦)"
           >
           <button type="submit" class="search-submit" id="search-submit-btn" aria-label="开始搜索">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -95,10 +110,12 @@
             </svg>
           </button>
         </form>
+        <div class="search-suggestions" id="search-suggestions" hidden role="listbox"></div>
       </section>
 
       <!-- Shortcuts Dock -->
       <section class="shortcuts-section" id="shortcuts-section" aria-label="快捷导航">
+        <div class="workspace-bar" id="workspace-bar" role="tablist" aria-label="桌面场景分组"></div>
         <div class="shortcuts-grid" id="shortcuts-grid"></div>
         <div class="shortcuts-add-bar">
           <button type="button" class="shortcuts-add-pill" id="add-shortcut-inline-btn">
@@ -146,6 +163,7 @@
             maxlength="80"
             placeholder="写下一句今日目标或灵感…"
           >
+          <a href="../hub/hub.html?tool=notes" class="focus-pinned-chip" id="pinned-note-chip" hidden></a>
         </div>
       </section>
     </main>
@@ -180,6 +198,7 @@
             <button type="button" class="seg-btn" data-scheme="system" id="scheme-system">跟随系统</button>
             <button type="button" class="seg-btn" data-scheme="light" id="scheme-light">晴空浅色</button>
             <button type="button" class="seg-btn" data-scheme="dark" id="scheme-dark">静谧深色</button>
+            <button type="button" class="seg-btn" data-scheme="daylight" id="scheme-daylight">昼夜流转</button>
           </div>
           <p class="setting-hint" id="system-scheme-hint"></p>
 
@@ -193,13 +212,29 @@
             <div class="setting-row">
               <span id="heading-custom-wallpaper">自定义壁纸</span>
               <div class="row-actions">
-                <label class="pill-action" for="wallpaper-file-input" id="upload-image-text">选择图片</label>
+                <label class="pill-action" for="wallpaper-file-input" id="upload-image-text">添加图片</label>
                 <input id="wallpaper-file-input" class="visually-hidden" type="file" accept="image/*">
                 <button type="button" class="pill-action danger" id="clear-wallpaper-btn" hidden>清除</button>
               </div>
             </div>
+            <div class="wallpaper-gallery-wrap" id="wallpaper-gallery-wrap" hidden>
+              <div class="wallpaper-gallery" id="wallpaper-gallery"></div>
+              <p class="setting-hint setting-hint--inline" id="wallpaper-gallery-hint"></p>
+            </div>
+            <div class="setting-row" id="wallpaper-rotation-row" hidden>
+              <span id="label-wallpaper-rotation">壁纸自动轮换</span>
+              <select class="setting-select" id="wallpaper-rotation-select">
+                <option value="manual" id="opt-rot-manual">固定当前</option>
+                <option value="each-tab" id="opt-rot-each">每次新标签页</option>
+                <option value="daily" id="opt-rot-daily">每日自动更换</option>
+              </select>
+            </div>
+            <label class="setting-row setting-row--interactive" id="auto-accent-row" hidden>
+              <span id="label-toggle-auto-accent">提取壁纸主色调</span>
+              <input type="checkbox" class="aw-switch" role="switch" id="toggle-auto-accent">
+            </label>
           </div>
-          <p class="setting-hint" id="wallpaper-hint-text">图片仅保存在本地浏览器，不会上传到任何服务器。</p>
+          <p class="setting-hint" id="wallpaper-hint-text">100% 本地优先 · 零统计埋点 · 所有额外权限均按需触发。</p>
         </section>
 
         <!-- Tier 2: Glassmorphism Fine-Tuning -->
@@ -277,10 +312,31 @@
             <button type="button" class="seg-btn" data-lang="zh-CN" id="lang-zh">简体中文</button>
           </div>
 
+          <div class="setting-card">
+            <div class="setting-row">
+              <span id="label-preferred-ai">OmniBox 默认 AI</span>
+              <select class="setting-select" id="preferred-ai-select">
+                <option value="ai-chatgpt">ChatGPT</option>
+                <option value="ai-claude">Claude</option>
+                <option value="ai-gemini">Gemini</option>
+                <option value="ai-deepseek">DeepSeek</option>
+                <option value="ai-kimi">Kimi</option>
+                <option value="ai-perplexity">Perplexity</option>
+              </select>
+            </div>
+            <label class="setting-row setting-row--interactive">
+              <span id="label-toggle-sync">Chrome 跨设备云同步</span>
+              <input type="checkbox" class="aw-switch" role="switch" id="toggle-sync">
+            </label>
+          </div>
+          <p class="setting-hint" id="sync-hint-text">通过 Chrome 账号同步分组与偏好（不含本地大容量图片）。</p>
+
           <details class="setting-disclosure">
             <summary id="heading-config">备份与重置</summary>
             <div class="setting-card setting-card--disclosure">
+              <button type="button" class="setting-action-row" id="save-tabs-btn">收纳当前窗口标签页</button>
               <button type="button" class="setting-action-row" id="import-bookmarks-btn">从书签栏导入</button>
+              <button type="button" class="setting-action-row" id="enable-history-btn">开启浏览历史联想</button>
               <button type="button" class="setting-action-row" id="refresh-favicons-btn">刷新书签图标</button>
               <button type="button" class="setting-action-row" id="export-config-btn">导出配置 (JSON)</button>
               <label class="setting-action-row" for="import-config-input" id="import-config-label">导入配置</label>
@@ -288,6 +344,11 @@
               <button type="button" class="setting-action-row danger" id="reset-config-btn">恢复默认设置</button>
             </div>
           </details>
+
+          <div class="saved-sessions-wrap" id="saved-sessions-wrap" hidden>
+            <h4 class="setting-heading" id="heading-sessions">已收纳的工作组</h4>
+            <div class="setting-card" id="saved-sessions-list"></div>
+          </div>
         </section>
       </div>
     </div>
