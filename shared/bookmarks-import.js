@@ -23,16 +23,48 @@ function deriveTitle(rawTitle, safeUrl) {
   }
 }
 
-function collectBookmarkEntries(nodes, out = [], limit = MAX_BOOKMARK_IMPORT * 2) {
+function collectBookmarkEntries(nodes, out = [], limit = 160) {
   for (const node of nodes || []) {
     if (out.length >= limit) break;
     if (node.url) {
-      out.push({ title: node.title, url: node.url });
+      if (/^https?:\/\//i.test(String(node.url).trim())) {
+        out.push({ title: node.title, url: node.url });
+      }
     } else if (Array.isArray(node.children)) {
       collectBookmarkEntries(node.children, out, limit);
     }
   }
   return out;
+}
+
+/** Extract HTTP/HTTPS bookmark candidates, preferring synced/local Bookmarks Bar nodes with tree fallback. */
+export function extractBookmarkBarItems(tree) {
+  if (!Array.isArray(tree) || !tree.length) return [];
+  const rootChildren = Array.isArray(tree[0]?.children) ? tree[0].children : tree;
+
+  // Chrome 134+ account sync can place an empty local id:'1' bar before the synced account bar.
+  const barNodes = rootChildren.filter(
+    (n) => n && (n.folderType === 'bookmarks-bar' || n.id === '1')
+  );
+  barNodes.sort((a, b) => Number(Boolean(b.syncing)) - Number(Boolean(a.syncing)));
+
+  const fromBars = [];
+  for (const bar of barNodes) {
+    collectBookmarkEntries(bar.children, fromBars);
+  }
+  if (fromBars.length > 0) return fromBars;
+
+  // Fallback to other root bookmark folders (e.g., Other/Mobile bookmarks) if Bookmarks Bar is empty.
+  const fallback = [];
+  for (const folder of rootChildren) {
+    if (barNodes.includes(folder)) continue;
+    if (folder.url && /^https?:\/\//i.test(String(folder.url).trim())) {
+      fallback.push({ title: folder.title, url: folder.url });
+    } else if (Array.isArray(folder.children)) {
+      collectBookmarkEntries(folder.children, fallback);
+    }
+  }
+  return fallback;
 }
 
 export function mergeBookmarkCandidates(candidates, existing = [], maxTotal = MAX_BOOKMARK_IMPORT) {
@@ -74,21 +106,22 @@ export function mergeBookmarkCandidates(candidates, existing = [], maxTotal = MA
 }
 
 export async function readBookmarksBarItems() {
-  if (!globalThis.chrome?.bookmarks?.getTree) return [];
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (globalThis.chrome?.bookmarks?.getTree) break;
+    if (attempt < 3) await new Promise((r) => setTimeout(r, 60));
+  }
+  if (!globalThis.chrome?.bookmarks?.getTree) return null;
+
   return new Promise((resolve) => {
     let settled = false;
     const finish = (tree) => {
       if (settled) return;
       settled = true;
-      if (!Array.isArray(tree) || !tree.length) {
+      if (globalThis.chrome?.runtime?.lastError) {
         resolve([]);
         return;
       }
-      const rootChildren = tree[0]?.children || tree;
-      const barNode =
-        rootChildren.find((n) => n.folderType === 'bookmarks-bar' || n.id === '1') ||
-        rootChildren[0];
-      resolve(collectBookmarkEntries(barNode?.children || rootChildren));
+      resolve(extractBookmarkBarItems(tree));
     };
     try {
       const maybePromise = chrome.bookmarks.getTree((tree) => finish(tree));

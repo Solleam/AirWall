@@ -715,31 +715,38 @@
     color: var(--aw-text-subtle);
   }
 
-  /* Bottom Status Toast */
+  /* Floating Status Toast */
   .bottom-hint {
-    display: flex;
-    justify-content: center;
-    min-height: 28px;
+    min-height: 8px;
   }
 
   .status-toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    z-index: 80;
     display: inline-flex;
     align-items: center;
-    padding: 6px 14px;
+    max-width: min(92vw, 480px);
+    padding: 8px 16px;
     border-radius: var(--aw-radius-pill);
     background: var(--aw-surface-glass-strong);
+    backdrop-filter: blur(var(--aw-blur)) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--aw-blur)) saturate(160%);
     border: 1px solid var(--aw-border-glass);
-    font-size: 12px;
-    color: var(--aw-text-muted);
+    box-shadow: var(--aw-shadow-glass);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--aw-text);
     opacity: 0;
-    transform: translateY(6px);
+    transform: translate(-50%, -8px);
     transition: opacity 0.2s ease, transform 0.2s ease;
     pointer-events: none;
   }
 
   .status-toast.is-visible {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate(-50%, 0);
   }
 
   /* Settings Drawer Dialog */

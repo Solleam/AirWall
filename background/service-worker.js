@@ -1,4 +1,5 @@
 import { DEFAULT_SETTINGS, STORAGE_KEY, getDefaultShortcuts } from '../shared/presets.js';
+import { readBookmarksBarItems } from '../shared/bookmarks-import.js';
 
 chrome.runtime.onInstalled.addListener(async (details) => {
   try {
@@ -18,4 +19,12 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   } catch (error) {
     console.error('AirWall failed to initialize default settings:', error);
   }
+});
+
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message?.type !== 'airwall-read-bookmarks') return false;
+  readBookmarksBarItems()
+    .then((items) => sendResponse({ ok: Array.isArray(items), items: items || [] }))
+    .catch(() => sendResponse({ ok: false, items: [] }));
+  return true;
 });

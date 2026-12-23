@@ -829,27 +829,103 @@ function bindEvents() {
     await updateAndApply({ onboardingDismissed: true });
   };
 
-  const handleImportBookmarks = async () => {
-    if (globalThis.chrome?.permissions?.request) {
-      const granted = await chrome.permissions.request({ permissions: ['bookmarks'] });
+  const queryPermission = (method, perms) =>
+    new Promise((resolve, reject) => {
+      let settled = false;
+      const done = (ok) => {
+        if (settled) return;
+        settled = true;
+        const err = globalThis.chrome?.runtime?.lastError;
+        if (err) reject(new Error(err.message || 'Permission call failed'));
+        else resolve(Boolean(ok));
+      };
+      try {
+        const maybe = method.call(chrome.permissions, perms, done);
+        if (maybe && typeof maybe.then === 'function') {
+          maybe.then(done, (err) => {
+            if (!settled) {
+              settled = true;
+              reject(err);
+            }
+          });
+        }
+      } catch (err) {
+        reject(err);
+      }
+    });
+
+  const ensureBookmarksPermission = async () => {
+    const api = globalThis.chrome?.permissions;
+    if (!api?.request) return true;
+    if (api.contains) {
+      const already = await queryPermission(api.contains, { permissions: ['bookmarks'] }).catch(() => false);
+      if (already) return true;
+    }
+    return queryPermission(api.request, { permissions: ['bookmarks'] });
+  };
+
+  const readBookmarksWithFallback = async () => {
+    let candidates = await readBookmarksBarItems();
+    if (Array.isArray(candidates)) return candidates;
+
+    if (globalThis.chrome?.runtime?.sendMessage) {
+      const res = await new Promise((resolve) => {
+        try {
+          chrome.runtime.sendMessage({ type: 'airwall-read-bookmarks' }, (reply) => {
+            resolve(globalThis.chrome?.runtime?.lastError ? null : reply);
+          });
+        } catch {
+          resolve(null);
+        }
+      });
+      if (res?.ok && Array.isArray(res.items)) return res.items;
+    }
+    return null;
+  };
+
+  const handleImportBookmarks = async (triggerBtn = null, fromOnboarding = false) => {
+    if (triggerBtn) triggerBtn.disabled = true;
+    try {
+      const granted = await ensureBookmarksPermission();
       if (!granted) {
         showToast(t('toastBookmarksDenied'));
         return;
       }
-    }
-    const candidates = await readBookmarksBarItems();
-    const maxCap = Math.max(MAX_BOOKMARK_IMPORT, settings.shortcuts.length + 8);
-    const { shortcuts: merged, added } = mergeBookmarkCandidates(candidates, settings.shortcuts, maxCap);
-    if (added > 0) {
-      await updateAndApply({ shortcuts: merged, onboardingDismissed: true });
-      showToast(t('toastBookmarksImported', { count: added }));
-    } else {
-      showToast(t('toastBookmarksEmpty'));
+
+      const candidates = await readBookmarksWithFallback();
+      if (!Array.isArray(candidates)) {
+        showToast(t('toastBookmarksError'));
+        return;
+      }
+
+      const maxCap = Math.max(MAX_BOOKMARK_IMPORT, settings.shortcuts.length + 8);
+      const { shortcuts: merged, added } = mergeBookmarkCandidates(candidates, settings.shortcuts, maxCap);
+      if (added > 0) {
+        await updateAndApply({ shortcuts: merged });
+        if (fromOnboarding && onboardingStep === 1) {
+          onboardingStep = 2;
+          renderOnboardingCard();
+        }
+        showToast(t('toastBookmarksImported', { count: added }));
+      } else if (candidates.length > 0) {
+        if (fromOnboarding && onboardingStep === 1) {
+          onboardingStep = 2;
+          renderOnboardingCard();
+        }
+        showToast(t('toastBookmarksAlreadySynced'));
+      } else {
+        showToast(t('toastBookmarksEmpty'));
+      }
+    } catch (error) {
+      console.warn('AirWall bookmark import failed:', error);
+      showToast(t('toastBookmarksError'));
+    } finally {
+      if (triggerBtn) triggerBtn.disabled = false;
     }
   };
 
   onboardingAddBtn.addEventListener('click', () => openShortcutModal(null));
-  onboardingBookmarksBtn.addEventListener('click', handleImportBookmarks);
+  onboardingBookmarksBtn.addEventListener('click', () => handleImportBookmarks(onboardingBookmarksBtn, true));
   onboardingNextBtn.addEventListener('click', () => {
     onboardingStep = 2;
     renderOnboardingCard();
@@ -860,7 +936,7 @@ function bindEvents() {
   });
   onboardingDismissBtn.addEventListener('click', dismissOnboarding);
   onboardingCloseBtn.addEventListener('click', dismissOnboarding);
-  importBookmarksBtn.addEventListener('click', handleImportBookmarks);
+  importBookmarksBtn.addEventListener('click', () => handleImportBookmarks(importBookmarksBtn, false));
 
   // Refresh shortcut favicons manually
   refreshFaviconsBtn.addEventListener('click', async () => {
