@@ -364,7 +364,11 @@ export function mergeWithDefaults(raw) {
     typeof safe.customAccent === 'object' &&
     typeof safe.customAccent.light === 'string' &&
     typeof safe.customAccent.dark === 'string'
-      ? { light: safe.customAccent.light, dark: safe.customAccent.dark }
+      ? {
+          light: safe.customAccent.light,
+          dark: safe.customAccent.dark,
+          isDarkCenter: Boolean(safe.customAccent.isDarkCenter)
+        }
       : null;
 
   const presetId = WALLPAPER_PRESETS.some((p) => p.id === safe.presetId)

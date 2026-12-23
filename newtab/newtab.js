@@ -50,6 +50,7 @@ let noiseSnapshot = null;
 let savedSessions = [];
 let onlineCache = null;
 let onlineFetchBusy = false;
+let wallpaperUiTab = null;
 
 const systemDarkMedia = window.matchMedia('(prefers-color-scheme: dark)');
 const reducedMotionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -123,6 +124,12 @@ const schemeLightBtn = document.getElementById('scheme-light');
 const schemeDarkBtn = document.getElementById('scheme-dark');
 const schemeDaylightBtn = document.getElementById('scheme-daylight');
 const systemSchemeHint = document.getElementById('system-scheme-hint');
+const wallpaperModeButtons = document.querySelectorAll('[data-wp-mode]');
+const wpModePresetBtn = document.getElementById('wp-mode-preset');
+const wpModeLocalBtn = document.getElementById('wp-mode-local');
+const wpModeOnlineBtn = document.getElementById('wp-mode-online');
+const presetPanel = document.getElementById('preset-panel');
+const localWallpaperPanel = document.getElementById('local-wallpaper-panel');
 const presetGrid = document.getElementById('preset-grid');
 const headingCustomWallpaper = document.getElementById('heading-custom-wallpaper');
 const uploadImageText = document.getElementById('upload-image-text');
@@ -139,6 +146,7 @@ const labelToggleAutoAccent = document.getElementById('label-toggle-auto-accent'
 const toggleAutoAccent = document.getElementById('toggle-auto-accent');
 const labelToggleOnlineWallpaper = document.getElementById('label-toggle-online-wallpaper');
 const toggleOnlineWallpaper = document.getElementById('toggle-online-wallpaper');
+const onlineActionRow = document.getElementById('online-action-row');
 const onlineNextBtn = document.getElementById('online-next-btn');
 const onlineWallpaperPanel = document.getElementById('online-wallpaper-panel');
 const labelOnlineSource = document.getElementById('label-online-source');
@@ -151,7 +159,9 @@ const onlineCustomInput = document.getElementById('online-custom-input');
 const onlineApplyBtn = document.getElementById('online-apply-btn');
 const labelOnlineInterval = document.getElementById('label-online-interval');
 const onlineIntervalSelect = document.getElementById('online-interval-select');
+const wallpaperBarEl = document.getElementById('wallpaper-bar');
 const wallpaperCreditEl = document.getElementById('wallpaper-credit');
+const quickNextWallpaperBtn = document.getElementById('quick-next-wallpaper-btn');
 const wallpaperHintText = document.getElementById('wallpaper-hint-text');
 const headingGlass = document.getElementById('heading-glass');
 const blurLabel = document.getElementById('blur-label');
@@ -355,6 +365,11 @@ function applyLocalizedCopy() {
   schemeDarkBtn.textContent = t('schemeDark');
   schemeDaylightBtn.textContent = t('schemeDaylight');
 
+  wpModePresetBtn.textContent = t('wallpaperModePreset');
+  wpModeLocalBtn.textContent = t('wallpaperModeLocal');
+  wpModeOnlineBtn.textContent = t('wallpaperModeOnline');
+  quickNextWallpaperBtn.setAttribute('aria-label', t('quickNextWallpaperAria'));
+  quickNextWallpaperBtn.title = t('quickNextWallpaperAria');
   headingCustomWallpaper.textContent = t('customWallpaperSection');
   uploadImageText.textContent = t('uploadImage');
   clearWallpaperBtn.textContent = t('clearWallpaper');
@@ -378,7 +393,7 @@ function applyLocalizedCopy() {
   document.getElementById('opt-style-anime').textContent = t('styleAnime');
   document.getElementById('opt-style-custom').textContent = t('styleCustom');
   onlineCustomInput.placeholder = t('onlineCustomQueryPlaceholder');
-  onlineApplyBtn.textContent = t('saveBtn');
+  onlineApplyBtn.textContent = t('onlineApplyBtn');
   labelOnlineInterval.textContent = t('onlineIntervalLabel');
   document.getElementById('opt-int-tab').textContent = t('intervalTab');
   document.getElementById('opt-int-15m').textContent = t('interval15m');
@@ -796,25 +811,46 @@ function renderSettingsUI() {
   if (activeWallpaperSrc) {
     customWallpaperImg.src = activeWallpaperSrc;
     wallpaperEl.dataset.hasCustom = 'true';
+    const isDarkPhoto = settings.onlineWallpaperEnabled
+      ? (onlineCache?.accent?.isDarkCenter ?? true)
+      : (settings.customAccent?.isDarkCenter ?? true);
+    wallpaperEl.dataset.photoTone = isDarkPhoto ? 'dark' : 'light';
     clearWallpaperBtn.hidden = !settings.customWallpaper;
   } else {
     customWallpaperImg.removeAttribute('src');
     wallpaperEl.dataset.hasCustom = 'false';
+    delete wallpaperEl.dataset.photoTone;
     clearWallpaperBtn.hidden = true;
   }
 
-  if (settings.onlineWallpaperEnabled && (onlineCache?.title || onlineCache?.credit)) {
-    wallpaperCreditEl.textContent = onlineCache.title || onlineCache.credit;
-    wallpaperCreditEl.title = onlineCache.credit || onlineCache.title || '';
-    wallpaperCreditEl.hidden = false;
+  const galleryCount = (settings.customWallpapers || []).length;
+  const showBottomBar = settings.onlineWallpaperEnabled || (Boolean(settings.customWallpaper) && galleryCount > 1);
+  if (showBottomBar) {
+    wallpaperCreditEl.textContent = settings.onlineWallpaperEnabled
+      ? (onlineCache?.title || onlineCache?.credit || t('onlineNextBtn'))
+      : `${galleryCount}/5`;
+    wallpaperCreditEl.title = onlineCache?.credit || onlineCache?.title || '';
+    wallpaperBarEl.hidden = false;
   } else {
-    wallpaperCreditEl.hidden = true;
+    wallpaperBarEl.hidden = true;
   }
+
+  // Wallpaper source tabs & panels
+  const activeTab =
+    wallpaperUiTab ||
+    (settings.onlineWallpaperEnabled ? 'online' : settings.customWallpaper ? 'local' : 'preset');
+  for (const btn of wallpaperModeButtons) {
+    const selected = btn.dataset.wpMode === activeTab;
+    btn.setAttribute('aria-selected', String(selected));
+    btn.setAttribute('aria-checked', String(selected));
+  }
+  presetPanel.hidden = activeTab !== 'preset';
+  localWallpaperPanel.hidden = activeTab !== 'local';
+  onlineWallpaperPanel.hidden = activeTab !== 'online';
 
   // Online wallpaper controls
   toggleOnlineWallpaper.checked = settings.onlineWallpaperEnabled;
-  onlineWallpaperPanel.hidden = !settings.onlineWallpaperEnabled;
-  onlineNextBtn.hidden = !settings.onlineWallpaperEnabled;
+  onlineActionRow.hidden = !settings.onlineWallpaperEnabled;
   onlineSourceSelect.value = settings.onlineSource;
   onlineStyleRow.hidden = settings.onlineSource !== 'wallhaven';
   onlineStyleSelect.value = settings.onlineStyle;
@@ -1200,6 +1236,13 @@ function bindEvents() {
     }, 280);
   });
 
+  for (const btn of wallpaperModeButtons) {
+    btn.addEventListener('click', () => {
+      wallpaperUiTab = btn.dataset.wpMode;
+      renderSettingsUI();
+    });
+  }
+
   // Custom wallpaper upload (multi-image gallery + auto accent extraction)
   wallpaperFileInput.addEventListener('change', async () => {
     const file = wallpaperFileInput.files?.[0];
@@ -1208,7 +1251,8 @@ function bindEvents() {
     try {
       const dataUrl = await compressImageToDataUrl(file);
       const nextGallery = [dataUrl, ...(settings.customWallpapers || []).filter((u) => u !== dataUrl)].slice(0, 5);
-      const extracted = settings.autoAccent ? await extractDominantAccent(dataUrl) : settings.customAccent;
+      const extracted = await extractDominantAccent(dataUrl);
+      wallpaperUiTab = 'local';
       await updateAndApply({
         customWallpaper: dataUrl,
         customWallpapers: nextGallery,
@@ -1242,6 +1286,8 @@ function bindEvents() {
     if (onlineFetchBusy || !settings.onlineWallpaperEnabled) return false;
     onlineFetchBusy = true;
     onlineNextBtn.disabled = true;
+    quickNextWallpaperBtn.disabled = true;
+    quickNextWallpaperBtn.classList.add('is-busy');
     if (announce) showToast(t('onlineUpdatingToast'));
     try {
       const granted = await ensureWallpaperHostPermission(settings.onlineSource);
@@ -1266,8 +1312,24 @@ function bindEvents() {
     } finally {
       onlineFetchBusy = false;
       onlineNextBtn.disabled = false;
+      quickNextWallpaperBtn.disabled = false;
+      quickNextWallpaperBtn.classList.remove('is-busy');
     }
   };
+
+  quickNextWallpaperBtn.addEventListener('click', async () => {
+    if (settings.onlineWallpaperEnabled) {
+      await refreshOnlineWallpaper(true);
+      return;
+    }
+    const gallery = settings.customWallpapers || [];
+    if (gallery.length > 1) {
+      const curIdx = gallery.indexOf(settings.customWallpaper);
+      const nextWp = gallery[(curIdx + 1) % gallery.length];
+      const extracted = await extractDominantAccent(nextWp);
+      await updateAndApply({ customWallpaper: nextWp, customAccent: extracted });
+    }
+  });
 
   toggleOnlineWallpaper.addEventListener('change', async () => {
     const enabled = toggleOnlineWallpaper.checked;

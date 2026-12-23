@@ -211,7 +211,7 @@ export async function fetchAndCacheOnlineWallpaper(settings, lang, options = {})
   if (!imgRes.ok) throw new Error(`Image HTTP ${imgRes.status}`);
   const blob = await imgRes.blob();
   const dataUrl = await compressBlobToDataUrl(blob);
-  const accent = settings.autoAccent ? await extractDominantAccent(dataUrl) : null;
+  const accent = await extractDominantAccent(dataUrl);
 
   const nextCache = {
     source,

@@ -43,24 +43,39 @@ export function extractDominantAccent(imageSrc) {
         const { data } = ctx.getImageData(0, 0, size, size);
 
         const buckets = new Map();
-        for (let i = 0; i < data.length; i += 4) {
-          const r = data[i];
-          const g = data[i + 1];
-          const b = data[i + 2];
-          const { h, s, l } = rgbToHsl(r, g, b);
-          if (s < 16 || l < 12 || l > 88) continue;
-          const bucketKey = Math.floor(h / 18);
-          const cur = buckets.get(bucketKey) || { score: 0, hSum: 0, sSum: 0, count: 0 };
-          const weight = s * (1 - Math.abs(l - 50) / 60);
-          cur.score += weight;
-          cur.hSum += h;
-          cur.sSum += s;
-          cur.count += 1;
-          buckets.set(bucketKey, cur);
+        let centerLumaSum = 0;
+        let centerCount = 0;
+
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const i = (y * size + x) * 4;
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+
+            // Measure center hero region luminance for clock & greeting contrast adaptation
+            if (x >= 8 && x <= 32 && y >= 4 && y <= 22) {
+              centerLumaSum += 0.2126 * r + 0.7152 * g + 0.0722 * b;
+              centerCount++;
+            }
+
+            const { h, s, l } = rgbToHsl(r, g, b);
+            if (s < 16 || l < 12 || l > 88) continue;
+            const bucketKey = Math.floor(h / 18);
+            const cur = buckets.get(bucketKey) || { score: 0, hSum: 0, sSum: 0, count: 0 };
+            const weight = s * (1 - Math.abs(l - 50) / 60);
+            cur.score += weight;
+            cur.hSum += h;
+            cur.sSum += s;
+            cur.count += 1;
+            buckets.set(bucketKey, cur);
+          }
         }
 
+        const isDarkCenter = centerCount > 0 ? (centerLumaSum / centerCount) < 152 : false;
+
         if (!buckets.size) {
-          resolve(null);
+          resolve({ light: '#0369a1', dark: '#38bdf8', isDarkCenter });
           return;
         }
 
@@ -72,7 +87,8 @@ export function extractDominantAccent(imageSrc) {
         const sat = Math.min(82, Math.max(54, Math.round(best.sSum / best.count)));
         resolve({
           light: `hsl(${hue} ${sat}% 38%)`,
-          dark: `hsl(${hue} ${Math.min(88, sat + 8)}% 66%)`
+          dark: `hsl(${hue} ${Math.min(88, sat + 8)}% 66%)`,
+          isDarkCenter
         });
       } catch {
         resolve(null);
