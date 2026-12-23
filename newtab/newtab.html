@@ -260,21 +260,45 @@
             <div class="setting-row">
               <span id="label-online-source">壁纸图源</span>
               <select class="setting-select" id="online-source-select">
-                <option value="bing" id="opt-source-bing">Bing 每日精选</option>
                 <option value="wallhaven" id="opt-source-wallhaven">Wallhaven 高清库</option>
+                <option value="konachan" id="opt-source-konachan">Konachan 二次元插画</option>
+                <option value="picsum" id="opt-source-picsum">Picsum 高清摄影</option>
+                <option value="bing" id="opt-source-bing">Bing 每日精选</option>
               </select>
             </div>
             <div class="setting-row" id="online-style-row" hidden>
               <span id="label-online-style">壁纸风格</span>
               <select class="setting-select" id="online-style-select">
+                <option value="all" id="opt-style-all">综合热门 (不限)</option>
+                <option value="anime" id="opt-style-anime">二次元 / 动漫人物</option>
+                <option value="people" id="opt-style-people">唯美人像 / 人物摄影</option>
                 <option value="nature" id="opt-style-nature">自然风光</option>
                 <option value="minimal" id="opt-style-minimal">极简抽象</option>
                 <option value="architecture" id="opt-style-arch">建筑几何</option>
                 <option value="space" id="opt-style-space">星空宇宙</option>
                 <option value="cyberpunk" id="opt-style-cyber">赛博霓虹</option>
-                <option value="anime" id="opt-style-anime">二次元风景</option>
                 <option value="custom" id="opt-style-custom">自定义关键词</option>
               </select>
+            </div>
+            <div class="online-chips-block" id="online-categories-block" hidden>
+              <span class="online-chips-label" id="label-online-categories">图片分类（可多选）</span>
+              <div class="online-chips-row">
+                <button type="button" class="online-chip" data-cat-idx="0" id="chip-cat-general" aria-pressed="true">综合</button>
+                <button type="button" class="online-chip" data-cat-idx="1" id="chip-cat-anime" aria-pressed="true">动漫</button>
+                <button type="button" class="online-chip" data-cat-idx="2" id="chip-cat-people" aria-pressed="true">人物</button>
+              </div>
+            </div>
+            <div class="online-chips-block" id="online-purity-block" hidden>
+              <span class="online-chips-label" id="label-online-purity">分级过滤（可多选）</span>
+              <div class="online-chips-row">
+                <button type="button" class="online-chip" data-pur-idx="0" id="chip-pur-sfw" aria-pressed="true">纯净 SFW</button>
+                <button type="button" class="online-chip" data-pur-idx="1" id="chip-pur-sketchy" aria-pressed="true">轻微 Sketchy</button>
+                <button type="button" class="online-chip" data-pur-idx="2" id="chip-pur-nsfw" aria-pressed="true">成人 NSFW</button>
+              </div>
+            </div>
+            <div class="online-custom-row" id="online-apikey-row" hidden>
+              <input type="password" class="online-custom-input" id="online-apikey-input" maxlength="64" autocomplete="off" placeholder="选填 Wallhaven API Key（NSFW 需填）">
+              <button type="button" class="pill-action" id="online-apikey-btn">保存</button>
             </div>
             <div class="online-custom-row" id="online-custom-row" hidden>
               <input type="text" class="online-custom-input" id="online-custom-input" maxlength="48" placeholder="例如：雪山晨雾、深海极光">

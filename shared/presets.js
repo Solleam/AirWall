@@ -246,8 +246,11 @@ export const DEFAULT_SETTINGS = {
   autoAccent: true,
   customAccent: null, // { light, dark } | null
   onlineWallpaperEnabled: false,
-  onlineSource: 'bing', // 'bing' | 'wallhaven'
-  onlineStyle: 'nature', // 'nature' | 'minimal' | 'architecture' | 'space' | 'cyberpunk' | 'anime' | 'custom'
+  onlineSource: 'wallhaven', // 'bing' | 'wallhaven' | 'konachan' | 'picsum'
+  onlineStyle: 'all', // 'all' | 'anime' | 'people' | 'nature' | 'minimal' | 'architecture' | 'space' | 'cyberpunk' | 'custom'
+  onlineCategories: '111', // 3-bit [General, Anime, People]
+  onlinePurity: '111', // 3-bit [SFW, Sketchy, NSFW]
+  onlineApiKey: '', // Optional personal Wallhaven API key (required by server for NSFW bit)
   onlineCustomQuery: '',
   onlineInterval: '6h', // 'tab' | '15m' | '1h' | '6h' | '24h' | 'manual'
   motionEnabled: true,
@@ -399,10 +402,17 @@ export function mergeWithDefaults(raw) {
     autoAccent: typeof safe.autoAccent === 'boolean' ? safe.autoAccent : DEFAULT_SETTINGS.autoAccent,
     customAccent,
     onlineWallpaperEnabled: typeof safe.onlineWallpaperEnabled === 'boolean' ? safe.onlineWallpaperEnabled : false,
-    onlineSource: safe.onlineSource === 'wallhaven' ? 'wallhaven' : 'bing',
-    onlineStyle: ['nature', 'minimal', 'architecture', 'space', 'cyberpunk', 'anime', 'custom'].includes(safe.onlineStyle)
+    onlineSource: ['bing', 'wallhaven', 'konachan', 'picsum'].includes(safe.onlineSource) ? safe.onlineSource : 'wallhaven',
+    onlineStyle: ['all', 'anime', 'people', 'nature', 'minimal', 'architecture', 'space', 'cyberpunk', 'custom'].includes(safe.onlineStyle)
       ? safe.onlineStyle
-      : 'nature',
+      : 'all',
+    onlineCategories: /^[01]{3}$/.test(String(safe.onlineCategories || '')) && safe.onlineCategories !== '000'
+      ? String(safe.onlineCategories)
+      : '111',
+    onlinePurity: /^[01]{3}$/.test(String(safe.onlinePurity || '')) && safe.onlinePurity !== '000'
+      ? String(safe.onlinePurity)
+      : '111',
+    onlineApiKey: typeof safe.onlineApiKey === 'string' ? safe.onlineApiKey.trim().slice(0, 64) : '',
     onlineCustomQuery: typeof safe.onlineCustomQuery === 'string' ? safe.onlineCustomQuery.trim().slice(0, 48) : '',
     onlineInterval: ['tab', '15m', '1h', '6h', '24h', 'manual'].includes(safe.onlineInterval)
       ? safe.onlineInterval
@@ -432,6 +442,7 @@ function buildSyncPayload(next) {
   const {
     customWallpaper: _cw,
     customWallpapers: _cws,
+    onlineApiKey: _key,
     ...rest
   } = next;
   return { ...rest, syncUpdatedAt: Date.now() };

@@ -154,6 +154,15 @@ const onlineSourceSelect = document.getElementById('online-source-select');
 const onlineStyleRow = document.getElementById('online-style-row');
 const labelOnlineStyle = document.getElementById('label-online-style');
 const onlineStyleSelect = document.getElementById('online-style-select');
+const onlineCategoriesBlock = document.getElementById('online-categories-block');
+const labelOnlineCategories = document.getElementById('label-online-categories');
+const onlineCatChips = document.querySelectorAll('[data-cat-idx]');
+const onlinePurityBlock = document.getElementById('online-purity-block');
+const labelOnlinePurity = document.getElementById('label-online-purity');
+const onlinePurChips = document.querySelectorAll('[data-pur-idx]');
+const onlineApikeyRow = document.getElementById('online-apikey-row');
+const onlineApikeyInput = document.getElementById('online-apikey-input');
+const onlineApikeyBtn = document.getElementById('online-apikey-btn');
 const onlineCustomRow = document.getElementById('online-custom-row');
 const onlineCustomInput = document.getElementById('online-custom-input');
 const onlineApplyBtn = document.getElementById('online-apply-btn');
@@ -384,14 +393,28 @@ function applyLocalizedCopy() {
   labelOnlineSource.textContent = t('onlineSourceLabel');
   document.getElementById('opt-source-bing').textContent = t('sourceBing');
   document.getElementById('opt-source-wallhaven').textContent = t('sourceWallhaven');
+  document.getElementById('opt-source-konachan').textContent = t('sourceKonachan');
+  document.getElementById('opt-source-picsum').textContent = t('sourcePicsum');
   labelOnlineStyle.textContent = t('onlineStyleLabel');
+  document.getElementById('opt-style-all').textContent = t('styleAll');
+  document.getElementById('opt-style-anime').textContent = t('styleAnime');
+  document.getElementById('opt-style-people').textContent = t('stylePeople');
   document.getElementById('opt-style-nature').textContent = t('styleNature');
   document.getElementById('opt-style-minimal').textContent = t('styleMinimal');
   document.getElementById('opt-style-arch').textContent = t('styleArchitecture');
   document.getElementById('opt-style-space').textContent = t('styleSpace');
   document.getElementById('opt-style-cyber').textContent = t('styleCyberpunk');
-  document.getElementById('opt-style-anime').textContent = t('styleAnime');
   document.getElementById('opt-style-custom').textContent = t('styleCustom');
+  labelOnlineCategories.textContent = t('onlineCategoriesLabel');
+  document.getElementById('chip-cat-general').textContent = t('catGeneral');
+  document.getElementById('chip-cat-anime').textContent = t('catAnime');
+  document.getElementById('chip-cat-people').textContent = t('catPeople');
+  labelOnlinePurity.textContent = t('onlinePurityLabel');
+  document.getElementById('chip-pur-sfw').textContent = t('puritySfw');
+  document.getElementById('chip-pur-sketchy').textContent = t('puritySketchy');
+  document.getElementById('chip-pur-nsfw').textContent = t('purityNsfw');
+  onlineApikeyInput.placeholder = t('onlineApiKeyPlaceholder');
+  onlineApikeyBtn.textContent = t('saveBtn');
   onlineCustomInput.placeholder = t('onlineCustomQueryPlaceholder');
   onlineApplyBtn.textContent = t('onlineApplyBtn');
   labelOnlineInterval.textContent = t('onlineIntervalLabel');
@@ -849,12 +872,28 @@ function renderSettingsUI() {
   onlineWallpaperPanel.hidden = activeTab !== 'online';
 
   // Online wallpaper controls
+  const isWallhaven = settings.onlineSource === 'wallhaven';
+  const isKonachan = settings.onlineSource === 'konachan';
   toggleOnlineWallpaper.checked = settings.onlineWallpaperEnabled;
   onlineActionRow.hidden = !settings.onlineWallpaperEnabled;
   onlineSourceSelect.value = settings.onlineSource;
-  onlineStyleRow.hidden = settings.onlineSource !== 'wallhaven';
+  onlineStyleRow.hidden = !isWallhaven;
   onlineStyleSelect.value = settings.onlineStyle;
-  onlineCustomRow.hidden = settings.onlineSource !== 'wallhaven' || settings.onlineStyle !== 'custom';
+  onlineCategoriesBlock.hidden = !isWallhaven;
+  onlinePurityBlock.hidden = !isWallhaven && !isKonachan;
+  for (const chip of onlineCatChips) {
+    const idx = Number(chip.dataset.catIdx);
+    chip.setAttribute('aria-pressed', String((settings.onlineCategories || '111')[idx] === '1'));
+  }
+  for (const chip of onlinePurChips) {
+    const idx = Number(chip.dataset.purIdx);
+    chip.setAttribute('aria-pressed', String((settings.onlinePurity || '111')[idx] === '1'));
+  }
+  onlineApikeyRow.hidden = !isWallhaven || (settings.onlinePurity || '111')[2] !== '1';
+  if (document.activeElement !== onlineApikeyInput) {
+    onlineApikeyInput.value = settings.onlineApiKey || '';
+  }
+  onlineCustomRow.hidden = !(isKonachan || (isWallhaven && settings.onlineStyle === 'custom'));
   if (document.activeElement !== onlineCustomInput) {
     onlineCustomInput.value = settings.onlineCustomQuery || '';
   }
@@ -1368,6 +1407,36 @@ function bindEvents() {
     } else {
       onlineCustomInput.focus();
     }
+  });
+
+  const toggleBitMask = (curMask, idx) => {
+    const bits = (curMask || '111').split('');
+    bits[idx] = bits[idx] === '1' ? '0' : '1';
+    const next = bits.join('');
+    return next === '000' ? curMask : next;
+  };
+
+  for (const chip of onlineCatChips) {
+    chip.addEventListener('click', async () => {
+      const nextCats = toggleBitMask(settings.onlineCategories, Number(chip.dataset.catIdx));
+      if (nextCats === settings.onlineCategories) return;
+      await updateAndApply({ onlineCategories: nextCats });
+      if (settings.onlineWallpaperEnabled) await refreshOnlineWallpaper(true);
+    });
+  }
+
+  for (const chip of onlinePurChips) {
+    chip.addEventListener('click', async () => {
+      const nextPur = toggleBitMask(settings.onlinePurity, Number(chip.dataset.purIdx));
+      if (nextPur === settings.onlinePurity) return;
+      await updateAndApply({ onlinePurity: nextPur });
+      if (settings.onlineWallpaperEnabled) await refreshOnlineWallpaper(true);
+    });
+  }
+
+  onlineApikeyBtn.addEventListener('click', async () => {
+    await updateAndApply({ onlineApiKey: onlineApikeyInput.value.trim() });
+    if (settings.onlineWallpaperEnabled) await refreshOnlineWallpaper(true);
   });
 
   onlineApplyBtn.addEventListener('click', async () => {

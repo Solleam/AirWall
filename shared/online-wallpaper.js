@@ -13,16 +13,20 @@ export const INTERVAL_MS_MAP = {
 
 const SOURCE_ORIGINS = {
   bing: ['https://www.bing.com/*'],
-  wallhaven: ['https://wallhaven.cc/*', 'https://w.wallhaven.cc/*']
+  wallhaven: ['https://wallhaven.cc/*', 'https://w.wallhaven.cc/*'],
+  konachan: ['https://konachan.net/*'],
+  picsum: ['https://picsum.photos/*', 'https://fastly.picsum.photos/*']
 };
 
 const WALLHAVEN_STYLE_QUERIES = {
-  nature: { q: 'nature', categories: '100' },
-  minimal: { q: 'minimalism', categories: '100' },
-  architecture: { q: 'architecture', categories: '100' },
-  space: { q: 'space', categories: '100' },
-  cyberpunk: { q: 'cyberpunk', categories: '100' },
-  anime: { q: 'scenery', categories: '010' }
+  all: null,
+  anime: { forceCategories: '010' },
+  people: { forceCategories: '001' },
+  nature: { q: 'nature' },
+  minimal: { q: 'minimalism' },
+  architecture: { q: 'architecture' },
+  space: { q: 'space' },
+  cyberpunk: { q: 'cyberpunk' }
 };
 
 function queryOriginPerm(method, origins) {
@@ -47,7 +51,7 @@ function queryOriginPerm(method, origins) {
 }
 
 export async function ensureWallpaperHostPermission(source) {
-  const origins = SOURCE_ORIGINS[source] || SOURCE_ORIGINS.bing;
+  const origins = SOURCE_ORIGINS[source] || SOURCE_ORIGINS.wallhaven;
   const api = globalThis.chrome?.permissions;
   if (!api?.request) return true;
   if (api.contains) {
@@ -88,24 +92,36 @@ export function buildBingArchiveUrl(lang) {
   return `https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=8&mkt=${mkt}`;
 }
 
-export function buildWallhavenSearchUrl(style, customQuery, page = 1) {
+export function buildWallhavenSearchUrl(style, customQuery, page = 1, options = {}) {
   const base = 'https://wallhaven.cc/api/v1/search';
   const preset = WALLHAVEN_STYLE_QUERIES[style];
-  const rawQuery = style === 'custom'
-    ? String(customQuery || '').trim() || 'minimalism'
-    : (preset?.q || 'nature');
-  const categories = style === 'custom' ? '110' : (preset?.categories || '100');
+  const userCats = /^[01]{3}$/.test(String(options.categories || '')) && options.categories !== '000'
+    ? String(options.categories)
+    : '111';
+  const userPurity = /^[01]{3}$/.test(String(options.purity || '')) && options.purity !== '000'
+    ? String(options.purity)
+    : '111';
 
+  const categories = preset?.forceCategories || userCats;
   const params = new URLSearchParams({
-    q: rawQuery,
     categories,
-    purity: '100',
-    sorting: 'toplist',
+    purity: userPurity,
+    sorting: style === 'all' ? 'toplist' : 'toplist',
     topRange: '1y',
     atleast: '1920x1080',
-    ratios: '16x9,16x10',
     page: String(page)
   });
+
+  if (style === 'custom') {
+    const q = String(customQuery || '').trim();
+    if (q) params.set('q', q);
+  } else if (preset?.q) {
+    params.set('q', preset.q);
+  }
+
+  if (options.apiKey && String(options.apiKey).trim()) {
+    params.set('apikey', String(options.apiKey).trim());
+  }
   return `${base}?${params.toString()}`;
 }
 
@@ -113,12 +129,20 @@ export function shouldRotateOnlineWallpaper(cache, settings, isBoot = false) {
   if (!settings?.onlineWallpaperEnabled) return false;
   if (!cache || !cache.dataUrl) return true;
   if (cache.source !== settings.onlineSource) return true;
+
   if (settings.onlineSource === 'wallhaven') {
     if (cache.style !== settings.onlineStyle) return true;
+    if ((cache.categories || '111') !== (settings.onlineCategories || '111')) return true;
+    if ((cache.purity || '111') !== (settings.onlinePurity || '111')) return true;
+    if ((cache.apiKeyHash || '') !== (settings.onlineApiKey ? '1' : '')) return true;
     if (settings.onlineStyle === 'custom' && (cache.customQuery || '') !== (settings.onlineCustomQuery || '')) {
       return true;
     }
+  } else if (settings.onlineSource === 'konachan') {
+    if ((cache.purity || '111') !== (settings.onlinePurity || '111')) return true;
+    if ((cache.customQuery || '') !== (settings.onlineCustomQuery || '')) return true;
   }
+
   if (settings.onlineInterval === 'tab') return isBoot;
   const intervalMs = INTERVAL_MS_MAP[settings.onlineInterval] ?? INTERVAL_MS_MAP['6h'];
   if (!Number.isFinite(intervalMs)) return false;
@@ -139,8 +163,13 @@ async function fetchBingPool(lang) {
     }));
 }
 
-async function fetchWallhavenPool(style, customQuery) {
-  const res = await fetch(buildWallhavenSearchUrl(style, customQuery, 1));
+async function fetchWallhavenPool(settings) {
+  const url = buildWallhavenSearchUrl(settings.onlineStyle, settings.onlineCustomQuery, 1, {
+    categories: settings.onlineCategories,
+    purity: settings.onlinePurity,
+    apiKey: settings.onlineApiKey
+  });
+  const res = await fetch(url);
   if (!res.ok) throw new Error(`Wallhaven HTTP ${res.status}`);
   const data = await res.json();
   const rows = Array.isArray(data?.data) ? data.data : [];
@@ -150,6 +179,51 @@ async function fetchWallhavenPool(style, customQuery) {
       imageUrl: item.path,
       title: `${item.resolution || 'HD'} · Wallhaven`,
       credit: `wallhaven.cc · #${item.id}`
+    }));
+}
+
+async function fetchKonachanPool(settings) {
+  const queryTags = String(settings.onlineCustomQuery || '')
+    .trim()
+    .replace(/\s+/g, '_');
+  const tags = queryTags ? `${queryTags} order:random` : 'order:random';
+  const res = await fetch(`https://konachan.net/post.json?limit=30&tags=${encodeURIComponent(tags)}`);
+  if (!res.ok) throw new Error(`Konachan HTTP ${res.status}`);
+  const posts = await res.json();
+  const purity = settings.onlinePurity || '111';
+  const allowS = purity[0] === '1';
+  const allowQ = purity[1] === '1';
+  const allowE = purity[2] === '1';
+
+  const filtered = (Array.isArray(posts) ? posts : []).filter((p) => {
+    const url = p?.jpeg_url || p?.file_url;
+    if (!url) return false;
+    if (p.rating === 's') return allowS;
+    if (p.rating === 'q') return allowQ;
+    if (p.rating === 'e') return allowE;
+    return true;
+  });
+
+  const landscape = filtered.filter((p) => (p.width || 0) >= (p.height || 0));
+  const finalList = landscape.length >= 4 ? landscape : filtered;
+  return finalList.map((p) => ({
+    imageUrl: p.jpeg_url || p.file_url,
+    title: `${p.width || ''}×${p.height || ''} · Konachan`,
+    credit: `konachan.net · #${p.id}`
+  }));
+}
+
+async function fetchPicsumPool() {
+  const page = Math.floor(Math.random() * 12) + 1;
+  const res = await fetch(`https://picsum.photos/v2/list?page=${page}&limit=24`);
+  if (!res.ok) throw new Error(`Picsum HTTP ${res.status}`);
+  const rows = await res.json();
+  return (Array.isArray(rows) ? rows : [])
+    .filter((item) => item?.id !== undefined)
+    .map((item) => ({
+      imageUrl: `https://picsum.photos/id/${item.id}/1920/1080`,
+      title: `${item.author || 'Photo'} · Picsum`,
+      credit: `picsum.photos · #${item.id}`
     }));
 }
 
@@ -174,18 +248,30 @@ async function compressBlobToDataUrl(blob) {
 
 /**
  * Fetch next wallpaper from active pool (or refresh pool), compress client-side to WebP data URL,
- * compute dominant accent if needed, and store offline cache cleanly.
+ * compute dominant accent + hero center luminance, and store offline cache cleanly.
  */
 export async function fetchAndCacheOnlineWallpaper(settings, lang, options = {}) {
   const existing = options.existingCache ?? (await readOnlineWallpaperCache());
-  const source = settings.onlineSource === 'wallhaven' ? 'wallhaven' : 'bing';
-  const style = settings.onlineStyle || 'nature';
+  const source = ['bing', 'wallhaven', 'konachan', 'picsum'].includes(settings.onlineSource)
+    ? settings.onlineSource
+    : 'wallhaven';
+  const style = settings.onlineStyle || 'all';
   const customQuery = settings.onlineCustomQuery || '';
+  const categories = settings.onlineCategories || '111';
+  const purity = settings.onlinePurity || '111';
+  const apiKeyHash = settings.onlineApiKey ? '1' : '';
 
   const sameConfig =
     existing &&
     existing.source === source &&
-    (source === 'bing' || (existing.style === style && (style !== 'custom' || (existing.customQuery || '') === customQuery)));
+    (source !== 'wallhaven' ||
+      (existing.style === style &&
+        (existing.categories || '111') === categories &&
+        (existing.purity || '111') === purity &&
+        (existing.apiKeyHash || '') === apiKeyHash &&
+        (style !== 'custom' || (existing.customQuery || '') === customQuery))) &&
+    (source !== 'konachan' ||
+      ((existing.purity || '111') === purity && (existing.customQuery || '') === customQuery));
 
   const poolAge = Date.now() - (Number(existing?.poolFetchedAt) || 0);
   let pool = sameConfig && Array.isArray(existing?.pool) && existing.pool.length && poolAge < 12 * 60 * 60 * 1000
@@ -195,9 +281,11 @@ export async function fetchAndCacheOnlineWallpaper(settings, lang, options = {})
   let poolIndex = sameConfig && Number.isFinite(existing?.poolIndex) ? existing.poolIndex + 1 : 0;
 
   if (!pool || poolIndex >= pool.length) {
-    pool = source === 'wallhaven'
-      ? await fetchWallhavenPool(style, customQuery)
-      : await fetchBingPool(lang);
+    if (source === 'wallhaven') pool = await fetchWallhavenPool(settings);
+    else if (source === 'konachan') pool = await fetchKonachanPool(settings);
+    else if (source === 'picsum') pool = await fetchPicsumPool();
+    else pool = await fetchBingPool(lang);
+
     poolFetchedAt = Date.now();
     poolIndex = 0;
   }
@@ -216,6 +304,9 @@ export async function fetchAndCacheOnlineWallpaper(settings, lang, options = {})
   const nextCache = {
     source,
     style,
+    categories,
+    purity,
+    apiKeyHash,
     customQuery,
     imageUrl: chosen.imageUrl,
     title: chosen.title,
