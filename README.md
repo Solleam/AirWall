@@ -187,6 +187,16 @@ AirWall/
 
 ---
 
+## Feedback &amp; Community
+
+- **Feature Requests &amp; Bug Reports**: [GitHub Issues](https://github.com/Solleam/AirWall/issues/new)
+- **Source Code**: [github.com/Solleam/AirWall](https://github.com/Solleam/AirWall)
+- **Telegram Releases Channel**: [@AirWallApp](https://t.me/AirWallApp)
+- **Telegram Discussion Group**: [@AirWallChat](https://t.me/AirWallChat)
+- **Contact Email**: `airwall@solleam.com`
+
+---
+
 ## License &amp; Brand Copyright
 
 - **Source Code ([LICENSE](LICENSE))**: Licensed under the **GNU General Public License v3.0 (GPL-3.0)**. Derivative distributions **must remain open source under GPL-3.0**, **must retain `LICENSE` and `NOTICE`**, and **must credit original developer [Solleam](https://github.com/Solleam)**.

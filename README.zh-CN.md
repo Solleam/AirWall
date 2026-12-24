@@ -181,6 +181,16 @@ AirWall/
 
 ---
 
+## 产品建议与交流社区
+
+- **产品建议与 Bug 反馈**：[GitHub Issues](https://github.com/Solleam/AirWall/issues/new)
+- **开源仓库**：[github.com/Solleam/AirWall](https://github.com/Solleam/AirWall)
+- **Telegram 公告频道**：[@AirWallApp](https://t.me/AirWallApp)
+- **Telegram 交流群**：[@AirWallChat](https://t.me/AirWallChat)
+- **联系邮箱**：`airwall@solleam.com`
+
+---
+
 ## 开源协议与版权声明
 
 - **源代码协议（[LICENSE](LICENSE)）**：本项目采用 **GNU GPL v3.0** 协议开源。基于本项目进行修改或公开分发衍生作品时，**必须继续以 GPL-3.0 协议开源**、**不得删除 `LICENSE` 与 `NOTICE` 文件**，并须**明确注明原始开发者 [Solleam](https://github.com/Solleam)**。

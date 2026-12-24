@@ -385,10 +385,21 @@ function setupRevealObserver() {
   for (const el of targets) observer.observe(el);
 }
 
+function setupContactEmail() {
+  const addr = ['airwall', 'solleam.com'].join('@');
+  for (const el of document.querySelectorAll('[data-contact-email]')) {
+    el.setAttribute('href', `mailto:${addr}`);
+    if (el.dataset.contactEmail === 'text') {
+      el.textContent = addr;
+    }
+  }
+}
+
 setupLanguageMemory();
 setupSplitComparison();
 setupStudioDemo();
 setupInstallTabs();
 setupCopyButtons();
 setupGitHubStars();
+setupContactEmail();
 setupRevealObserver();

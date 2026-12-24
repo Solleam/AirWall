@@ -1562,6 +1562,20 @@
     color: light-dark(#dc2626, #f87171);
   }
 
+  .setting-action-link {
+    justify-content: space-between;
+    text-decoration: none;
+  }
+
+  .setting-link-arrow {
+    font-size: 12px;
+    opacity: 0.68;
+  }
+
+  .feedback-heading {
+    margin-top: 14px;
+  }
+
   .ghost-btn,
   .primary-btn {
     display: inline-flex;

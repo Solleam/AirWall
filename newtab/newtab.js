@@ -222,6 +222,12 @@ const resetConfigBtn = document.getElementById('reset-config-btn');
 const savedSessionsWrap = document.getElementById('saved-sessions-wrap');
 const headingSessions = document.getElementById('heading-sessions');
 const savedSessionsList = document.getElementById('saved-sessions-list');
+const headingFeedback = document.getElementById('heading-feedback');
+const labelFeedbackIssue = document.getElementById('label-feedback-issue');
+const labelFeedbackGithub = document.getElementById('label-feedback-github');
+const labelFeedbackTgChannel = document.getElementById('label-feedback-tg-channel');
+const labelFeedbackTgGroup = document.getElementById('label-feedback-tg-group');
+const feedbackEmailBtn = document.getElementById('feedback-email-btn');
 
 // Shortcut modal
 const shortcutDialog = document.getElementById('shortcut-dialog');
@@ -479,6 +485,12 @@ function applyLocalizedCopy() {
   importConfigLabel.textContent = t('importConfig');
   resetConfigBtn.textContent = t('resetConfig');
   headingSessions.textContent = t('sessionsHeading');
+  headingFeedback.textContent = t('headingFeedback');
+  labelFeedbackIssue.textContent = t('feedbackIssueLink');
+  labelFeedbackGithub.textContent = t('feedbackGithubLink');
+  labelFeedbackTgChannel.textContent = t('feedbackTgChannelLink');
+  labelFeedbackTgGroup.textContent = t('feedbackTgGroupLink');
+  feedbackEmailBtn.textContent = t('feedbackEmailBtn');
 
   renderOnboardingCard();
   closeShortcutModalBtn.setAttribute('aria-label', t('modalCloseAria'));
@@ -1560,6 +1572,16 @@ function bindEvents() {
   enableHistoryBtn.addEventListener('click', async () => {
     const granted = await ensureOptionalPermission('history').catch(() => false);
     showToast(t(granted ? 'historyGrantedToast' : 'historyDeniedToast'));
+  });
+
+  feedbackEmailBtn.addEventListener('click', async () => {
+    const addr = ['airwall', 'solleam.com'].join('@');
+    try {
+      await navigator.clipboard.writeText(addr);
+      showToast(t('feedbackEmailCopiedToast'));
+    } catch {
+      showToast(addr);
+    }
   });
 
   // Glass sliders (live preview on input, persist on change)
