@@ -1574,7 +1574,16 @@ function bindEvents() {
     showToast(t(granted ? 'historyGrantedToast' : 'historyDeniedToast'));
   });
 
+  let lastMailLaunchAt = 0;
   feedbackEmailBtn.addEventListener('click', async () => {
+    const now = Date.now();
+    if (now - lastMailLaunchAt < 1500) return;
+    lastMailLaunchAt = now;
+    feedbackEmailBtn.disabled = true;
+    setTimeout(() => {
+      feedbackEmailBtn.disabled = false;
+    }, 1500);
+
     const addr = ['airwall', 'solleam.com'].join('@');
     const subject = encodeURIComponent(t('feedbackEmailSubject'));
     const mailLink = document.createElement('a');
