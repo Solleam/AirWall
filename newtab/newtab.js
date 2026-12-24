@@ -1576,6 +1576,10 @@ function bindEvents() {
 
   feedbackEmailBtn.addEventListener('click', async () => {
     const addr = ['airwall', 'solleam.com'].join('@');
+    const subject = encodeURIComponent(t('feedbackEmailSubject'));
+    const mailLink = document.createElement('a');
+    mailLink.href = `mailto:${addr}?subject=${subject}`;
+    mailLink.click();
     try {
       await navigator.clipboard.writeText(addr);
       showToast(t('feedbackEmailCopiedToast'));
