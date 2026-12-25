@@ -12,6 +12,10 @@
     <a href="https://airwall.solleam.com/en/"><b>English Site (airwall.solleam.com/en/)</b></a>
   </p>
   <p>
+    <a href="https://t.me/AirWallApp"><img src="https://img.shields.io/badge/Telegram%20%E5%85%AC%E5%91%8A%E9%A2%91%E9%81%93-%40AirWallApp-26A5E4?style=flat-square&amp;logo=telegram&amp;logoColor=white" alt="Telegram 公告频道 @AirWallApp"></a>
+    <a href="https://t.me/AirWallChat"><img src="https://img.shields.io/badge/Telegram%20%E4%BA%A4%E6%B5%81%E7%BE%A4-%40AirWallChat-26A5E4?style=flat-square&amp;logo=telegram&amp;logoColor=white" alt="Telegram 交流群 @AirWallChat"></a>
+  </p>
+  <p>
     <img src="https://img.shields.io/badge/Manifest-V3-0369a1?style=flat-square" alt="Manifest V3">
     <img src="https://img.shields.io/badge/Stack-Vanilla%20HTML%2FCSS%2FJS-047857?style=flat-square" alt="Vanilla Web">
     <img src="https://img.shields.io/badge/%E5%8F%8C%E8%AF%AD%E6%94%AF%E6%8C%81-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-be185d?style=flat-square" alt="双语支持">
