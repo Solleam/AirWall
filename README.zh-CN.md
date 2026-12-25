@@ -31,6 +31,14 @@
 
 ## 界面预览
 
+### 自定义壁纸效果（浅色高透毛玻璃 &amp; 自动取色）
+
+<p align="center">
+  <img src="docs/images/preview-wallpaper.png" alt="AirWall 自定义壁纸浅色模式预览">
+  <br>
+  <sub><b>浅色毛玻璃搭配自定义壁纸 — 自动提取主题强调色与明暗对比度自适应</b></sub>
+</p>
+
 ### 新标签页（晴空浅色 · 极光深色）
 
 <table>

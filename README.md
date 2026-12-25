@@ -31,6 +31,14 @@
 
 ## Visual Showcase
 
+### Custom Wallpaper (Light Frosted Glass &amp; Auto-Accent Extraction)
+
+<p align="center">
+  <img src="docs/images/preview-en-wallpaper.png" alt="AirWall Custom Wallpaper Light Mode Preview">
+  <br>
+  <sub><b>Light Frosted Glass over Custom Wallpaper — Adaptive Contrast &amp; Auto-Extracted Accent</b></sub>
+</p>
+
 ### New Tab (Light Mode · Ether Mist / Dark Mode · Aurora Silk)
 
 <table>
