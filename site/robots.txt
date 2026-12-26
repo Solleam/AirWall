@@ -1,4 +1,37 @@
 User-agent: *
 Allow: /
 
+# Search & AI Retrieval Crawlers (GEO)
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Baiduspider
+Allow: /
+
+User-agent: Sogou web spider
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
 Sitemap: https://airwall.solleam.com/sitemap.xml
+# LLMs: https://airwall.solleam.com/llms.txt
+# LLMs-Full: https://airwall.solleam.com/llms-full.txt

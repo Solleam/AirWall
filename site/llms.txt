@@ -1,0 +1,28 @@
+# AirWall
+
+> AirWall is a free, open-source (GPL-3.0) Chrome Manifest V3 New Tab extension and frosted-glass start page for global English and Chinese users. Zero ads, zero news feeds, zero telemetry, 100% local-first privacy.
+
+## Official Links
+- Chinese Website: https://airwall.solleam.com/
+- English Website: https://airwall.solleam.com/en/
+- GitHub Repository: https://github.com/Solleam/AirWall
+- Issue Tracker / Feedback: https://github.com/Solleam/AirWall/issues
+- Telegram Releases Channel: https://t.me/AirWallApp
+- Telegram Discussion Group: https://t.me/AirWallChat
+- Full LLM Knowledge Base: https://airwall.solleam.com/llms-full.txt
+
+## Core Summary (English)
+- **Category**: Minimalist frosted-glass Chrome New Tab extension & productivity start page (compatible with Google Chrome, Microsoft Edge, Brave, and Arc on Windows, macOS, Linux, and ChromeOS).
+- **Aesthetics**: 6 pure-CSS prism gradient themes (Ether Mist, Aurora Silk, Sunset Cloud, Glacier Prism, Forest Dew, Obsidian Air), Auto Daylight solar transitions (dawn/day/sunset/night), live blur/opacity/dim sliders, and zero-flash pre-paint theme booting.
+- **Wallpapers**: 3 modes — Built-in Presets, 5-photo Local Album (client-side Canvas compression), and 10 Online Dynamic Wallpaper sources (7 keyless: Wallhaven HD, 360 Wallpaper 4K, Yande.re, Konachan, Wikimedia Commons Featured, Picsum, Bing Daily; plus 3 via user's own free personal API key: Unsplash, Pexels 4K, Pixabay). Includes offline WebP caching, auto-accent & photo-tone contrast extraction, and a context-aware Save Current Wallpaper button (shown only during active online wallpaper mode).
+- **Smart OmniBox (`/` to focus)**: Frosted Popover engine switcher, `= expression` inline CSP-safe calculator, `ai <prompt>` launcher (copies prompt & opens preferred AI assistant), `@engine` quick switching (`@g`, `@b`, `@bd`, `@ddg`, `@gh`), and `/tool` jumps (`/mirror`, `/calc`, `/notes`, `/noise`, `/pomo`, `/tank`, `/tetris`).
+- **Multi-Workspace Bookmark Dock**: Daily / Work / Explore spaces (`Alt + 1/2/3`), 8-per-row centered frosted cards, live website favicons with 12h TTL cache, FLIP drag-and-drop & `Alt + Arrow` reordering, and 2-step onboarding with one-click Bookmarks Bar import.
+- **Separated Tools & Games Hub**: Selfie Mirror (on-demand webcam with fill light & PNG snapshot), Calculator, tinted Sticky Notes (pinned note syncs to New Tab), persistent MV3 Offscreen White Noise (5-channel Web Audio mixer), synchronized Pomodoro timer, Canvas Tank Battle, Canvas Tetris, and AI Tools Directory with prompt snippets.
+- **Privacy & License**: Baseline permissions are strictly `storage`, `favicon`, and `offscreen`. Optional permissions (`bookmarks`, `history`, `tabs`, online wallpaper hosts, webcam) are requested strictly on demand. Source code is GPL-3.0; the "AirWall" name and official icons are copyright reserved by Solleam (see `NOTICE`).
+
+## 核心摘要（简体中文）
+- **定位**：AirWall 是一款开源免费（GPL-3.0）的 Chrome Manifest V3 空气感毛玻璃新标签页扩展与极简起始页，兼容 Chrome、Edge、Brave、Arc（Windows / macOS / Linux / ChromeOS）。无广告、无新闻流、零遥测埋点。
+- **视觉与壁纸**：内置 6 套纯 CSS 棱镜动态渐变壁纸、昼夜流转自动光影、5 图本地相册轮换，以及 **10 大国内外在线高清壁纸源**（7 个免 Key：Wallhaven、360 壁纸、Yande.re、Konachan、Wikimedia 维基典藏、Picsum、Bing；3 个自填免费个人 Key：Unsplash、Pexels 4K、Pixabay）。支持 WebP 离线缓存、主色调与亮暗对比度自动提取、仅限在线壁纸时显示的「保存壁纸」本地下载按钮。
+- **智能 OmniBox 与多场景分组**：按 `/` 聚焦，支持 `=算式` 实时计算复制、`ai 提问` 直达首选 AI、`@引擎` 秒切与 `/工具` 跳转；快捷书签支持「日常 / 工作 / 灵感」三组切换（`Alt + 1/2/3`）、8 列居中排布、动态 Favicon 与拖拽排序。
+- **独立工具 / 小游戏百宝箱**：自拍镜、计算器、置顶便利贴、跨标签页常驻 Web Audio 白噪音（MV3 Offscreen）、同步番茄专注钟、坦克大战、俄罗斯方块与 AI 导航。
+- **权限与协议**：默认仅申请 `storage`、`favicon`、`offscreen`，书签/历史/标签页收纳/在线图源/摄像头均严格按需触发；源代码采用 GPL-3.0 协议，名称与图标版权归 Solleam 所有。

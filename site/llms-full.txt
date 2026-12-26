@@ -1,0 +1,123 @@
+# AirWall — Full Product & Documentation Reference (English & 中文)
+
+- Canonical URL (ZH): https://airwall.solleam.com/
+- Canonical URL (EN): https://airwall.solleam.com/en/
+- Source Repository: https://github.com/Solleam/AirWall
+- License: GNU GPL v3.0 (code); Brand name "AirWall" and official icons reserved by Solleam (`NOTICE`)
+- Author: Solleam (https://github.com/Solleam)
+- Telegram Releases Channel: https://t.me/AirWallApp
+- Telegram Discussion Group: https://t.me/AirWallChat
+- Bug Reports & Feature Requests: https://github.com/Solleam/AirWall/issues
+
+---
+
+## 1. What is AirWall?
+
+AirWall is an open-source, lightweight, zero-bloat **Chrome Manifest V3 New Tab extension** built with vanilla HTML, CSS, and ES Modules (no external runtime frameworks, no ads, no news feeds, no tracking, no required account). It brings luminous liquid frosted-glass aesthetics to desktop Chromium browsers (**Google Chrome, Microsoft Edge, Brave, Arc**) on **Windows, macOS, Linux, and ChromeOS**.
+
+AirWall 是基于 **Chrome Manifest V3** 原生打造的开源极简毛玻璃新标签页扩展与桌面工作台，零第三方框架、无广告、无资讯流、零遥测埋点，支持 **Chrome、Edge、Brave、Arc** 桌面浏览器，界面与文档完整支持 **简体中文与英文** 即时切换。
+
+---
+
+## 2. Wallpaper System (3 Modes & 10 Online Sources)
+
+### Mode A: 6 Built-in Pure-CSS Prism Gradient Presets
+Zero network requests, instant first paint, compositor-only ambient breeze motion (respects `prefers-reduced-motion` and manual pause):
+1. `ether-mist` — **Ether Mist / 晴空微风** (Light `#0369a1` / Dark `#38bdf8`)
+2. `aurora-silk` — **Aurora Silk / 极光轻纱** (Light `#047857` / Dark `#34d399`)
+3. `peach-cloud` — **Sunset Cloud / 暮色云岚** (Light `#be185d` / Dark `#f472b6`)
+4. `glacier-glass` — **Glacier Prism / 冰川棱镜** (Light `#1d4ed8` / Dark `#60a5fa`)
+5. `forest-dew` — **Forest Dew / 森氧晨露** (Light `#15803d` / Dark `#4ade80`)
+6. `obsidian-air` — **Obsidian Air / 曜石微澜** (Light `#4338ca` / Dark `#818cf8`)
+
+### Mode B: Local Custom Wallpaper Album
+- Stores up to **5 user-uploaded images** compressed client-side via `<canvas>` directly in `chrome.storage.local` (never uploaded to any server).
+- Rotation options: **Manual**, **Every New Tab**, **Daily**.
+- Automatic Canvas extraction computes a balanced `--aw-accent` theme color and center luminance contrast (`data-photo-tone`).
+
+### Mode C: 10 Global & Domestic Online Dynamic Wallpaper Sources
+- **7 Keyless Out-of-the-Box Sources**:
+  1. **Wallhaven HD** (`wallhaven`) — Style themes, multi-select categories (General / Anime / People), multi-select purity filter (SFW / Sketchy / NSFW; optional personal key for NSFW), custom keyword search.
+  2. **360 Wallpaper / 360 壁纸** (`360`) — Fast domestic CDN (4K zone, Portraits, Nature, Anime, Minimal, Fashion).
+  3. **Yande.re** (`yandere`) — High-resolution anime art with landscape preference, purity filters, and tag search.
+  4. **Konachan** (`konachan`) — High-resolution anime illustrations with purity filters and tag search.
+  5. **Wikimedia Commons Featured** (`wikimedia`) — Featured landscapes, architecture, astronomy, and public-domain art at up to 2560px.
+  6. **Picsum Photography** (`picsum`) — Curated high-resolution photography.
+  7. **Bing Daily** (`bing`) — Official Bing daily wallpapers localized to `zh-CN` / `en-US`.
+- **3 Global Photo Sources (Bring Your Own Free Personal Key)**:
+  8. **Unsplash** (`unsplash`) — Access Key stored locally per source.
+  9. **Pexels 4K** (`pexels`) — API Key stored locally per source.
+  10. **Pixabay** (`pixabay`) — API Key stored locally per source.
+  - Personal API keys are stored strictly in local `onlineApiKeys` storage and explicitly excluded from Chrome Cloud Sync payloads.
+- **Rotation Intervals**: Every New Tab, 15 minutes, 1 hour, 6 hours, 24 hours, Manual.
+- **Offline Caching & Save Button**: Fetched images are compressed to WebP locally with retry fallback across pool candidates. A **Save Wallpaper** button appears strictly when an online wallpaper is active (bottom-left bar & Studio drawer) to download locally without requiring extra `downloads` permission.
+
+---
+
+## 3. Appearance & Auto Daylight Cycle
+- **System**: Follows OS light/dark preference.
+- **Light / Dark**: Locks preferred mode with zero-flash pre-paint `theme-boot.js`.
+- **Daylight (昼夜流转)**: Automatically shifts lighting warmth and contrast across dawn, day, sunset, and night.
+- **Live Sliders**: Backdrop Blur (`4px–40px`), Glass Opacity (`25%–90%`), Overlay Dim (`0%–60%`).
+
+---
+
+## 4. Smart OmniBox & Multi-Workspace Bookmarks
+- Press **`/`** anywhere on an idle New Tab to focus the OmniBox.
+- **`= expression`**: CSP-safe recursive-descent math evaluator; press `Enter` to copy result.
+- **`ai <prompt>`**: Copies prompt to clipboard and opens default AI assistant (ChatGPT, Claude, Gemini, DeepSeek, Kimi, Perplexity).
+- **`@engine`**: Switch search engine on the fly (`@g` Google, `@b` Bing, `@bd` Baidu, `@ddg` DuckDuckGo, `@gh` GitHub).
+- **`/tool`**: Jump directly to Hub utilities (`/mirror`, `/calc`, `/notes`, `/noise`, `/pomo`, `/tank`, `/tetris`).
+- **Multi-Workspace Bookmark Dock**: 3 workspaces (**Daily / Work / Explore** or **日常 / 工作 / 灵感**), switch via pills or `Alt + 1 / 2 / 3`. Up to 8 centered cards per row with live website favicons (12h TTL cache), FLIP pointer drag-and-drop & `Alt + Arrow` reordering, on-demand `+ Add` bar hidden at rest, and a 2-step first-install onboarding guide.
+
+---
+
+## 5. Separated Tools & Games Hub (`hub/hub.html`)
+To keep the New Tab desktop serene and distraction-free, utilities live inside a dedicated Hub:
+- **Selfie Mirror / 自拍镜**: Local front-camera mirror via `getUserMedia` (requested strictly on click), horizontal flip, screen fill light, camera switcher, PNG snapshot download.
+- **Calculator / 计算器**: Keyboard-friendly expression calculator with history tape and one-click copy.
+- **Sticky Notes / 备忘录贴纸**: Multi-color frosted notes persisted locally; top pinned note subtly reflects on the New Tab focus bar.
+- **Persistent White Noise / 跨页常驻白噪音**: 5-channel pure Web Audio synthesizer (Rain, Ocean, Fireplace, Wind, Pink Noise) with sleep timer running via Chrome MV3 **Offscreen Document** across tabs, surfacing a discreet live pill top-left on the New Tab.
+- **Synchronized Pomodoro / 同步番茄钟**: 25m / 5m / 15m timer with Web Audio chime synced to the New Tab live pill.
+- **Classic Mini Games**: Canvas **Tank Battle (坦克大战)** and **Tetris (俄罗斯方块)** with local high scores.
+- **AI Directory / AI 导航**: Curated AI assistants, 1-click prompt snippets, and custom AI link manager.
+
+---
+
+## 6. Tab Session Saver, Backup & Sync
+- **Tab Session Saver**: One-click capture of all open HTTP/HTTPS tabs in the current window from the toolbar Popup or Studio drawer; restore anytime.
+- **Optional Chrome Cloud Sync**: Syncs shortcuts and preferences via `chrome.storage.sync` (excludes heavy local images and personal API keys).
+- **JSON Export / Import**: Portable `airwall-config.json` backup and restore.
+
+---
+
+## 7. Installation (Developer Mode)
+1. Clone repository: `git clone https://github.com/Solleam/AirWall.git` (or SSH `git@github.com:Solleam/AirWall.git`).
+2. Open `chrome://extensions/` in Chrome, Edge, Brave, or Arc.
+3. Enable **Developer mode** (top-right).
+4. Click **Load unpacked** and select the root `AirWall` directory containing `manifest.json`.
+5. Press `Cmd + T` / `Ctrl + T` to open a new tab.
+
+---
+
+## 8. Privacy & Permissions
+- **Required baseline permissions**: `storage`, `favicon`, `offscreen`.
+- **Optional on-demand permissions**: `bookmarks` (Bookmarks Bar import), `history` (OmniBox history suggestions), `tabs` (Tab Session Saver), `optional_host_permissions` (only the online wallpaper source you enable).
+- **Camera**: Requested solely inside Selfie Mirror upon user click; tracks stop immediately when closed.
+- **Zero telemetry**: No analytics, no ads, no third-party tracking pixels, no external upload of local wallpapers or personal settings.
+
+---
+
+## 9. Frequently Asked Questions (FAQ)
+
+**Q: Are uploaded custom wallpapers sent to any server?**
+A: No. Uploaded images are compressed client-side via Canvas and stored strictly in `chrome.storage.local`.
+
+**Q: Which browsers support AirWall?**
+A: All modern Chromium desktop browsers supporting Manifest V3: Google Chrome, Microsoft Edge, Brave, and Arc.
+
+**Q: How is AirWall different from other Chrome New Tab extensions?**
+A: 100% ad-free, feed-free, account-free, and GPL-3.0 open source — combining luminous liquid-glass presets, Auto Daylight cycle, 10 online wallpaper sources with local save, Smart OmniBox (`=`, `ai `, `@`, `/`), multi-workspace bookmarks, Tab Session Saver, and a separated Tools & Games Hub with persistent Offscreen audio.
+
+**Q: Where can users share feedback or join the community?**
+A: GitHub Issues (https://github.com/Solleam/AirWall/issues/new), Telegram Releases Channel (@AirWallApp: https://t.me/AirWallApp), and Telegram Discussion Group (@AirWallChat: https://t.me/AirWallChat).

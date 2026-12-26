@@ -3,29 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>AirWall — Minimalist Frosted-Glass Chrome New Tab, Smart OmniBox &amp; Offline Toolbox</title>
-  <meta name="description" content="AirWall is a free, open-source Chrome Manifest V3 New Tab workspace with liquid frosted-glass presets, Daylight cycle, 10 global/domestic online dynamic wallpaper sources with local save &amp; auto-contrast, OmniBox commands (=calc, ai prompt), multi-workspace bookmarks, tab session saver, and offline tools &amp; games.">
-  <meta name="keywords" content="AirWall,Chrome New Tab extension,frosted glass New Tab,glassmorphism start page,online wallpaper New Tab,Wallhaven,Unsplash,Pexels,OmniBox New Tab,tab session saver,white noise extension,Manifest V3">
-  <meta name="robots" content="index, follow, max-image-preview:large">
+  <title>AirWall — Minimalist Frosted-Glass Chrome New Tab, 4K Wallpapers &amp; Smart OmniBox</title>
+  <meta name="description" content="AirWall is a free, open-source (GPL-3.0) Chrome Manifest V3 New Tab extension and minimalist start page for Chrome, Edge, Brave &amp; Arc. Features 6 liquid frosted-glass presets, Daylight cycle, 10 online HD wallpaper sources (Wallhaven, 360, Yande.re, Wikimedia, Bing, Picsum, Unsplash, Pexels 4K, Pixabay) with local save, Smart OmniBox (=calc, ai prompt), multi-workspace bookmarks, tab session saver, white noise &amp; Pomodoro — zero ads, zero telemetry.">
+  <meta name="keywords" content="AirWall,Chrome New Tab extension,minimalist start page,frosted glass new tab,glassmorphism browser theme,open source Chrome extension,live wallpaper new tab,Wallhaven,Unsplash,Pexels 4K,Pixabay,Wikimedia Commons,Bing daily wallpaper,Smart OmniBox,tab session saver,white noise extension,Pomodoro timer,Manifest V3,Edge extension,Brave new tab,Arc browser">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="author" content="Solleam">
+  <meta name="application-name" content="AirWall">
+  <meta name="apple-mobile-web-app-title" content="AirWall">
+  <meta name="format-detection" content="telephone=no">
   <link rel="canonical" href="https://airwall.solleam.com/en/">
   <link rel="alternate" hreflang="zh-CN" href="https://airwall.solleam.com/">
   <link rel="alternate" hreflang="en" href="https://airwall.solleam.com/en/">
   <link rel="alternate" hreflang="x-default" href="https://airwall.solleam.com/en/">
+  <link rel="alternate" type="text/plain" href="https://airwall.solleam.com/llms.txt" title="AirWall LLMs.txt">
+  <link rel="alternate" type="text/plain" href="https://airwall.solleam.com/llms-full.txt" title="AirWall Full Documentation for AI">
   <link rel="preload" as="image" href="../img/preview-en-after.webp?v=20261224" type="image/webp" fetchpriority="high">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AirWall">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:url" content="https://airwall.solleam.com/en/">
-  <meta property="og:title" content="AirWall — Minimalist Frosted-Glass Chrome New Tab &amp; Live Wallpaper Extension">
-  <meta property="og:description" content="Ad-free, open-source Chrome start page with breathable CSS gradient wallpapers, frosted-glass widgets, drag-and-drop bookmarks, and 100% local privacy.">
-  <meta property="og:image" content="https://airwall.solleam.com/img/preview-en-light.png?v=20261215">
-  <meta property="og:image:alt" content="AirWall Chrome New Tab Extension Light Mode preview">
+  <meta property="og:title" content="AirWall — Minimalist Frosted-Glass Chrome New Tab &amp; 10 Online Wallpaper Sources">
+  <meta property="og:description" content="Ad-free, GPL-3.0 open-source Chrome start page with liquid frosted-glass themes, 10 dynamic wallpaper sources with local save, Smart OmniBox, tab session saver, and 100% local privacy.">
+  <meta property="og:image" content="https://airwall.solleam.com/img/preview-en-after.png?v=20261224">
+  <meta property="og:image:alt" content="AirWall Chrome New Tab Light Mode with custom cherry blossom train wallpaper">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="AirWall — Minimalist Frosted-Glass Chrome New Tab Extension">
-  <meta name="twitter:description" content="Ad-free, open-source Chrome New Tab with frosted-glass aesthetics, 6 animated CSS presets, and 100% local storage.">
-  <meta name="twitter:image" content="https://airwall.solleam.com/img/preview-en-light.png?v=20261215">
+  <meta name="twitter:description" content="Ad-free, open-source Chrome New Tab with frosted-glass aesthetics, 10 online wallpaper sources, Daylight cycle, and 100% local storage.">
+  <meta name="twitter:image" content="https://airwall.solleam.com/img/preview-en-after.png?v=20261224">
   <meta name="theme-color" content="#050811">
   <link rel="icon" href="../favicon.ico?v=20261222" sizes="any">
   <link rel="icon" href="../favicon.svg?v=20261222" type="image/svg+xml">
@@ -40,46 +45,80 @@
           "@type": "WebSite",
           "@id": "https://airwall.solleam.com/#website",
           "name": "AirWall",
+          "alternateName": ["AirWall New Tab", "AirWall 新标签页"],
           "url": "https://airwall.solleam.com/",
-          "inLanguage": "en"
+          "inLanguage": ["en", "zh-CN"],
+          "sameAs": [
+            "https://github.com/Solleam/AirWall",
+            "https://t.me/AirWallApp",
+            "https://t.me/AirWallChat"
+          ]
         },
         {
           "@type": "WebPage",
           "@id": "https://airwall.solleam.com/en/#webpage",
           "url": "https://airwall.solleam.com/en/",
-          "name": "AirWall — Minimalist Frosted-Glass Chrome New Tab & Live Wallpaper Extension",
-          "description": "Free open-source Chrome Manifest V3 New Tab & live wallpaper extension with frosted-glass aesthetics, zero-flash adaptive light/dark modes, and 100% local privacy.",
+          "name": "AirWall — Minimalist Frosted-Glass Chrome New Tab, 4K Wallpapers & Smart OmniBox",
+          "description": "Free open-source Chrome Manifest V3 New Tab & live wallpaper extension with frosted-glass aesthetics, 10 online HD wallpaper sources, Smart OmniBox, Tab Session Saver, and 100% local privacy.",
           "isPartOf": { "@id": "https://airwall.solleam.com/#website" },
-          "primaryImageOfPage": "https://airwall.solleam.com/img/preview-en-light.png",
+          "primaryImageOfPage": "https://airwall.solleam.com/img/preview-en-after.png",
+          "about": { "@id": "https://airwall.solleam.com/#app" },
           "datePublished": "2026-12-13",
-          "dateModified": "2026-12-23",
+          "dateModified": "2026-12-26",
           "inLanguage": "en"
         },
         {
           "@type": "SoftwareApplication",
           "@id": "https://airwall.solleam.com/#app",
           "name": "AirWall",
-          "alternateName": "AirWall Chrome New Tab Extension",
+          "alternateName": ["AirWall Chrome New Tab Extension", "AirWall Minimalist Start Page"],
           "softwareVersion": "1.0.0",
           "operatingSystem": "Windows, macOS, Linux, ChromeOS",
           "browserRequirements": "Google Chrome, Microsoft Edge, Brave, Arc (Manifest V3)",
           "applicationCategory": "BrowserApplication",
-          "description": "An open-source Chrome Manifest V3 New Tab & live wallpaper extension featuring frosted-glass aesthetics, zero-flash adaptive themes, 6 animated presets, 8-column drag-and-drop bookmarks, and 100% local privacy.",
+          "applicationSubCategory": "Productivity",
+          "isAccessibleForFree": true,
+          "inLanguage": ["en", "zh-CN"],
+          "keywords": "Chrome New Tab extension,minimalist start page,frosted glass,glassmorphism,Wallhaven,Unsplash,Pexels 4K,Pixabay,Wikimedia Commons,Bing daily wallpaper,OmniBox,tab session saver,white noise,Pomodoro,open source,Manifest V3",
+          "description": "An open-source Chrome Manifest V3 New Tab & live wallpaper extension featuring liquid frosted-glass aesthetics, 10 online HD wallpaper sources with local save, Daylight solar transitions, Smart OmniBox, multi-workspace bookmarks, Tab Session Saver, and zero telemetry.",
           "url": "https://airwall.solleam.com/en/",
           "downloadUrl": "https://github.com/Solleam/AirWall",
+          "codeRepository": "https://github.com/Solleam/AirWall",
+          "softwareHelp": "https://airwall.solleam.com/llms-full.txt",
+          "sameAs": [
+            "https://github.com/Solleam/AirWall",
+            "https://t.me/AirWallApp",
+            "https://t.me/AirWallChat"
+          ],
           "screenshot": [
+            "https://airwall.solleam.com/img/preview-en-after.png",
+            "https://airwall.solleam.com/img/preview-en-before.png",
             "https://airwall.solleam.com/img/preview-en-light.png",
             "https://airwall.solleam.com/img/preview-en-dark.png",
             "https://airwall.solleam.com/img/preview-en-hub.png",
             "https://airwall.solleam.com/img/preview-en-dark-drawer.png"
           ],
-          "image": "https://airwall.solleam.com/img/preview-en-light.png",
+          "image": "https://airwall.solleam.com/img/preview-en-after.png",
           "license": "https://www.gnu.org/licenses/gpl-3.0.html",
           "author": {
             "@type": "Person",
             "name": "Solleam",
             "url": "https://github.com/Solleam"
           },
+          "contactPoint": [
+            {
+              "@type": "ContactPoint",
+              "contactType": "customer support",
+              "url": "https://github.com/Solleam/AirWall/issues",
+              "availableLanguage": ["en", "zh-CN"]
+            },
+            {
+              "@type": "ContactPoint",
+              "contactType": "community",
+              "url": "https://t.me/AirWallChat",
+              "availableLanguage": ["en", "zh-CN"]
+            }
+          ],
           "featureList": [
             "Luminous frosted-glass UI with 6 prism gradient themes & live sliders",
             "Auto Daylight solar cycle, 5-image local gallery & 10 global/domestic online wallpaper sources (Wallhaven, 360 Wallpaper, Yande.re, Konachan, Wikimedia Commons, Picsum, Bing, plus Unsplash, Pexels 4K & Pixabay via personal free key)",
@@ -94,6 +133,39 @@
             "price": "0",
             "priceCurrency": "USD"
           }
+        },
+        {
+          "@type": "HowTo",
+          "@id": "https://airwall.solleam.com/en/#howto-install",
+          "name": "How to Install AirWall Chrome New Tab Extension",
+          "description": "Load the open-source AirWall extension in Chrome, Edge, Brave, or Arc using Developer Mode in under a minute.",
+          "totalTime": "PT1M",
+          "step": [
+            {
+              "@type": "HowToStep",
+              "position": 1,
+              "name": "Clone the repository",
+              "text": "Run git clone https://github.com/Solleam/AirWall.git to download the AirWall source code."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 2,
+              "name": "Open Chrome Extensions",
+              "text": "Navigate to chrome://extensions/ and toggle on Developer mode in the top-right corner."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 3,
+              "name": "Load unpacked folder",
+              "text": "Click Load unpacked and select the root AirWall directory containing manifest.json."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 4,
+              "name": "Open a new tab",
+              "text": "Press Cmd + T or Ctrl + T to launch your new AirWall workspace."
+            }
+          ]
         },
         {
           "@type": "FAQPage",
@@ -120,7 +192,7 @@
               "name": "What makes AirWall different from other Chrome New Tab extensions?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "AirWall is 100% ad-free, feed-free, account-free, and GPL-3.0 open source. It pairs luminous liquid-glass presets and Auto Daylight lighting with a Smart OmniBox (=math, ai prompts, /tools), multi-workspace bookmarks, Tab Session Saver, and a separated Tools & Games Hub with persistent background audio — requesting extra permissions strictly on demand."
+                "text": "AirWall is 100% ad-free, feed-free, account-free, and GPL-3.0 open source. It pairs luminous liquid-glass presets, Auto Daylight lighting, and 10 online wallpaper sources with a Smart OmniBox (=math, ai prompts, /tools), multi-workspace bookmarks, Tab Session Saver, and a separated Tools & Games Hub with persistent background audio — requesting extra permissions strictly on demand."
               }
             },
             {
@@ -145,6 +217,14 @@
               "acceptedAnswer": {
                 "@type": "Answer",
                 "text": "AirWall includes 7 keyless sources out of the box (Wallhaven HD, 360 Wallpaper 4K, Yande.re, Konachan, Wikimedia Commons Featured, Picsum, and Bing Daily) plus Unsplash, Pexels 4K, and Pixabay via your own free personal API key. When an online wallpaper is active, a Save Wallpaper button appears in both the bottom-left bar and Studio drawer for one-click local download."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How can I share feedback, report bugs, or join the community?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Open an issue on GitHub Issues (https://github.com/Solleam/AirWall/issues/new), follow releases on Telegram Channel (@AirWallApp: https://t.me/AirWallApp), or chat with users and the maintainer in Telegram Group (@AirWallChat: https://t.me/AirWallChat)."
               }
             }
           ]
