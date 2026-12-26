@@ -13,9 +13,9 @@
 
 ## 1. What is AirWall?
 
-AirWall is an open-source, lightweight, zero-bloat **Chrome Manifest V3 New Tab extension** built with vanilla HTML, CSS, and ES Modules (no external runtime frameworks, no ads, no news feeds, no tracking, no required account). It brings luminous liquid frosted-glass aesthetics to desktop Chromium browsers (**Google Chrome, Microsoft Edge, Brave, Arc**) on **Windows, macOS, Linux, and ChromeOS**.
+AirWall is an open-source, lightweight, zero-bloat **Chrome Manifest V3 Liquid Glass & frosted-glass New Tab extension** built with vanilla HTML, CSS, and ES Modules (no external runtime frameworks, no ads, no news feeds, no tracking, no required account). It brings luminous **Liquid Glass / glassmorphism** aesthetics to desktop Chromium browsers (**Google Chrome, Microsoft Edge, Brave, Arc**) on **Windows, macOS, Linux, and ChromeOS**.
 
-AirWall 是基于 **Chrome Manifest V3** 原生打造的开源极简毛玻璃新标签页扩展与桌面工作台，零第三方框架、无广告、无资讯流、零遥测埋点，支持 **Chrome、Edge、Brave、Arc** 桌面浏览器，界面与文档完整支持 **简体中文与英文** 即时切换。
+AirWall 是基于 **Chrome Manifest V3** 原生打造的开源极简**液态玻璃（Liquid Glass）**与毛玻璃新标签页扩展/桌面工作台，零第三方框架、无广告、无资讯流、零遥测埋点，支持 **Chrome、Edge、Brave、Arc** 桌面浏览器，界面与文档完整支持 **简体中文与英文** 即时切换。
 
 ---
 

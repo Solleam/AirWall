@@ -1,6 +1,6 @@
 # AirWall
 
-> AirWall is a free, open-source (GPL-3.0) Chrome Manifest V3 New Tab extension and frosted-glass start page for global English and Chinese users. Zero ads, zero news feeds, zero telemetry, 100% local-first privacy.
+> AirWall is a free, open-source (GPL-3.0) Chrome Manifest V3 Liquid Glass & frosted-glass New Tab extension and minimalist start page for global English and Chinese users. Zero ads, zero news feeds, zero telemetry, 100% local-first privacy.
 
 ## Official Links
 - Chinese Website: https://airwall.solleam.com/
@@ -21,7 +21,7 @@
 - **Privacy & License**: Baseline permissions are strictly `storage`, `favicon`, and `offscreen`. Optional permissions (`bookmarks`, `history`, `tabs`, online wallpaper hosts, webcam) are requested strictly on demand. Source code is GPL-3.0; the "AirWall" name and official icons are copyright reserved by Solleam (see `NOTICE`).
 
 ## 核心摘要（简体中文）
-- **定位**：AirWall 是一款开源免费（GPL-3.0）的 Chrome Manifest V3 空气感毛玻璃新标签页扩展与极简起始页，兼容 Chrome、Edge、Brave、Arc（Windows / macOS / Linux / ChromeOS）。无广告、无新闻流、零遥测埋点。
+- **定位**：AirWall 是一款开源免费（GPL-3.0）的 Chrome Manifest V3 **液态玻璃（Liquid Glass）**与空气感毛玻璃新标签页扩展/极简起始页，兼容 Chrome、Edge、Brave、Arc（Windows / macOS / Linux / ChromeOS）。无广告、无新闻流、零遥测埋点。
 - **视觉与壁纸**：内置 6 套纯 CSS 棱镜动态渐变壁纸、昼夜流转自动光影、5 图本地相册轮换，以及 **10 大国内外在线高清壁纸源**（7 个免 Key：Wallhaven、360 壁纸、Yande.re、Konachan、Wikimedia 维基典藏、Picsum、Bing；3 个自填免费个人 Key：Unsplash、Pexels 4K、Pixabay）。支持 WebP 离线缓存、主色调与亮暗对比度自动提取、仅限在线壁纸时显示的「保存壁纸」本地下载按钮。
 - **智能 OmniBox 与多场景分组**：按 `/` 聚焦，支持 `=算式` 实时计算复制、`ai 提问` 直达首选 AI、`@引擎` 秒切与 `/工具` 跳转；快捷书签支持「日常 / 工作 / 灵感」三组切换（`Alt + 1/2/3`）、8 列居中排布、动态 Favicon 与拖拽排序。
 - **独立工具 / 小游戏百宝箱**：自拍镜、计算器、置顶便利贴、跨标签页常驻 Web Audio 白噪音（MV3 Offscreen）、同步番茄专注钟、坦克大战、俄罗斯方块与 AI 导航。
