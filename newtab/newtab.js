@@ -5,6 +5,7 @@ import { createTranslator, resolveLanguage } from '../shared/i18n.js';
 import { NOISE_STATE_KEY } from '../shared/noise-synth.js';
 import { buildOmniSuggestions } from '../shared/omnibox.js';
 import {
+  ONLINE_WALLPAPER_CACHE_KEY,
   ensureWallpaperHostPermission,
   fetchAndCacheOnlineWallpaper,
   readOnlineWallpaperCache,
@@ -51,6 +52,7 @@ let noiseSnapshot = null;
 let savedSessions = [];
 let onlineCache = null;
 let onlineFetchBusy = false;
+let onlineAutoRetryAt = 0;
 let wallpaperUiTab = null;
 
 const systemDarkMedia = window.matchMedia('(prefers-color-scheme: dark)');
@@ -1373,6 +1375,7 @@ function bindEvents() {
   const refreshOnlineWallpaper = async (announce = true) => {
     if (onlineFetchBusy || !settings.onlineWallpaperEnabled) return false;
     onlineFetchBusy = true;
+    onlineAutoRetryAt = 0;
     onlineNextBtn.disabled = true;
     quickNextWallpaperBtn.disabled = true;
     quickNextWallpaperBtn.classList.add('is-busy');
@@ -2144,26 +2147,51 @@ async function init() {
   await refreshExternalStates();
   bindEvents();
 
-  if (settings.onlineWallpaperEnabled && shouldRotateOnlineWallpaper(onlineCache, settings, true)) {
-    fetchAndCacheOnlineWallpaper(settings, getLang(), { existingCache: onlineCache })
-      .then(async (next) => {
-        onlineCache = next;
-        if (settings.autoAccent && next.accent) {
-          await updateAndApply({ customAccent: next.accent });
-        } else {
-          applyAll();
-        }
-      })
-      .catch(() => {});
-  }
+  const maybeAutoRotateOnline = async (isBoot = false) => {
+    if (!settings.onlineWallpaperEnabled || onlineFetchBusy) return;
+    if (!isBoot && Date.now() < onlineAutoRetryAt) return;
+    if (!shouldRotateOnlineWallpaper(onlineCache, settings, isBoot)) return;
+    onlineFetchBusy = true;
+    try {
+      const next = await fetchAndCacheOnlineWallpaper(settings, getLang(), { existingCache: onlineCache });
+      onlineCache = next;
+      onlineAutoRetryAt = 0;
+      if (settings.autoAccent && next.accent) {
+        await updateAndApply({ customAccent: next.accent });
+      } else {
+        applyAll();
+      }
+    } catch {
+      // Back off 60s on network/rate-limit failures instead of retrying every second.
+      onlineAutoRetryAt = Date.now() + 60 * 1000;
+    } finally {
+      onlineFetchBusy = false;
+    }
+  };
+
+  maybeAutoRotateOnline(true);
 
   if (globalThis.chrome?.storage?.onChanged) {
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === 'local' && (changes[POMO_STATE_KEY] || changes[NOISE_STATE_KEY] || changes[SESSIONS_KEY] || changes.airwall_sticky_notes)) {
+      if (area !== 'local') return;
+      if (changes[POMO_STATE_KEY] || changes[NOISE_STATE_KEY] || changes[SESSIONS_KEY] || changes.airwall_sticky_notes) {
         refreshExternalStates();
+      }
+      if (changes[ONLINE_WALLPAPER_CACHE_KEY]?.newValue) {
+        onlineCache = changes[ONLINE_WALLPAPER_CACHE_KEY].newValue;
+        if (settings.onlineWallpaperEnabled && settings.autoAccent && onlineCache?.accent) {
+          settings.customAccent = onlineCache.accent;
+        }
+        applyAll();
       }
     });
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      maybeAutoRotateOnline(false);
+    }
+  });
 
   setInterval(() => {
     updateClock();
@@ -2172,20 +2200,7 @@ async function init() {
       applyPresetVariables(document.documentElement, settings);
       wallpaperEl.dataset.daylight = getDaylightPhase();
     }
-    if (settings.onlineWallpaperEnabled && !onlineFetchBusy && shouldRotateOnlineWallpaper(onlineCache, settings, false)) {
-      onlineFetchBusy = true;
-      fetchAndCacheOnlineWallpaper(settings, getLang(), { existingCache: onlineCache })
-        .then(async (next) => {
-          onlineCache = next;
-          if (settings.autoAccent && next.accent) {
-            await updateAndApply({ customAccent: next.accent });
-          } else {
-            applyAll();
-          }
-        })
-        .catch(() => {})
-        .finally(() => { onlineFetchBusy = false; });
-    }
+    maybeAutoRotateOnline(false);
   }, 1000);
 }
 

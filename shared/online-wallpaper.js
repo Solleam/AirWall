@@ -246,7 +246,7 @@ async function fetchWallhavenPool(settings) {
   if (!res.ok) throw new Error(`Wallhaven HTTP ${res.status}`);
   const data = await res.json();
   const rows = Array.isArray(data?.data) ? data.data : [];
-  return rows
+  return shuffleArray(rows)
     .filter((item) => item?.path)
     .map((item) => ({
       imageUrl: item.path,
@@ -547,12 +547,16 @@ export async function fetchAndCacheOnlineWallpaper(settings, lang, options = {})
 
   const maxAttempts = Math.min(4, pool.length);
   let lastDownloadErr = null;
-  let chosen = pool[poolIndex % pool.length];
-  let processed = null;
   let usedIndex = poolIndex % pool.length;
+  if (existing?.imageUrl && pool.length > 1 && pool[usedIndex]?.imageUrl === existing.imageUrl) {
+    usedIndex = (usedIndex + 1) % pool.length;
+  }
+  const startIndex = usedIndex;
+  let chosen = pool[startIndex];
+  let processed = null;
 
   for (let offset = 0; offset < maxAttempts; offset++) {
-    usedIndex = (poolIndex + offset) % pool.length;
+    usedIndex = (startIndex + offset) % pool.length;
     chosen = pool[usedIndex];
     try {
       processed = await downloadAndCompressItem(chosen);
