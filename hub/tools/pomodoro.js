@@ -1,6 +1,8 @@
 import {
   computeRemainingSeconds,
+  normalizePomoState,
   POMO_MODES,
+  POMO_STATE_KEY,
   readPomoState,
   writePomoState
 } from '../../shared/pomo-state.js';
@@ -19,11 +21,13 @@ export async function mountPomodoro(container, ctx) {
   let state = await readPomoState();
   let remaining = computeRemainingSeconds(state);
   if (state.running && remaining <= 0) {
+    const completed = state.mode === 'focus' ? state.completed + 1 : state.completed;
     state = await writePomoState({
       ...state,
       running: false,
       endAt: 0,
-      remainingSec: POMO_MODES[state.mode].seconds
+      remainingSec: POMO_MODES[state.mode].seconds,
+      completed
     });
     remaining = state.remainingSec;
   }
@@ -181,12 +185,24 @@ export async function mountPomodoro(container, ctx) {
     render();
   });
 
+  const onStorageChanged = (changes, area) => {
+    if (area !== 'local' || !changes[POMO_STATE_KEY]?.newValue) return;
+    state = normalizePomoState(changes[POMO_STATE_KEY].newValue);
+    remaining = computeRemainingSeconds(state);
+    modeBtns.forEach((b, idx) => b.classList.toggle('is-active', MODE_META[idx].id === state.mode));
+    if (state.running) startLoop();
+    else stopLoop();
+    render();
+  };
+  globalThis.chrome?.storage?.onChanged?.addListener(onStorageChanged);
+
   render();
   if (state.running) startLoop();
 
   return {
     destroy() {
       stopLoop();
+      globalThis.chrome?.storage?.onChanged?.removeListener(onStorageChanged);
     }
   };
 }

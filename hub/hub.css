@@ -239,10 +239,20 @@
     overflow: hidden;
   }
 
+  .hub-card-wrap {
+    position: relative;
+    display: flex;
+  }
+
+  .hub-card-wrap > .hub-card {
+    flex: 1;
+  }
+
   .hub-card-remove {
     position: absolute;
     top: 8px;
     right: 8px;
+    z-index: 2;
     width: 22px;
     height: 22px;
     border-radius: 50%;
@@ -258,8 +268,8 @@
     transition: opacity 0.16s ease, color 0.16s ease, background-color 0.16s ease;
   }
 
-  .hub-card:hover .hub-card-remove,
-  .hub-card:focus-within .hub-card-remove {
+  .hub-card-wrap:hover .hub-card-remove,
+  .hub-card-wrap:focus-within .hub-card-remove {
     opacity: 1;
   }
 

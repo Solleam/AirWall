@@ -10,7 +10,7 @@ import {
   syncColorSchemePreference,
   syncLanguagePreference
 } from '../shared/presets.js';
-import { loadTabSessions, restoreTabSession, saveCurrentWindowSession } from '../shared/sessions.js';
+import { loadTabSessions, restoreTabSession, saveCurrentWindowSession, SESSIONS_KEY } from '../shared/sessions.js';
 
 let settings = mergeWithDefaults(null);
 let sessions = [];
@@ -94,7 +94,7 @@ function renderPresets() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'preset-btn';
-    btn.setAttribute('aria-pressed', String(settings.presetId === preset.id && !settings.customWallpaper));
+    btn.setAttribute('aria-pressed', String(settings.presetId === preset.id && !settings.customWallpaper && !settings.onlineWallpaperEnabled));
 
     const swatch = document.createElement('span');
     swatch.className = 'preset-swatch';
@@ -106,7 +106,7 @@ function renderPresets() {
 
     btn.append(swatch, name);
     btn.addEventListener('click', async () => {
-      await updateAndApply({ presetId: preset.id, customWallpaper: '' });
+      await updateAndApply({ presetId: preset.id, customWallpaper: '', onlineWallpaperEnabled: false });
     });
 
     presetGrid.appendChild(btn);
@@ -205,9 +205,15 @@ function bindEvents() {
   });
 
   globalThis.chrome?.storage?.onChanged?.addListener((changes, areaName) => {
-    if (areaName !== 'local' || !changes[STORAGE_KEY]) return;
-    settings = mergeWithDefaults(changes[STORAGE_KEY].newValue);
-    render();
+    if (areaName !== 'local') return;
+    if (changes[STORAGE_KEY]) {
+      settings = mergeWithDefaults(changes[STORAGE_KEY].newValue);
+      render();
+    }
+    if (changes[SESSIONS_KEY]) {
+      sessions = Array.isArray(changes[SESSIONS_KEY].newValue) ? changes[SESSIONS_KEY].newValue : [];
+      renderSessions();
+    }
   });
 }
 

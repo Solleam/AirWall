@@ -47,6 +47,7 @@ let toastTimer = null;
 let liveSuggestions = [];
 let activeSuggestionIdx = -1;
 let suggestionTimer = null;
+let omniRequestId = 0;
 let pomoSnapshot = null;
 let noiseSnapshot = null;
 let savedSessions = [];
@@ -1251,11 +1252,14 @@ function bindEvents() {
     if (suggestionTimer) clearTimeout(suggestionTimer);
     const val = searchInput.value;
     if (!val.trim()) {
+      omniRequestId++;
       hideSuggestions();
       return;
     }
+    const reqId = ++omniRequestId;
     suggestionTimer = setTimeout(async () => {
       const items = await buildOmniSuggestions(val, { settings, lang: getLang() });
+      if (reqId !== omniRequestId) return;
       activeSuggestionIdx = val.trim().startsWith('=') ? 0 : -1;
       renderSuggestions(items);
     }, 65);
@@ -1824,14 +1828,20 @@ function bindEvents() {
 
   // Export / Import / Reset
   exportConfigBtn.addEventListener('click', () => {
-    const exportData = { ...settings, customWallpaper: '' };
+    const {
+      customWallpaper: _cw,
+      customWallpapers: _cws,
+      onlineApiKey: _key,
+      onlineApiKeys: _keys,
+      ...exportData
+    } = settings;
     const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = 'airwall-config.json';
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast(t('toastExported'));
   });
 
@@ -1852,12 +1862,25 @@ function bindEvents() {
   });
 
   resetConfigBtn.addEventListener('click', async () => {
+    const defaultWorkspaces = getDefaultWorkspaces(settings.language);
     const resetState = {
       ...DEFAULT_SETTINGS,
       language: settings.language,
       onboardingDismissed: true,
-      shortcuts: getDefaultShortcuts(settings.language)
+      workspaces: defaultWorkspaces,
+      shortcuts: defaultWorkspaces[0].shortcuts.map((item) => ({ ...item })),
+      activeWorkspaceId: defaultWorkspaces[0].id
     };
+    onlineCache = null;
+    try {
+      if (globalThis.chrome?.storage?.local?.remove) {
+        await chrome.storage.local.remove(ONLINE_WALLPAPER_CACHE_KEY);
+      } else {
+        localStorage.removeItem(ONLINE_WALLPAPER_CACHE_KEY);
+      }
+    } catch {
+      // Ignore cleanup errors.
+    }
     settings = await saveSettings(resetState);
     applyAll();
     showToast(t('toastReset'));

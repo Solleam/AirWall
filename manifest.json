@@ -27,6 +27,7 @@
   },
   "permissions": [
     "storage",
+    "unlimitedStorage",
     "favicon",
     "offscreen"
   ],

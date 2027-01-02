@@ -1,4 +1,5 @@
 import { resolveLanguage } from '../shared/i18n.js';
+import { ONLINE_WALLPAPER_CACHE_KEY, readOnlineWallpaperCache } from '../shared/online-wallpaper.js';
 import {
   applyPresetVariables,
   loadSettings,
@@ -18,6 +19,7 @@ import { mountTankBattle } from './tools/tank.js';
 import { AI_PROMPT_SNIPPETS, BUILTIN_AI_TOOLS, loadCustomAiTools, saveCustomAiTools } from './tools/ai-directory.js';
 
 let settings = mergeWithDefaults(null);
+let onlineCache = null;
 let activeFilter = 'all';
 let customAiTools = [];
 let activeCleanup = null;
@@ -173,10 +175,16 @@ function showToast(msg) {
 
 function applyAppearance() {
   syncColorSchemePreference(settings.colorScheme);
+  if (settings.onlineWallpaperEnabled && settings.autoAccent && onlineCache?.accent) {
+    settings.customAccent = onlineCache.accent;
+  }
   applyPresetVariables(document.documentElement, settings);
-  const hasCustom = Boolean(settings.customWallpaper);
+  const activeSrc = settings.onlineWallpaperEnabled && onlineCache?.dataUrl
+    ? onlineCache.dataUrl
+    : settings.customWallpaper;
+  const hasCustom = Boolean(activeSrc);
   wallpaperEl.dataset.hasCustom = String(hasCustom);
-  customWallpaperImg.src = hasCustom ? settings.customWallpaper : '';
+  customWallpaperImg.src = hasCustom ? activeSrc : '';
   const allowMotion = settings.motionEnabled && !reducedMotionMedia.matches;
   wallpaperEl.dataset.motion = allowMotion ? 'running' : 'paused';
 }
@@ -308,20 +316,22 @@ function createAiCard(item, isCustom = false) {
   link.append(icon, body);
 
   if (isCustom) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'hub-card-wrap';
+
     const removeBtn = document.createElement('button');
     removeBtn.type = 'button';
     removeBtn.className = 'hub-card-remove';
     removeBtn.textContent = '×';
     removeBtn.setAttribute('aria-label', zh ? `删除 ${item.name}` : `Remove ${item.name}`);
-    removeBtn.addEventListener('click', async (e) => {
-      e.preventDefault();
-      e.stopPropagation();
+    removeBtn.addEventListener('click', async () => {
       customAiTools = customAiTools.filter((entry) => entry.id !== item.id);
       await saveCustomAiTools(customAiTools);
       renderLaunchpad();
       showToast(zh ? `已移除 ${item.name}` : `Removed ${item.name}`);
     });
-    link.appendChild(removeBtn);
+    wrapper.append(link, removeBtn);
+    return wrapper;
   }
 
   return link;
@@ -467,12 +477,17 @@ function bindEvents() {
 
   if (globalThis.chrome?.storage?.onChanged) {
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === 'local' && changes[STORAGE_KEY]) {
+      if (area !== 'local') return;
+      if (changes[STORAGE_KEY]) {
         settings = mergeWithDefaults(changes[STORAGE_KEY].newValue);
         syncLanguagePreference(settings.language);
         applyAppearance();
         applyCopy();
         renderLaunchpad();
+      }
+      if (changes[ONLINE_WALLPAPER_CACHE_KEY]) {
+        onlineCache = changes[ONLINE_WALLPAPER_CACHE_KEY].newValue || null;
+        applyAppearance();
       }
     });
   }
@@ -480,6 +495,7 @@ function bindEvents() {
 
 async function init() {
   settings = await loadSettings();
+  onlineCache = await readOnlineWallpaperCache();
   syncLanguagePreference(settings.language);
   customAiTools = await loadCustomAiTools();
   applyAppearance();

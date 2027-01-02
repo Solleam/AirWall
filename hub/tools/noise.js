@@ -15,6 +15,8 @@ export async function mountNoise(container, ctx) {
 
   const fallbackEngine = createNoiseEngine();
   let sleepTimer = null;
+  let volumeTimer = null;
+  const sliders = {};
 
   const canUseOffscreen = Boolean(globalThis.chrome?.runtime?.sendMessage && globalThis.chrome?.offscreen);
 
@@ -90,12 +92,16 @@ export async function mountNoise(container, ctx) {
       volumes[ch.id] = val;
       pct.textContent = `${val}%`;
       if (canUseOffscreen) {
-        sendNoiseCmd({ action: 'volumes', volumes });
+        if (volumeTimer) clearTimeout(volumeTimer);
+        volumeTimer = setTimeout(() => {
+          sendNoiseCmd({ action: 'volumes', volumes });
+        }, 70);
       } else {
         fallbackEngine.setVolumes(volumes);
         writeHubData(NOISE_STATE_KEY, { playing, volumes, sleepMinutes });
       }
     });
+    sliders[ch.id] = { slider, pct };
 
     row.append(label, slider, pct);
     list.appendChild(row);
@@ -162,15 +168,38 @@ export async function mountNoise(container, ctx) {
     if (playing && canUseOffscreen) {
       await sendNoiseCmd({ action: 'start', volumes, sleepMinutes });
     } else {
+      await writeHubData(NOISE_STATE_KEY, { playing, volumes, sleepMinutes });
       resetLocalSleep();
     }
   });
+
+  const onStorageChanged = (changes, area) => {
+    if (area !== 'local' || !changes[NOISE_STATE_KEY]?.newValue) return;
+    const next = changes[NOISE_STATE_KEY].newValue;
+    playing = Boolean(next.playing);
+    sleepMinutes = Number(next.sleepMinutes) || 0;
+    sleepSelect.value = String(sleepMinutes);
+    if (next.volumes && typeof next.volumes === 'object') {
+      for (const ch of NOISE_CHANNELS) {
+        if (ch.id in next.volumes && sliders[ch.id]) {
+          const val = Number(next.volumes[ch.id]) || 0;
+          volumes[ch.id] = val;
+          sliders[ch.id].slider.value = String(val);
+          sliders[ch.id].pct.textContent = `${val}%`;
+        }
+      }
+    }
+    updatePlayBtn();
+  };
+  globalThis.chrome?.storage?.onChanged?.addListener(onStorageChanged);
 
   updatePlayBtn();
 
   return {
     destroy() {
       if (sleepTimer) clearTimeout(sleepTimer);
+      if (volumeTimer) clearTimeout(volumeTimer);
+      globalThis.chrome?.storage?.onChanged?.removeListener(onStorageChanged);
       fallbackEngine.stop();
     }
   };

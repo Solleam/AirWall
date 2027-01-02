@@ -15,7 +15,7 @@ export async function mountNotes(container, ctx) {
 
   let activeTint = NOTE_TINTS[0].id;
   let notes = await readHubData(NOTES_KEY, null);
-  if (!Array.isArray(notes) || !notes.length) {
+  if (notes === null) {
     notes = [
       {
         id: `note-${Date.now()}`,
@@ -27,6 +27,8 @@ export async function mountNotes(container, ctx) {
         updatedAt: Date.now()
       }
     ];
+  } else if (!Array.isArray(notes)) {
+    notes = [];
   }
 
   let saveTimer = null;
@@ -70,6 +72,13 @@ export async function mountNotes(container, ctx) {
 
   const renderNotes = () => {
     grid.replaceChildren();
+    if (!notes.length) {
+      const empty = document.createElement('p');
+      empty.className = 'game-hint';
+      empty.textContent = zh ? '暂无贴纸，点击右上角「+ 新建贴纸」添加。' : 'No sticky notes yet. Click "+ New Note" above to add one.';
+      grid.appendChild(empty);
+      return;
+    }
     const sorted = [...notes].sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || b.updatedAt - a.updatedAt);
 
     for (const note of sorted) {

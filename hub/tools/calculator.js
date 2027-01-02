@@ -186,7 +186,7 @@ export function mountCalculator(container, ctx) {
     } else if (e.key === 'Backspace') {
       e.preventDefault();
       handleAction({ action: 'back' });
-    } else if (e.key === 'c' || e.key === 'C') {
+    } else if ((e.key === 'c' || e.key === 'C') && !e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
       handleAction({ action: 'clear' });
     }

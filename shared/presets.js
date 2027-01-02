@@ -508,7 +508,17 @@ export async function saveSettings(patch) {
   const current = await loadSettings();
   const next = mergeWithDefaults({ ...current, ...patch });
   if (globalThis.chrome?.storage?.local) {
-    await chrome.storage.local.set({ [STORAGE_KEY]: next });
+    try {
+      await chrome.storage.local.set({ [STORAGE_KEY]: next });
+    } catch (err) {
+      // Fallback: if storage quota is ever tight, keep only the active wallpaper
+      const trimmed = {
+        ...next,
+        customWallpapers: next.customWallpaper ? [next.customWallpaper] : []
+      };
+      await chrome.storage.local.set({ [STORAGE_KEY]: trimmed });
+      console.warn('AirWall storage tight; trimmed wallpaper gallery:', err);
+    }
     if (next.syncEnabled && globalThis.chrome?.storage?.sync) {
       chrome.storage.sync.set({ [STORAGE_KEY]: buildSyncPayload(next) }).catch(() => {});
     }

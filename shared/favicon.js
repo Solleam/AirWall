@@ -3,6 +3,15 @@ const CACHE_TTL_MS = 12 * 60 * 60 * 1000; // Revalidate every 12 hours for icon 
 
 let memoryCache = null;
 
+if (globalThis.chrome?.storage?.onChanged) {
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes[FAVICON_CACHE_KEY]) {
+      const next = changes[FAVICON_CACHE_KEY].newValue;
+      memoryCache = next && typeof next === 'object' ? next : {};
+    }
+  });
+}
+
 async function readCache() {
   if (memoryCache) return memoryCache;
   try {
@@ -87,7 +96,7 @@ export function buildFaviconCandidates(pageUrl, cacheToken = '') {
   return candidates;
 }
 
-function probeImage(src, timeoutMs = 4500) {
+function probeImage(src, timeoutMs = 2800) {
   return new Promise((resolve) => {
     const img = new Image();
     let done = false;
@@ -111,7 +120,19 @@ function probeImage(src, timeoutMs = 4500) {
 }
 
 async function resolveFirstWorkingUrl(candidates) {
-  for (const src of candidates) {
+  if (!candidates.length) return null;
+  // Probe the first 4 direct origin paths in parallel to avoid up to ~18s sequential waits
+  const fastBatch = candidates.slice(0, 4);
+  try {
+    return await Promise.any(
+      fastBatch.map((src) =>
+        probeImage(src).then((ok) => (ok ? src : Promise.reject(new Error('not ok'))))
+      )
+    );
+  } catch {
+    // Fall through to Chrome built-in favicon DB & public resolvers
+  }
+  for (const src of candidates.slice(4)) {
     // eslint-disable-next-line no-await-in-loop
     const ok = await probeImage(src);
     if (ok) return src;
